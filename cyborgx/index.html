@@ -49,7 +49,8 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
     <h1>Cyborg X</h1>
     <p>Abnehmen im Team. Jeden Tag durchziehen.</p>
     <form id="authForm">
-      <label>Benutzername<input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label id="aNameL" hidden>Benutzername<input id="aName" autocomplete="nickname" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="z. B. dino"></label>
+      <label><span id="aUserLbl">E-Mail oder Benutzername</span><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label>Passwort<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
       <button class="btn hot" type="submit" id="aBtn">Einloggen</button>
       <button class="swap" type="button" id="aSwap">Noch kein Konto? Registrieren</button>
@@ -89,6 +90,9 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
       <label>Gewicht jetzt (kg)<input id="oWeight" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="102"></label>
       <label>Zielgewicht (kg)<input id="oGoal" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="90"></label>
       <div class="full chips" id="oSug"></div>
+      <label>Region<select id="oRegion"></select></label>
+      <label>Stadt (optional)<input id="oCity" maxlength="40" placeholder="z. B. Dornbirn"></label>
+      <p class="note full" style="margin:-4px 0 0">Damit findest du Teams in deiner Nähe. Andere sehen nur Benutzername, Stadt und Region.</p>
       <div class="full"><label>Wie aktiv bist du?</label><div class="opts" id="oAct"></div></div>
       <div class="full"><label>Wie schnell willst du abnehmen?</label><div class="opts" id="oPace"></div></div>
     </div>
@@ -168,8 +172,8 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
     <div class="cyb">
       <div class="cyb-av" id="cybAv"></div>
       <div class="cyb-tx">
-        <small>Dein Level</small>
-        <b id="cybLv">Mensch</b>
+        <small>Deine Stufe</small>
+        <b id="cybLv">Rookie</b>
         <span id="cybNext"></span>
         <div class="mbar"><i id="cybBar"></i></div>
         <button class="btn hot" id="recapBtn">Wochen-Rückblick teilen</button>
@@ -207,13 +211,24 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 <section id="teams" data-view="team">
   <div class="wrap">
     <h2>Teams</h2>
-    <p class="sub">Deine Teammates sehen nur Fortschritt und Streak, keine Details.</p>
-    <div id="teamList"></div>
-    <div class="tforms">
-      <form id="tCreate"><h3>Team erstellen</h3><input id="tName" maxlength="40" placeholder="z. B. Dino &amp; Abud" required><button class="btn hot">Erstellen</button></form>
-      <form id="tJoin"><h3>Team beitreten</h3><input id="tCode" maxlength="6" placeholder="Code, z. B. A1B2C3" autocapitalize="characters" required><button class="btn">Beitreten</button></form>
+    <div class="seg tseg" id="tTabs"><button type="button" data-tt="mine" aria-pressed="true">Meine Teams</button><button type="button" data-tt="find" aria-pressed="false">Teams finden</button></div>
+    <div id="tMine">
+      <div id="tReq"></div>
+      <div id="teamList"></div>
+      <form id="tCreate" class="tbox"><h3>Team erstellen</h3>
+        <input id="tName" maxlength="40" placeholder="Teamname, z. B. Gym Crew Dornbirn" required aria-label="Teamname">
+        <input id="tDesc" maxlength="200" placeholder="Kurze Beschreibung (optional)" aria-label="Beschreibung">
+        <div class="form" style="margin:0"><label>Region<select id="tRegion"></select></label><label>Stadt<input id="tCity" maxlength="40"></label></div>
+        <label class="tog"><input type="checkbox" id="tPublic" checked> Öffentlich: andere können das Team finden und anfragen</label>
+        <button class="btn hot">Erstellen</button></form>
+      <form id="tJoin" class="tbox"><h3>Mit Code beitreten</h3><p class="note" style="margin:0">Hast du einen Code von einem Freund? Dann bist du sofort drin.</p><input id="tCode" maxlength="6" placeholder="z. B. A1B2C3" autocapitalize="characters" required aria-label="Team-Code"><button class="btn">Beitreten</button></form>
+      <p class="err" id="tErr"></p>
     </div>
-    <p class="err" id="tErr"></p>
+    <div id="tFind" hidden>
+      <p class="sub">Öffentliche Teams. Teams aus deiner Stadt stehen oben.</p>
+      <form class="row" id="fForm"><label>Region<select id="fRegion"></select></label><label>Suche<input id="fQ" placeholder="Name oder Stadt" maxlength="40"></label><button class="btn">Suchen</button></form>
+      <div id="fList" style="margin-top:14px"></div>
+    </div>
   </div>
 </section>
 
@@ -277,6 +292,13 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
     <div class="pgrid" id="pgrid"></div>
 
     <div class="pcard">
+      <h3>Community-Profil</h3>
+      <p class="note">Benutzername <b id="pName"></b>. Andere sehen nur Benutzername, Stadt und Region.</p>
+      <div class="form" style="margin:10px 0 0"><label>Region<select id="pRegion"></select></label><label>Stadt<input id="pCity" maxlength="40"></label></div>
+      <button class="btn hot" id="pComm" style="margin-top:10px">Speichern</button> <span class="ok" id="pCommOk"></span>
+    </div>
+
+    <div class="pcard">
       <h3>Ziele</h3>
       <p class="note">Zielgewicht selbst festlegen oder einen Vorschlag antippen.</p>
       <div class="chips" id="pSug"></div>
@@ -292,7 +314,8 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 
     <div class="pcard">
       <h3>Tägliche Gewohnheiten</h3>
-      <p class="note">Das sind deine Häkchen unter „Heute“. Mit „Streak“ markierte musst du schaffen, damit der Tag zählt.</p>
+      <p class="note">Das sind deine Häkchen unter „Heute“.</p>
+      <label class="minrow">Ein Tag zählt für die Streak ab <select id="hMin"></select> Häkchen</label>
       <div id="hList"></div>
       <p class="note" style="margin-top:14px">Vorschläge</p>
       <div class="chips" id="hSug"></div>
@@ -342,8 +365,8 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .pe-ex{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px;margin-top:6px}
 .pe-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .pe-actions button{min-height:38px;font-size:14px}
-.cyb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px;margin:0 0 18px}
-.cyb-av svg{width:120px;height:144px;display:block}
+.cyb{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px;margin:0 0 18px}
+.cyb-av svg{width:104px;height:104px;display:block}
 .cyb-tx small{color:var(--mut);font-weight:600;font-size:13px}
 .cyb-tx b{display:block;font-family:Archivo,sans-serif;font-size:26px;font-weight:900;line-height:1.1}
 .cyb-tx span{display:block;font-size:14px;color:var(--mut)}
@@ -361,10 +384,28 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .rc-box{background:var(--bg);border-radius:18px;padding:14px;max-width:420px;width:100%;max-height:96dvh;overflow:auto}
 .rc-box img{width:100%;border-radius:12px;display:block}
 .rc-box .row{margin-top:8px}
+.tseg{margin:6px 0 18px}
+.tbox{display:grid;gap:8px;background:var(--card);border-radius:18px;padding:14px;margin-top:12px}
+.tbox h3{font-size:18px}
+.tbox input,.tbox select{background:var(--bg)}
+.tog{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink);font-weight:500}
+.tog input{width:22px;min-height:22px;accent-color:var(--hot)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mut);margin-left:6px;vertical-align:middle}
+.treq{background:var(--card);border-left:4px solid var(--hot);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.treq .row{margin-top:8px}.treq button{min-height:38px;font-size:14px}
+.treq .btn.ghost,.fcard .btn.ghost{background:var(--bg)}
+.fcard{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
+.fcard h3{font-size:19px;font-weight:800}
+.fcard .meta{font-size:13px;color:var(--mut);margin:2px 0 6px}
+.fcard p{margin:0 0 8px;font-size:15px}
+.fcard button{min-height:40px;font-size:14px}
+.minrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink);font-weight:500;margin:6px 0 4px}
+.minrow select{width:auto;min-width:70px;background:var(--bg)}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 #nav button{background:none;color:var(--mut);display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:52px;font-size:12px;font-weight:600;border-radius:10px}
 #nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nav button[aria-current=page]{color:var(--hot)}
+#nav button{position:relative}#nav button[data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:2px;left:calc(50% + 6px);background:var(--hot);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
 @media(min-width:900px){#nav{max-width:600px;margin:0 auto 14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.12)}}
 </style>
 <div id="recap" hidden><div class="rc-box"><img id="rcImg" alt="Wochen-Rückblick"><p class="note" id="rcHint">Lange drücken zum Speichern, oder:</p><div class="row"><button class="btn hot" id="rcShare">Teilen</button><a class="btn ghost" id="rcDl" download="cyborgx-woche.png" style="display:inline-grid;place-items:center;text-decoration:none">Herunterladen</a><button class="btn ghost" id="rcClose">Schließen</button></div></div></div>
@@ -435,25 +476,31 @@ const PACE=[
  {v:0.75,t:'Zügig',s:'0,75 kg pro Woche · empfohlen'},
  {v:1,t:'Schnell',s:'1 kg pro Woche'}];
 
-let S={cfg:null,checks:{},weights:{},workouts:{}},me=null,uname='',tab='brust',teams=[];
+let S={cfg:null,checks:{},weights:{},workouts:{}},me=null,uname='',tab='brust',teams=[],PROF={};
+const REGIONS=['Vorarlberg','Tirol','Salzburg','Kärnten','Steiermark','Oberösterreich','Niederösterreich','Wien','Burgenland','Deutschland','Schweiz','Liechtenstein','Anderes Land'];
+const regionOpts=(sel,empty)=>(empty?`<option value="">${esc(empty)}</option>`:'<option value="">Region wählen</option>')+REGIONS.map(r=>`<option${r===sel?' selected':''}>${esc(r)}</option>`).join('');
 
 /* ---------- auth ---------- */
 let signup=false;
-$('aSwap').onclick=()=>{signup=!signup;$('aBtn').textContent=signup?'Konto erstellen':'Einloggen';$('aSwap').textContent=signup?'Schon ein Konto? Einloggen':'Noch kein Konto? Registrieren';$('aPass').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''};
+$('aSwap').onclick=()=>{signup=!signup;$('aNameL').hidden=!signup;$('aName').required=signup;$('aUserLbl').textContent=signup?'E-Mail':'E-Mail oder Benutzername';$('aUser').type=signup?'email':'text';$('aBtn').textContent=signup?'Konto erstellen':'Einloggen';$('aSwap').textContent=signup?'Schon ein Konto? Einloggen':'Noch kein Konto? Registrieren';$('aPass').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''};
 $('authForm').addEventListener('submit',async e=>{
   e.preventDefault();$('aErr').textContent='';
-  const u=$('aUser').value.trim().toLowerCase();
-  if(!/^[a-z0-9_.-]{2,30}$/.test(u)){$('aErr').textContent='Benutzername: nur Buchstaben, Zahlen, _ . -';return}
-  const email=u+'@'+DOMAIN,password=$('aPass').value;
+  const u=$('aUser').value.trim().toLowerCase(),name=$('aName').value.trim().toLowerCase(),password=$('aPass').value;
+  let email=u;
+  if(signup){
+    if(!/^[a-z0-9_.-]{3,20}$/.test(name)){$('aErr').textContent='Benutzername: 3–20 Zeichen, nur Buchstaben, Zahlen, _ . -';return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u)){$('aErr').textContent='Bitte eine gültige E-Mail eingeben.';return}
+  }else if(!u.includes('@'))email=u+'@'+DOMAIN;
   $('aBtn').disabled=true;
   try{
-    const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+    if(signup){const {data:ok}=await sb.rpc('username_available',{p_name:name});if(ok===false)throw new Error('NAME_TAKEN')}
+    const r=signup?await sb.auth.signUp({email,password,options:{data:{username:name}}}):await sb.auth.signInWithPassword({email,password});
     if(r.error)throw r.error;
     if(signup&&!r.data.session){const r2=await sb.auth.signInWithPassword({email,password});if(r2.error)throw r2.error}
     $('aPass').value='';
   }catch(err){
     const m=String(err.message||err);
-    $('aErr').textContent=/not allowed|nicht erlaubt|Database error/i.test(m)?'Dieser Benutzername ist nicht freigeschaltet.':/Invalid login/i.test(m)?'Benutzername oder Passwort falsch.':/already registered/i.test(m)?'Den Namen gibt es schon. Einloggen?':/Email not confirmed/i.test(m)?'Konto noch nicht bestätigt.':m;
+    $('aErr').textContent=/NAME_TAKEN/.test(m)?'Der Benutzername ist schon vergeben.':/Database error/i.test(m)?'Registrierung fehlgeschlagen. Anderen Benutzernamen probieren.':/Invalid login/i.test(m)?'Login-Daten falsch.':/already registered/i.test(m)?'Mit dieser E-Mail gibt es schon ein Konto. Einloggen?':/Password should/i.test(m)?'Passwort: mindestens 6 Zeichen.':/rate limit/i.test(m)?'Zu viele Versuche. Kurz warten.':m;
   }finally{$('aBtn').disabled=false}
 });
 $('logout').onclick=async()=>{await sb.auth.signOut()};
@@ -463,14 +510,15 @@ sb.auth.onAuthStateChange((ev,session)=>{
   const id=session?.user?.id||null;
   if(id===booted)return;booted=id;
   if(!id){me=null;show('login');return}
-  me=id;uname=(session.user.email||'').split('@')[0];
+  me=id;uname=(session.user.user_metadata&&session.user.user_metadata.username)||(session.user.email||'').split('@')[0];
   setTimeout(load,0);
 });
 
 /* ---------- data ---------- */
 async function load(){
   show('boot');
-  const {data,error}=await sb.from('entries').select('col,id,data');
+  const [{data,error},pr]=await Promise.all([sb.from('entries').select('col,id,data'),sb.from('profiles').select('username,city,region').eq('id',me).maybeSingle()]);
+  PROF=pr.data||{username:uname,city:'',region:''};uname=PROF.username||uname;
   if(error){$('boot').innerHTML='<p class="err">Laden fehlgeschlagen. Seite neu laden.</p>';return}
   S={cfg:null,checks:{},weights:{},workouts:{}};
   data.forEach(r=>{if(r.col==='config')S.cfg=r.data;else S[r.col][r.id]=r.data});
@@ -534,6 +582,7 @@ function calc(){
 function openOnboard(cancel){
   const c=S.cfg;
   if(c){O.sex=c.sex||'m';O.act=c.act||1.375;O.pace=c.pace||0.75;$('oAge').value=c.age||'';$('oHeight').value=c.height||'';const L=latestW();$('oWeight').value=L?L.kg:c.startW;$('oGoal').value=c.goalW}
+  $('oRegion').innerHTML=regionOpts(PROF.region);$('oCity').value=PROF.city||'';
   seg($('oSex'),'sex');seg($('oAct'),'act',ACT);seg($('oPace'),'pace',PACE);
   $('oCancel').hidden=!cancel;calc();show('onboard');scrollTo(0,0);
 }
@@ -544,6 +593,7 @@ $('oSave').onclick=async()=>{
   const {clamped,lose,perWeek,...cfg}=r;
   const old=S.cfg||{};if(old.habits)cfg.habits=old.habits;if(old.split)cfg.split=old.split;if(old.accent)cfg.accent=old.accent;
   await put('config','main',cfg);
+  await saveProfile($('oRegion').value,$('oCity').value);
   if(!S.weights[today()])await put('weights',today(),{kg:r.startW});
   $('oSave').disabled=false;enterApp();
 };
@@ -568,16 +618,18 @@ function renderHero(){
   $('status').textContent=st;
   /*macro moved*/void `${c.kcal.toLocaleString('de-AT')} kcal · ${c.prot} g Protein · ${c.carb} g Kohlenhydrate · ${c.fat} g Fett pro Tag. Ziel ${fmt(c.goalW)} kg am ${fl(c.goalDate)}.`;
 }
-const done=d=>{const x=S.checks[d],c=core();return !!x&&(c.length?c.every(k=>x[k]):Object.values(x).some(Boolean))};
+const minNeed=()=>{const n=habits().length,def=n>=4?n-1:n,m=S.cfg&&S.cfg.minChecks;return Math.max(1,Math.min(n,m||def))};
+const haveOn=d=>{const x=S.checks[d]||{};return habits().filter(k=>x[k.k]).length};
+const done=d=>!!S.checks[d]&&haveOn(d)>=minNeed();
 const part=d=>{const x=S.checks[d];return !!x&&Object.values(x).some(Boolean)};
 function streak(){let d=today(),n=0;if(!done(d))d=addDays(d,-1);while(done(d)){n++;d=addDays(d,-1)}return n}
 function renderChecks(){
   const d=today(),x=S.checks[d]||{},c=S.cfg;
   $('todayLbl').textContent=parse(d).toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'})+' · antippen zum Abhaken';
   const sub={kcal:c.kcal.toLocaleString('de-AT')+' kcal',prot:c.prot+' g Protein'};
-  $('checks').innerHTML=habits().map(k=>`<button class="chk${x[k.k]?' on':''}" data-k="${k.k}" aria-pressed="${!!x[k.k]}"><span class="box">${x[k.k]?'✓':''}</span><span>${esc(k.t)}<small>${esc(sub[k.k]||k.s||(k.streak?'zählt für die Streak':'Bonus'))}</small></span></button>`).join('');
-  const cn=habits().filter(x=>x.streak).map(x=>x.t);
-  $('dayMsg').textContent=done(d)?'Tag durchgezogen. Morgen wieder.':(cn.length?'Für die Streak: '+cn.join(', ')+'.':'Ein Häkchen reicht für die Streak.');
+  $('checks').innerHTML=habits().map(k=>`<button class="chk${x[k.k]?' on':''}" data-k="${k.k}" aria-pressed="${!!x[k.k]}"><span class="box">${x[k.k]?'✓':''}</span><span>${esc(k.t)}<small>${esc(sub[k.k]||k.s||'eigene Gewohnheit')}</small></span></button>`).join('');
+  const left=minNeed()-haveOn(d);
+  $('dayMsg').textContent=done(d)?'Tag durchgezogen. Morgen wieder.':`Noch ${left} ${left===1?'Häkchen':'Häkchen'}, dann zählt der Tag (${minNeed()} von ${habits().length}).`;
   let h='';for(let i=13;i>=0;i--){const k=addDays(d,-i);h+=`<span class="dot${done(k)?' y':part(k)?' p':''}${i===0?' t':''}" title="${fd(k)}"></span>`}
   $('dots').innerHTML=h;
 }
@@ -639,48 +691,53 @@ $('saveW').addEventListener('click',()=>{
 });
 
 /* ---------- teams ---------- */
+let reqs=[];
 async function loadTeams(){
-  const {data,error}=await sb.rpc('team_overview');if(error)return;
-  const by={};data.forEach(r=>{(by[r.team_id]=by[r.team_id]||{id:r.team_id,name:r.team_name,code:r.code,m:[]}).m.push(r)});
-  teams=Object.values(by);renderTeams();
+  const [{data,error},rq]=await Promise.all([sb.rpc('team_overview'),sb.rpc('my_team_requests')]);if(error)return;
+  const by={};data.forEach(r=>{(by[r.team_id]=by[r.team_id]||{id:r.team_id,name:r.team_name,code:r.code,pub:r.is_public,admin:r.is_admin,desc:r.description,m:[]}).m.push(r)});
+  teams=Object.values(by);reqs=rq.data||[];renderTeams();renderReqs();
 }
+function renderReqs(){
+  $('tReq').innerHTML=reqs.map(r=>`<div class="treq"><b>${esc(r.username)}</b>${r.city?' aus '+esc(r.city):''} möchte in „${esc(r.team_name)}“.<div class="row"><button class="btn hot" data-ans="1" data-t="${esc(r.team_id)}" data-u="${esc(r.user_id)}">Annehmen</button><button class="btn ghost" data-ans="0" data-t="${esc(r.team_id)}" data-u="${esc(r.user_id)}">Ablehnen</button></div></div>`).join('');
+  const b=document.querySelector('#nav [data-go=team]');if(b)b.dataset.badge=reqs.length||'';
+}
+$('tReq').addEventListener('click',async e=>{const b=e.target.closest('[data-ans]');if(!b)return;b.disabled=true;
+  const {error}=await sb.rpc('answer_request',{p_team:b.dataset.t,p_user:b.dataset.u,p_accept:b.dataset.ans==='1'});
+  if(error)$('tErr').textContent=/voll/.test(error.message)?'Team ist voll.':error.message;loadTeams()});
+$('tTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b)return;const f=b.dataset.tt==='find';
+  $('tMine').hidden=f;$('tFind').hidden=!f;$('tTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(f){if(!$('fRegion').options.length)$('fRegion').innerHTML=regionOpts(PROF.region,'Alle Regionen');search()}});
+async function search(){
+  $('fList').innerHTML='<p class="note">Suche …</p>';
+  const {data,error}=await sb.rpc('search_teams',{p_region:$('fRegion').value,p_q:$('fQ').value.trim()});
+  if(error){$('fList').innerHTML='<p class="err">Suche fehlgeschlagen.</p>';return}
+  const L={open:['Anfrage senden','hot'],requested:['Angefragt · zurückziehen','ghost'],member:['Du bist drin','ghost'],full:['Team ist voll','ghost']};
+  $('fList').innerHTML=data.length?data.map(t=>`<div class="fcard"><h3>${esc(t.name)}</h3><div class="meta">${esc([t.city,t.region].filter(Boolean).join(' · ')||'Ohne Ort')} · ${t.members}/${t.max_members} Mitglieder</div>${t.description?`<p>${esc(t.description)}</p>`:''}<button class="btn ${L[t.status][1]}" data-st="${t.status}" data-id="${esc(t.id)}" ${t.status==='member'||t.status==='full'?'disabled':''}>${L[t.status][0]}</button></div>`).join(''):`<p class="note">Noch keine öffentlichen Teams${$('fRegion').value?' in '+esc($('fRegion').value):''}. Erstell das erste unter „Meine Teams“.</p>`;
+}
+$('fForm').addEventListener('submit',e=>{e.preventDefault();search()});
+$('fRegion').addEventListener('change',search);
+$('fList').addEventListener('click',async e=>{const b=e.target.closest('[data-st]');if(!b)return;b.disabled=true;
+  const fn=b.dataset.st==='requested'?'cancel_request':'request_join';
+  const {error}=await sb.rpc(fn,{p_team:b.dataset.id});if(error){b.textContent=error.message;return}search()});
 /* ---------- cyborg level ---------- */
-const LEVELS=[['Mensch','Startform'],['Cyborg Lv 1','Roboter-Arm'],['Cyborg Lv 2','Laser-Auge'],['Cyborg Lv 3','Brustpanzer'],['Cyborg Lv 4','Robo-Beine'],['Cyborg Lv 5','Jetpack'],['Cyborg Lv 6','Helm-Visier'],['Cyborg X','Volle Ausbaustufe']];
+const LEVELS=[['Rookie'],['Starter'],['Konstant'],['Diszipliniert'],['Maschine'],['Elite'],['Titan'],['Cyborg X']];
 const PER_LV=7;
 function totalDone(){return Object.keys(S.checks).filter(done).length}
 function doneList(n){const out=[];for(let i=0;i<n;i++){const d=addDays(today(),-i);if(done(d))out.push(d)}return out}
-function level(){const t=totalDone(),i=Math.min(Math.floor(t/PER_LV),LEVELS.length-1);return {i,t,name:LEVELS[i][0],part:LEVELS[i][1],into:t-i*PER_LV,max:i===LEVELS.length-1}}
-function avatar(lv,ac){
-  const M='#8d98a5',MS='#5d6873',SK='#e7b088',SH='#2d323a';
-  const has=n=>lv>=n;
-  let s=`<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">`;
-  if(has(7))s+=`<circle cx="100" cy="120" r="96" fill="${ac}" opacity=".18"/><circle cx="100" cy="120" r="78" fill="${ac}" opacity=".14"/>`;
-  if(has(5))s+=`<rect x="52" y="80" width="96" height="14" rx="7" fill="${MS}"/><rect x="18" y="84" width="20" height="60" rx="9" fill="${M}" stroke="${MS}" stroke-width="3"/><rect x="162" y="84" width="20" height="60" rx="9" fill="${M}" stroke="${MS}" stroke-width="3"/><path d="M20 146 L28 178 L36 146Z M164 146 L172 178 L180 146Z" fill="${ac}"/><path d="M23 146 L28 166 L33 146Z M167 146 L172 166 L177 146Z" fill="#ffd34d"/>`;
-  // legs
-  const leg=has(4)?`fill="${M}" stroke="${MS}" stroke-width="3"`:`fill="#34425e"`;
-  s+=`<rect x="72" y="158" width="24" height="66" rx="9" ${leg}/><rect x="104" y="158" width="24" height="66" rx="9" ${leg}/>`;
-  if(has(4))s+=`<circle cx="84" cy="190" r="6" fill="${MS}"/><circle cx="116" cy="190" r="6" fill="${MS}"/>`;
-  s+=`<rect x="66" y="220" width="32" height="12" rx="6" fill="#222"/><rect x="102" y="220" width="32" height="12" rx="6" fill="#222"/>`;
-  // arms
-  s+=`<rect x="40" y="94" width="22" height="62" rx="10" fill="${SK}"/>`;
-  s+=has(1)?`<rect x="138" y="94" width="22" height="62" rx="10" fill="${M}" stroke="${MS}" stroke-width="3"/><circle cx="149" cy="110" r="5" fill="${MS}"/><circle cx="149" cy="130" r="5" fill="${ac}"/><rect x="141" y="150" width="16" height="10" rx="3" fill="${MS}"/>`:`<rect x="138" y="94" width="22" height="62" rx="10" fill="${SK}"/>`;
-  // torso
-  s+=`<rect x="62" y="86" width="76" height="80" rx="18" fill="${SH}"/>`;
-  if(has(3))s+=`<path d="M70 96 H130 V140 Q100 160 70 140Z" fill="${M}" stroke="${MS}" stroke-width="3"/><circle cx="100" cy="118" r="11" fill="${ac}"/><circle cx="100" cy="118" r="5" fill="#fff" opacity=".85"/>`;
-  if(has(7))s+=`<path d="M90 146 L110 160 M110 146 L90 160" stroke="${ac}" stroke-width="5" stroke-linecap="round"/>`;
-  // head
-  s+=`<rect x="90" y="74" width="20" height="16" fill="${SK}"/><circle cx="100" cy="52" r="30" fill="${SK}"/>`;
-  s+=has(6)?`<path d="M68 52 A32 32 0 0 1 132 52 L132 44 A32 34 0 0 0 68 44Z" fill="${M}" stroke="${MS}" stroke-width="3"/>`:`<path d="M70 46 Q72 20 100 20 Q130 20 130 46 Q118 32 100 34 Q82 32 70 46Z" fill="#2a1d14"/>`;
-  s+=`<circle cx="88" cy="54" r="4.5" fill="#1b1b1b"/>`;
-  s+=has(2)?`<circle cx="112" cy="54" r="10" fill="${ac}" opacity=".35"/><circle cx="112" cy="54" r="5.5" fill="#ff2a2a"/><circle cx="113.5" cy="52.5" r="1.8" fill="#fff"/>`:`<circle cx="112" cy="54" r="4.5" fill="#1b1b1b"/>`;
-  if(has(6))s+=`<rect x="74" y="46" width="52" height="16" rx="8" fill="${ac}" opacity=".55"/>`;
-  s+=`<path d="M90 68 Q100 74 110 68" stroke="#7a3d2a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  return s+`</svg>`;
+function level(){const t=totalDone(),i=Math.min(Math.floor(t/PER_LV),LEVELS.length-1);return {i,t,name:LEVELS[i][0],into:t-i*PER_LV,max:i===LEVELS.length-1}}
+function badge(lv,ac,fg){
+  fg=fg||'#ffffff';const hex=(r)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k-Math.PI/2;return (60+r*Math.cos(a)).toFixed(1)+','+(60+r*Math.sin(a)).toFixed(1)}).join(' ');
+  const pct=lv>=7?1:lv/7,len=2*Math.PI*56;
+  let s=`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="56" fill="none" stroke="${ac}" stroke-opacity=".18" stroke-width="6"/>`;
+  s+=`<circle cx="60" cy="60" r="56" fill="none" stroke="${ac}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(len*pct).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 60 60)"/>`;
+  s+=`<polygon points="${hex(44)}" fill="${ac}"/><polygon points="${hex(36)}" fill="none" stroke="${fg}" stroke-opacity=".35" stroke-width="2"/>`;
+  s+=`<text x="60" y="${lv>=7?72:74}" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="900" font-size="${lv>=7?34:40}" fill="${fg}">${lv>=7?'X':lv+1}</text>`;
+  return s+'</svg>';
 }
 const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--hot').trim()||'#ff4a1c';
 function renderCyborg(){
-  const L=level();$('cybAv').innerHTML=avatar(L.i,accent());$('cybLv').textContent=L.name;
-  $('cybNext').textContent=L.max?'Höchste Stufe erreicht. '+L.t+' Tage durchgezogen.':`Noch ${PER_LV-L.into} durchgezogene ${PER_LV-L.into===1?'Tag':'Tage'} bis: ${LEVELS[L.i+1][1]}`;
+  const L=level();$('cybAv').innerHTML=badge(L.i,accent());$('cybLv').textContent=L.name;
+  $('cybNext').textContent=L.max?'Höchste Stufe. '+L.t+' Tage durchgezogen.':`Noch ${PER_LV-L.into} ${PER_LV-L.into===1?'Tag':'Tage'} bis „${LEVELS[L.i+1][0]}“`;
   $('cybBar').style.width=(L.max?100:L.into/PER_LV*100)+'%';
   $('recapBtn').classList.toggle('hot',new Date().getDay()===0);$('recapBtn').classList.toggle('ghost',new Date().getDay()!==0);
 }
@@ -718,12 +775,12 @@ async function makeRecap(){
   g.font=`600 44px ${F}`;g.fillText(`Woche ${wi.wk} · ${fd(wi.mon)} – ${fd(wi.sun)}`,80,230);
   g.font=`900 260px ${F}`;g.fillText(`${wi.n}/7`,70,500);
   g.font=`700 56px ${F}`;g.fillText('Tage durchgezogen',80,580);
-  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatar(L.i,'#ffffff'));
-  await img.decode().catch(()=>{});try{g.drawImage(img,300,620,480,576)}catch(e){}
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(badge(L.i,'#ffffff',ac));
+  await img.decode().catch(()=>{});try{g.drawImage(img,340,660,400,400)}catch(e){}
   g.font=`900 84px ${F}`;g.textAlign='center';g.fillText(L.name,W/2,1300);g.textAlign='left';
   const stats=[[streak()+' Tage','Streak'],[wi.diff==null?'–':(wi.diff<=0?'−':'+')+fmt(Math.abs(wi.diff))+' kg','diese Woche'],[L.t+'','Tage gesamt']];
   stats.forEach((s,i)=>{const x=80+i*320;g.font=`900 72px ${F}`;g.fillText(s[0],x,1480);g.font=`600 40px ${F}`;g.fillText(s[1],x,1540)});
-  g.font=`600 40px ${F}`;g.fillText('Abnehmen im Team · enverdino.github.io',80,1820);
+  g.font=`600 40px ${F}`;g.fillText('Abnehmen im Team · enverdino.github.io/cyborgx',80,1820);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 let recapBlob=null,recapUrl=null;
@@ -750,7 +807,7 @@ function teamFlame(t){
 function renderTeams(){
   $('teamList').innerHTML=teams.length?teams.map(t=>{
     const f=teamFlame(t);
-    return `<div class="tcard"><div class="thead"><h3>${esc(t.name)}</h3><span class="code">Code <b>${esc(t.code)}</b><button data-copy="${esc(t.code)}">Kopieren</button></span></div>`+
+    return `<div class="tcard"><div class="thead"><h3>${esc(t.name)}<span class="tag">${t.pub?'Öffentlich':'Privat'}</span>${t.admin?'<span class="tag">Admin</span>':''}</h3><span class="code">Code <b>${esc(t.code)}</b><button data-copy="${esc(t.code)}">Kopieren</button></span></div>`+
     (f?`<div class="flame">${FLAME}<span><b>${f.n}</b> ${f.n===1?'Tag':'Tage'} Team-Flamme</span></div><p class="note" style="margin:0 0 6px">${f.todayAll?'Heute haben alle durchgezogen.':'Heute fehlt noch: '+esc(f.missing.join(', '))+'. Sonst geht die Flamme aus.'}</p>`:'')+
     t.m.slice().sort((a,b)=>(b.user_id===me)-(a.user_id===me)).map(r=>{const p=r.data;
       if(!p)return `<div class="mate"><div class="mrow"><span>${esc(r.username||'Neues Mitglied')}</span><small>noch nicht gestartet</small></div></div>`;
@@ -769,8 +826,8 @@ $('teamList').addEventListener('click',async e=>{
   if(l){if(l.dataset.sure){await sb.rpc('leave_team',{p_team:l.dataset.leave});loadTeams()}else{l.dataset.sure=1;l.textContent='Wirklich verlassen? Nochmal tippen'}}
 });
 $('tCreate').addEventListener('submit',async e=>{e.preventDefault();$('tErr').textContent='';
-  const {error}=await sb.rpc('create_team',{p_name:$('tName').value});if(error){$('tErr').textContent=error.message;return}
-  $('tName').value='';loadTeams()});
+  const {error}=await sb.rpc('create_team',{p_name:$('tName').value,p_public:$('tPublic').checked,p_desc:$('tDesc').value,p_city:$('tCity').value,p_region:$('tRegion').value});if(error){$('tErr').textContent=error.message;return}
+  $('tName').value='';$('tDesc').value='';loadTeams()});
 $('tJoin').addEventListener('submit',async e=>{e.preventDefault();$('tErr').textContent='';
   const {error}=await sb.rpc('join_team',{p_code:$('tCode').value});if(error){$('tErr').textContent=/nicht gefunden/.test(error.message)?'Team-Code nicht gefunden.':error.message;return}
   $('tCode').value='';loadTeams()});
@@ -821,14 +878,15 @@ $('pSave').onclick=async()=>{
   await put('config','main',{...c,goalW:r.g,kcal:Math.round(r.k),prot:Math.round(p),...m,goalDate:r.date,tdee:tdeeOf(c)});
   renderHero();renderChecks();renderProfile();renderWeights();$('pInfo').textContent='Gespeichert.';
 };
-function saveHabits(list){put('config','main',{...S.cfg,habits:list.map(x=>HLIB.some(l=>l.k===x.k)?{k:x.k,streak:!!x.streak}:{k:x.k,t:x.t,streak:!!x.streak})});renderChecks();renderHero();renderHabits()}
+function saveHabits(list){const cur=S.cfg.minChecks;put('config','main',{...S.cfg,minChecks:cur&&cur>list.length?list.length:cur,habits:list.map(x=>HLIB.some(l=>l.k===x.k)?{k:x.k,streak:!!x.streak}:{k:x.k,t:x.t,streak:!!x.streak})});renderChecks();renderHero();renderHabits()}
 function renderHabits(){
   const hs=habits();
-  $('hList').innerHTML=hs.map((x,i)=>`<div class="hrow"><span>${esc(x.t)}<small>${esc(x.s||'eigene Gewohnheit')}</small></span><label><input type="checkbox" data-st="${i}" ${x.streak?'checked':''}>Streak</label><button class="x" data-rm="${i}" aria-label="${esc(x.t)} entfernen">✕</button></div>`).join('')||'<p class="note">Keine Gewohnheiten. Füg unten welche hinzu.</p>';
+  $('hMin').innerHTML=hs.map((_,i)=>`<option value="${i+1}"${i+1===minNeed()?' selected':''}>${i+1} von ${hs.length}</option>`).join('');
+  $('hList').innerHTML=hs.map((x,i)=>`<div class="hrow"><span>${esc(x.t)}<small>${esc(x.s||'eigene Gewohnheit')}</small></span><button class="x" data-rm="${i}" aria-label="${esc(x.t)} entfernen">✕</button></div>`).join('')||'<p class="note">Keine Gewohnheiten. Füg unten welche hinzu.</p>';
   const have=new Set(hs.map(x=>x.k));
   $('hSug').innerHTML=HLIB.filter(l=>!have.has(l.k)).map(l=>`<button type="button" data-add="${l.k}">+ ${esc(l.t)}</button>`).join('')||'<span class="note">Alle Vorschläge sind schon drin.</span>';
 }
-$('hList').addEventListener('change',e=>{const i=e.target.dataset.st;if(i==null)return;const l=habits();l[i].streak=e.target.checked;saveHabits(l)});
+$('hMin').addEventListener('change',()=>{put('config','main',{...S.cfg,minChecks:Number($('hMin').value)});renderChecks();renderHero();renderCyborg()});
 $('hList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const l=habits();l.splice(+b.dataset.rm,1);saveHabits(l)});
 $('hSug').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const l=habits();l.push({k:b.dataset.add,streak:false});saveHabits(l)});
 $('hAdd').addEventListener('submit',e=>{e.preventDefault();const t=$('hText').value.trim();if(!t)return;const l=habits();if(l.length>=12){return}l.push({k:'c'+Date.now().toString(36),t,s:'',streak:false});$('hText').value='';saveHabits(l)});
@@ -865,6 +923,12 @@ $('planEdit').addEventListener('click',async e=>{const b=e.target.closest('butto
     closeEdit();renderTraining();return}
   renderPlanEdit()});
 
+async function saveProfile(region,city){
+  region=REGIONS.includes(region)?region:'';city=String(city||'').trim().slice(0,40);
+  const {error}=await sb.from('profiles').update({region,city}).eq('id',me);
+  if(!error){PROF={...PROF,region,city}}return !error;
+}
+$('pComm').onclick=async()=>{$('pCommOk').textContent='';const ok=await saveProfile($('pRegion').value,$('pCity').value);$('pCommOk').textContent=ok?'Gespeichert ✓':'Fehler';};
 function renderProfile(){
   const c=S.cfg,act=(ACT.find(a=>a.v===c.act)||{}).t||'–';
   const items=[[c.kcal.toLocaleString('de-AT')+' kcal','pro Tag'],[c.prot+' g','Protein'],[c.carb+' g','Kohlenhydrate'],[c.fat+' g','Fett'],[fmt(c.goalW)+' kg','Zielgewicht'],[parse(c.goalDate).toLocaleDateString('de-AT',{day:'numeric',month:'short',year:'numeric'}),'Zieldatum'],[(c.height||'–')+' cm','Größe'],[(c.age||'–')+' Jahre','Alter'],[act,'Aktivität']];
@@ -872,6 +936,7 @@ function renderProfile(){
   $('macro').textContent='Eingeloggt als '+uname+'.';
   $('pGoal').value=c.goalW;$('pKcal').value=c.kcal;$('pProt').value=c.prot;$('pInfo').textContent='';
   chips($('pSug'),sugg(curW(),c.height),v=>{$('pGoal').value=v;goalPreview()});
+  $('pName').textContent=uname;$('pRegion').innerHTML=regionOpts(PROF.region);$('pCity').value=PROF.city||'';
   renderHabits();renderColors();
 }
 
@@ -880,6 +945,7 @@ function enterApp(){
   renderHero();renderChecks();renderWeights();renderTraining();
   $('store').textContent='Eingeloggt als '+uname+'. Alles wird online gespeichert.';
   renderBanner();renderProfile();renderCyborg();loadNudges();$('who').textContent=uname;
+  $('tRegion').innerHTML=regionOpts(PROF.region);$('tCity').value=PROF.city||'';
   pushSummary();loadTeams();setView(location.hash.slice(1)||'heute');
 }
 }
