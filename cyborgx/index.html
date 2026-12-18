@@ -164,6 +164,17 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
   <div class="wrap">
     <h2>Heute</h2>
     <div id="banner"></div>
+    <div id="social"></div>
+    <div class="cyb">
+      <div class="cyb-av" id="cybAv"></div>
+      <div class="cyb-tx">
+        <small>Dein Level</small>
+        <b id="cybLv">Mensch</b>
+        <span id="cybNext"></span>
+        <div class="mbar"><i id="cybBar"></i></div>
+        <button class="btn hot" id="recapBtn">Wochen-Rückblick teilen</button>
+      </div>
+    </div>
     <p class="sub" id="todayLbl"></p>
     <div class="checks" id="checks"></div>
     <p id="dayMsg"></p>
@@ -331,12 +342,32 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .pe-ex{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px;margin-top:6px}
 .pe-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .pe-actions button{min-height:38px;font-size:14px}
+.cyb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px;margin:0 0 18px}
+.cyb-av svg{width:120px;height:144px;display:block}
+.cyb-tx small{color:var(--mut);font-weight:600;font-size:13px}
+.cyb-tx b{display:block;font-family:Archivo,sans-serif;font-size:26px;font-weight:900;line-height:1.1}
+.cyb-tx span{display:block;font-size:14px;color:var(--mut)}
+.cyb-tx .btn{margin-top:10px;width:100%;font-size:15px}
+.cyb .btn.ghost{background:var(--bg)}
+.nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 10px;border-left:4px solid var(--hot);font-weight:600}
+.nudge button{min-height:36px;padding:0 12px;font-size:14px;background:var(--bg);color:var(--ink)}
+.flame{display:flex;align-items:center;gap:8px;background:var(--hot);color:var(--hotink);border-radius:14px;padding:10px 14px;margin:10px 0 4px;font-weight:700}
+.flame svg{width:26px;height:26px;flex:none}
+.flame b{font-family:Archivo,sans-serif;font-size:22px}
+.lvl{font-size:12px;font-weight:700;color:var(--hot);margin-left:6px}
+.poke{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.poke button{min-height:36px;font-size:13px;padding:0 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#recap{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+.rc-box{background:var(--bg);border-radius:18px;padding:14px;max-width:420px;width:100%;max-height:96dvh;overflow:auto}
+.rc-box img{width:100%;border-radius:12px;display:block}
+.rc-box .row{margin-top:8px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 #nav button{background:none;color:var(--mut);display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:52px;font-size:12px;font-weight:600;border-radius:10px}
 #nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nav button[aria-current=page]{color:var(--hot)}
 @media(min-width:900px){#nav{max-width:600px;margin:0 auto 14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.12)}}
 </style>
+<div id="recap" hidden><div class="rc-box"><img id="rcImg" alt="Wochen-Rückblick"><p class="note" id="rcHint">Lange drücken zum Speichern, oder:</p><div class="row"><button class="btn hot" id="rcShare">Teilen</button><a class="btn ghost" id="rcDl" download="cyborgx-woche.png" style="display:inline-grid;place-items:center;text-decoration:none">Herunterladen</a><button class="btn ghost" id="rcClose">Schließen</button></div></div></div>
 <nav id="nav" aria-label="Menü">
   <button data-go="heute"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Heute</button>
   <button data-go="gewicht"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gewicht</button>
@@ -463,7 +494,7 @@ let sumT=null;
 function pushSummary(){
   clearTimeout(sumT);sumT=setTimeout(async()=>{
     if(!S.cfg)return;const c=S.cfg,L=latestW(),now=L?L.kg:c.startW;
-    await sb.from('summaries').upsert({user_id:me,username:uname,data:{startW:c.startW,goalW:c.goalW,now,hasW:!!L,streak:streak(),today:done(today())?today():''},updated_at:new Date().toISOString()});
+    await sb.from('summaries').upsert({user_id:me,username:uname,data:{startW:c.startW,goalW:c.goalW,now,hasW:!!L,streak:streak(),today:done(today())?today():'',days:doneList(30),lv:level().i},updated_at:new Date().toISOString()});
     loadTeams();
   },500);
 }
@@ -553,7 +584,7 @@ function renderChecks(){
 $('checks').addEventListener('click',e=>{
   const b=e.target.closest('.chk');if(!b)return;
   const d=today(),x={...(S.checks[d]||{})};
-  x[b.dataset.k]=!x[b.dataset.k];put('checks',d,x);renderChecks();renderHero();
+  x[b.dataset.k]=!x[b.dataset.k];put('checks',d,x);renderChecks();renderHero();renderCyborg();renderSocial();
 });
 
 function renderWeights(){
@@ -603,7 +634,7 @@ $('saveW').addEventListener('click',()=>{
   if(!sets.flat().some(z=>z.kg||z.r)){$('saveMsg').textContent='Trag zuerst mindestens einen Satz ein.';return}
   const d=today();put('workouts',d+'-'+tab+'-'+Date.now(),{date:d,day:tab,sets});
   if(habits().some(x=>x.k==='gym'))put('checks',d,{...(S.checks[d]||{}),gym:true});
-  renderTraining();renderChecks();renderHero();
+  renderTraining();renderChecks();renderHero();renderCyborg();
   $('saveMsg').textContent=s.n+' gespeichert. Nächstes Mal diese Zahlen schlagen.';
 });
 
@@ -613,16 +644,127 @@ async function loadTeams(){
   const by={};data.forEach(r=>{(by[r.team_id]=by[r.team_id]||{id:r.team_id,name:r.team_name,code:r.code,m:[]}).m.push(r)});
   teams=Object.values(by);renderTeams();
 }
+/* ---------- cyborg level ---------- */
+const LEVELS=[['Mensch','Startform'],['Cyborg Lv 1','Roboter-Arm'],['Cyborg Lv 2','Laser-Auge'],['Cyborg Lv 3','Brustpanzer'],['Cyborg Lv 4','Robo-Beine'],['Cyborg Lv 5','Jetpack'],['Cyborg Lv 6','Helm-Visier'],['Cyborg X','Volle Ausbaustufe']];
+const PER_LV=7;
+function totalDone(){return Object.keys(S.checks).filter(done).length}
+function doneList(n){const out=[];for(let i=0;i<n;i++){const d=addDays(today(),-i);if(done(d))out.push(d)}return out}
+function level(){const t=totalDone(),i=Math.min(Math.floor(t/PER_LV),LEVELS.length-1);return {i,t,name:LEVELS[i][0],part:LEVELS[i][1],into:t-i*PER_LV,max:i===LEVELS.length-1}}
+function avatar(lv,ac){
+  const M='#8d98a5',MS='#5d6873',SK='#e7b088',SH='#2d323a';
+  const has=n=>lv>=n;
+  let s=`<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">`;
+  if(has(7))s+=`<circle cx="100" cy="120" r="96" fill="${ac}" opacity=".18"/><circle cx="100" cy="120" r="78" fill="${ac}" opacity=".14"/>`;
+  if(has(5))s+=`<rect x="52" y="80" width="96" height="14" rx="7" fill="${MS}"/><rect x="18" y="84" width="20" height="60" rx="9" fill="${M}" stroke="${MS}" stroke-width="3"/><rect x="162" y="84" width="20" height="60" rx="9" fill="${M}" stroke="${MS}" stroke-width="3"/><path d="M20 146 L28 178 L36 146Z M164 146 L172 178 L180 146Z" fill="${ac}"/><path d="M23 146 L28 166 L33 146Z M167 146 L172 166 L177 146Z" fill="#ffd34d"/>`;
+  // legs
+  const leg=has(4)?`fill="${M}" stroke="${MS}" stroke-width="3"`:`fill="#34425e"`;
+  s+=`<rect x="72" y="158" width="24" height="66" rx="9" ${leg}/><rect x="104" y="158" width="24" height="66" rx="9" ${leg}/>`;
+  if(has(4))s+=`<circle cx="84" cy="190" r="6" fill="${MS}"/><circle cx="116" cy="190" r="6" fill="${MS}"/>`;
+  s+=`<rect x="66" y="220" width="32" height="12" rx="6" fill="#222"/><rect x="102" y="220" width="32" height="12" rx="6" fill="#222"/>`;
+  // arms
+  s+=`<rect x="40" y="94" width="22" height="62" rx="10" fill="${SK}"/>`;
+  s+=has(1)?`<rect x="138" y="94" width="22" height="62" rx="10" fill="${M}" stroke="${MS}" stroke-width="3"/><circle cx="149" cy="110" r="5" fill="${MS}"/><circle cx="149" cy="130" r="5" fill="${ac}"/><rect x="141" y="150" width="16" height="10" rx="3" fill="${MS}"/>`:`<rect x="138" y="94" width="22" height="62" rx="10" fill="${SK}"/>`;
+  // torso
+  s+=`<rect x="62" y="86" width="76" height="80" rx="18" fill="${SH}"/>`;
+  if(has(3))s+=`<path d="M70 96 H130 V140 Q100 160 70 140Z" fill="${M}" stroke="${MS}" stroke-width="3"/><circle cx="100" cy="118" r="11" fill="${ac}"/><circle cx="100" cy="118" r="5" fill="#fff" opacity=".85"/>`;
+  if(has(7))s+=`<path d="M90 146 L110 160 M110 146 L90 160" stroke="${ac}" stroke-width="5" stroke-linecap="round"/>`;
+  // head
+  s+=`<rect x="90" y="74" width="20" height="16" fill="${SK}"/><circle cx="100" cy="52" r="30" fill="${SK}"/>`;
+  s+=has(6)?`<path d="M68 52 A32 32 0 0 1 132 52 L132 44 A32 34 0 0 0 68 44Z" fill="${M}" stroke="${MS}" stroke-width="3"/>`:`<path d="M70 46 Q72 20 100 20 Q130 20 130 46 Q118 32 100 34 Q82 32 70 46Z" fill="#2a1d14"/>`;
+  s+=`<circle cx="88" cy="54" r="4.5" fill="#1b1b1b"/>`;
+  s+=has(2)?`<circle cx="112" cy="54" r="10" fill="${ac}" opacity=".35"/><circle cx="112" cy="54" r="5.5" fill="#ff2a2a"/><circle cx="113.5" cy="52.5" r="1.8" fill="#fff"/>`:`<circle cx="112" cy="54" r="4.5" fill="#1b1b1b"/>`;
+  if(has(6))s+=`<rect x="74" y="46" width="52" height="16" rx="8" fill="${ac}" opacity=".55"/>`;
+  s+=`<path d="M90 68 Q100 74 110 68" stroke="#7a3d2a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return s+`</svg>`;
+}
+const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--hot').trim()||'#ff4a1c';
+function renderCyborg(){
+  const L=level();$('cybAv').innerHTML=avatar(L.i,accent());$('cybLv').textContent=L.name;
+  $('cybNext').textContent=L.max?'Höchste Stufe erreicht. '+L.t+' Tage durchgezogen.':`Noch ${PER_LV-L.into} durchgezogene ${PER_LV-L.into===1?'Tag':'Tage'} bis: ${LEVELS[L.i+1][1]}`;
+  $('cybBar').style.width=(L.max?100:L.into/PER_LV*100)+'%';
+  $('recapBtn').classList.toggle('hot',new Date().getDay()===0);$('recapBtn').classList.toggle('ghost',new Date().getDay()!==0);
+}
+
+/* ---------- social: nudges + teammate banner ---------- */
+let nudges=[];
+async function loadNudges(){const {data}=await sb.rpc('my_nudges');nudges=data||[];renderSocial()}
+function renderSocial(){
+  let h=nudges.map(n=>`<div class="nudge"><span>${esc(n.from_name)}: ${esc(n.msg)}</span><button data-seen="${esc(n.id)}">Ok</button></div>`).join('');
+  if(!done(today())){
+    const ahead=[];teams.forEach(t=>t.m.forEach(r=>{if(r.user_id!==me&&r.data&&r.data.today===today()&&!ahead.includes(r.username))ahead.push(r.username)}));
+    if(ahead.length)h+=`<div class="nudge"><span>${esc(ahead.join(' & '))} ${ahead.length>1?'haben':'hat'} heute schon durchgezogen. Du noch nicht 👀</span></div>`;
+  }
+  $('social').innerHTML=h;
+}
+$('social').addEventListener('click',async e=>{const b=e.target.closest('[data-seen]');if(!b)return;
+  nudges=nudges.filter(n=>String(n.id)!==b.dataset.seen);renderSocial();await sb.from('nudges').update({seen:true}).eq('id',b.dataset.seen)});
+const POKES=['Los, zieh heute durch 💪','Ich hab schon, und du?','Das Gym wartet auf dich','Nicht aufgeben, Bruder','Team-Flamme nicht ausgehen lassen 🔥'];
+
+/* ---------- weekly recap ---------- */
+function weekInfo(){
+  const t=parse(today()),off=(t.getDay()+6)%7,mon=addDays(today(),-off);let n=0;
+  for(let i=0;i<=off;i++)if(done(addDays(mon,i)))n++;
+  const ks=Object.keys(S.weights).sort(),before=ks.filter(d=>d<mon),inw=ks.filter(d=>d>=mon);
+  const w0=before.length?S.weights[before[before.length-1]].kg:S.cfg.startW,w1=inw.length?S.weights[inw[inw.length-1]].kg:null;
+  const jan4=new Date(t.getFullYear(),0,4),wk=1+Math.round(((t-jan4)/864e5-3+((jan4.getDay()+6)%7))/7);
+  return {mon,sun:addDays(mon,6),n,of:off+1,diff:w1==null?null:w1-w0,wk};
+}
+async function makeRecap(){
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),ac=accent(),wi=weekInfo(),L=level();
+  g.fillStyle=ac;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,1180,W,740);
+  const F='Archivo, Inter, system-ui, sans-serif';g.fillStyle='#fff';g.textBaseline='alphabetic';
+  g.font=`900 64px ${F}`;g.fillText('CYBORG X',80,150);
+  g.font=`600 44px ${F}`;g.fillText(`Woche ${wi.wk} · ${fd(wi.mon)} – ${fd(wi.sun)}`,80,230);
+  g.font=`900 260px ${F}`;g.fillText(`${wi.n}/7`,70,500);
+  g.font=`700 56px ${F}`;g.fillText('Tage durchgezogen',80,580);
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatar(L.i,'#ffffff'));
+  await img.decode().catch(()=>{});try{g.drawImage(img,300,620,480,576)}catch(e){}
+  g.font=`900 84px ${F}`;g.textAlign='center';g.fillText(L.name,W/2,1300);g.textAlign='left';
+  const stats=[[streak()+' Tage','Streak'],[wi.diff==null?'–':(wi.diff<=0?'−':'+')+fmt(Math.abs(wi.diff))+' kg','diese Woche'],[L.t+'','Tage gesamt']];
+  stats.forEach((s,i)=>{const x=80+i*320;g.font=`900 72px ${F}`;g.fillText(s[0],x,1480);g.font=`600 40px ${F}`;g.fillText(s[1],x,1540)});
+  g.font=`600 40px ${F}`;g.fillText('Abnehmen im Team · enverdino.github.io',80,1820);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+let recapBlob=null,recapUrl=null;
+$('recapBtn').onclick=async()=>{
+  $('recapBtn').disabled=true;recapBlob=await makeRecap();$('recapBtn').disabled=false;if(!recapBlob)return;
+  if(recapUrl)URL.revokeObjectURL(recapUrl);recapUrl=URL.createObjectURL(recapBlob);
+  $('rcImg').src=recapUrl;$('rcDl').href=recapUrl;
+  const f=new File([recapBlob],'cyborgx-woche.png',{type:'image/png'});
+  $('rcShare').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));
+  $('recap').hidden=false;
+};
+$('rcShare').onclick=async()=>{try{await navigator.share({files:[new File([recapBlob],'cyborgx-woche.png',{type:'image/png'})],text:'Meine Woche mit Cyborg X'})}catch(e){}};
+$('rcClose').onclick=()=>{$('recap').hidden=true};
+$('recap').addEventListener('click',e=>{if(e.target.id==='recap')$('recap').hidden=true});
+
+/* ---------- teams ---------- */
+const FLAME='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.7 0 2.7-1.5 2.2-3.6C17.6 10.3 19 12.7 19 15a7 7 0 1 1-14 0c0-4.3 3.6-6.4 4.5-9.3C10.3 3.4 11 2.6 12 2z"/></svg>';
+function teamFlame(t){
+  const ms=t.m.filter(r=>r.data&&Array.isArray(r.data.days));if(ms.length<2)return null;
+  const sets=ms.map(r=>new Set(r.data.days)),all=d=>sets.every(s=>s.has(d));
+  let d=today(),n=0;if(!all(d))d=addDays(d,-1);while(all(d)&&n<30){n++;d=addDays(d,-1)}
+  return {n,todayAll:all(today()),missing:ms.filter(r=>r.data.today!==today()).map(r=>r.user_id===me?'du':r.username)};
+}
 function renderTeams(){
-  $('teamList').innerHTML=teams.length?teams.map(t=>`<div class="tcard"><div class="thead"><h3>${esc(t.name)}</h3><span class="code">Code <b>${esc(t.code)}</b><button data-copy="${esc(t.code)}">Kopieren</button></span></div>`+
-    t.m.sort((a,b)=>(b.user_id===me)-(a.user_id===me)).map(r=>{const p=r.data;
+  $('teamList').innerHTML=teams.length?teams.map(t=>{
+    const f=teamFlame(t);
+    return `<div class="tcard"><div class="thead"><h3>${esc(t.name)}</h3><span class="code">Code <b>${esc(t.code)}</b><button data-copy="${esc(t.code)}">Kopieren</button></span></div>`+
+    (f?`<div class="flame">${FLAME}<span><b>${f.n}</b> ${f.n===1?'Tag':'Tage'} Team-Flamme</span></div><p class="note" style="margin:0 0 6px">${f.todayAll?'Heute haben alle durchgezogen.':'Heute fehlt noch: '+esc(f.missing.join(', '))+'. Sonst geht die Flamme aus.'}</p>`:'')+
+    t.m.slice().sort((a,b)=>(b.user_id===me)-(a.user_id===me)).map(r=>{const p=r.data;
       if(!p)return `<div class="mate"><div class="mrow"><span>${esc(r.username||'Neues Mitglied')}</span><small>noch nicht gestartet</small></div></div>`;
-      const lost=Math.max(p.startW-p.now,0),pct=Math.min(Math.max(lost/((p.startW-p.goalW)||1),0),1),td=p.today===today();
-      return `<div class="mate"><div class="mrow"><span>${r.user_id===me?'Du':esc(r.username)}</span><small>${esc(fmt(lost))} kg runter</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span><span>noch <b>${esc(fmt(Math.max(p.now-p.goalW,0)))}</b> kg</span><span class="${td?'ok':'note'}">${td?'heute durchgezogen ✓':'heute offen'}</span></div></div>`}).join('')+
-    `<button class="leave" data-leave="${esc(t.id)}">Team verlassen</button></div>`).join(''):'<p class="note">Noch in keinem Team. Erstell eins und schick deinem Kumpel den Code.</p>';
+      const lost=Math.max(p.startW-p.now,0),pct=Math.min(Math.max(lost/((p.startW-p.goalW)||1),0),1),td=p.today===today(),lv=LEVELS[Math.min(Number(p.lv)||0,LEVELS.length-1)][0];
+      const poke=r.user_id!==me&&!td?`<div class="poke" data-to="${esc(r.user_id)}">${POKES.map(m=>`<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}</div>`:'';
+      return `<div class="mate"><div class="mrow"><span>${r.user_id===me?'Du':esc(r.username)}<span class="lvl">${esc(lv)}</span></span><small>${esc(fmt(lost))} kg runter</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span><span>noch <b>${esc(fmt(Math.max(p.now-p.goalW,0)))}</b> kg</span><span class="${td?'ok':'note'}">${td?'heute durchgezogen ✓':'heute offen'}</span></div>${poke?'<p class="note" style="margin:8px 0 0">Anstupsen:</p>'+poke:''}</div>`}).join('')+
+    `<button class="leave" data-leave="${esc(t.id)}">Team verlassen</button></div>`}).join(''):'<p class="note">Noch in keinem Team. Erstell eins und schick deinem Kumpel den Code.</p>';
+  renderSocial();
 }
 $('teamList').addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='Kopiert'}catch(_){c.textContent=c.dataset.copy}return}
+  const m=e.target.closest('[data-msg]');
+  if(m){const to=m.parentElement.dataset.to;const {error}=await sb.rpc('send_nudge',{p_to:to,p_msg:m.dataset.msg});
+    m.parentElement.innerHTML=`<span class="${error?'err':'ok'}">${error?esc(/3×/.test(error.message)?'Heute schon 3× angestupst.':'Ging nicht.'):'Angestupst ✓'}</span>`;return}
   const l=e.target.closest('[data-leave]');
   if(l){if(l.dataset.sure){await sb.rpc('leave_team',{p_team:l.dataset.leave});loadTeams()}else{l.dataset.sure=1;l.textContent='Wirklich verlassen? Nochmal tippen'}}
 });
@@ -632,7 +774,7 @@ $('tCreate').addEventListener('submit',async e=>{e.preventDefault();$('tErr').te
 $('tJoin').addEventListener('submit',async e=>{e.preventDefault();$('tErr').textContent='';
   const {error}=await sb.rpc('join_team',{p_code:$('tCode').value});if(error){$('tErr').textContent=/nicht gefunden/.test(error.message)?'Team-Code nicht gefunden.':error.message;return}
   $('tCode').value='';loadTeams()});
-setInterval(()=>{if(me&&!document.hidden)loadTeams()},60000);
+setInterval(()=>{if(me&&!document.hidden&&S.cfg){loadTeams();loadNudges()}},60000);
 document.addEventListener('visibilitychange',()=>{if(me&&!document.hidden){loadTeams();if(S.cfg){renderChecks();renderHero()}}});
 
 
@@ -691,7 +833,7 @@ $('hList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if
 $('hSug').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const l=habits();l.push({k:b.dataset.add,streak:false});saveHabits(l)});
 $('hAdd').addEventListener('submit',e=>{e.preventDefault();const t=$('hText').value.trim();if(!t)return;const l=habits();if(l.length>=12){return}l.push({k:'c'+Date.now().toString(36),t,s:'',streak:false});$('hText').value='';saveHabits(l)});
 function renderColors(){const cur=S.cfg.accent||'#ff4a1c';$('colors').innerHTML=ACCENTS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}" aria-pressed="${c===cur}"></button>`).join('')}
-$('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;applyAccent(b.dataset.c);put('config','main',{...S.cfg,accent:b.dataset.c});renderColors()});
+$('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;applyAccent(b.dataset.c);put('config','main',{...S.cfg,accent:b.dataset.c});renderColors();renderCyborg()});
 
 /* training plan editor */
 let draft=null;
@@ -737,7 +879,7 @@ function enterApp(){
   applyAccent(S.cfg.accent);show('app');$('wDate').value=today();
   renderHero();renderChecks();renderWeights();renderTraining();
   $('store').textContent='Eingeloggt als '+uname+'. Alles wird online gespeichert.';
-  renderBanner();renderProfile();$('who').textContent=uname;
+  renderBanner();renderProfile();renderCyborg();loadNudges();$('who').textContent=uname;
   pushSummary();loadTeams();setView(location.hash.slice(1)||'heute');
 }
 }
