@@ -128,9 +128,9 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .kpis small{font-size:13px;opacity:.9}
 #status{margin:14px 0 0;font-weight:600}
 </style>
-<header id="hero">
+<header id="hero" data-view="heute">
   <div class="wrap">
-    <div class="top"><b>Cyborg X</b><button id="logout">Abmelden</button></div>
+    <div class="top"><b>Cyborg X</b><span id="who" style="font-weight:600;opacity:.9"></span></div>
     <h1 id="hello">Hey</h1>
     <div class="cd"><b id="days">–</b><span id="daysLbl">Tage bis zum Ziel</span></div>
     <div class="bar"><i id="prog"></i></div>
@@ -159,9 +159,10 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .dot.t{outline:2px solid var(--ink);outline-offset:1px}
 @media(max-width:480px){.checks{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="heute">
+<section id="heute" data-view="heute">
   <div class="wrap">
     <h2>Heute</h2>
+    <div id="banner"></div>
     <p class="sub" id="todayLbl"></p>
     <div class="checks" id="checks"></div>
     <p id="dayMsg"></p>
@@ -191,7 +192,7 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .tforms h3{font-size:18px}
 @media(max-width:560px){.tforms{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="teams">
+<section id="teams" data-view="team">
   <div class="wrap">
     <h2>Teams</h2>
     <p class="sub">Deine Teammates sehen nur Fortschritt und Streak, keine Details.</p>
@@ -212,7 +213,7 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .wlist li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .wlist button{background:none;color:var(--mut);min-height:36px;padding:0 10px}
 </style>
-<section id="gewicht">
+<section id="gewicht" data-view="gewicht">
   <div class="wrap">
     <h2>Gewicht</h2>
     <p class="sub">Jeden Samstag früh, nüchtern, nach dem Klo.</p>
@@ -242,7 +243,7 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .hist li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 #saveMsg{font-weight:600;color:var(--ok);min-height:24px}
 </style>
-<section id="training">
+<section id="training" data-view="training">
   <div class="wrap">
     <h2>Training</h2>
     <p class="sub">4 Übungen × 3 Sätze. Hör 1–2 Wiederholungen vor dem Muskelversagen auf. Schaffst du die obere Zahl, mehr Gewicht.</p>
@@ -255,14 +256,43 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
   </div>
 </section>
 
-<section id="zahlen">
+<section id="zahlen" data-view="profil">
   <div class="wrap">
-    <h2>Deine Zahlen</h2>
+    <h2>Profil</h2>
     <p class="sub" id="macro"></p>
-    <button class="btn ghost" id="redo">Körper-Check neu machen</button>
+    <div class="pgrid" id="pgrid"></div>
+    <div style="display:grid;gap:8px;margin-top:16px">
+      <button class="btn ghost" id="redo">Körper-Check neu machen</button>
+      <button class="btn ghost" id="logout">Abmelden</button>
+    </div>
   </div>
 </section>
-<footer style="padding:20px 0 40px"><div class="wrap"><p class="note" id="store"></p></div></footer>
+<footer data-view="profil" style="padding:0 0 40px"><div class="wrap"><p class="note" id="store"></p></div></footer>
+
+<style>
+#app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+#app>section{border-top:0}
+#app>[data-view]:not(header)>.wrap>h2{font-size:34px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pgrid div{background:var(--card);border-radius:14px;padding:12px}
+.pgrid b{display:block;font-family:Archivo,sans-serif;font-size:21px;line-height:1.15}
+.pgrid div:last-child:nth-child(odd){grid-column:1/-1}
+.pgrid small{color:var(--mut);font-size:13px}
+.banner{background:var(--card);border-left:4px solid var(--hot);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-weight:600}
+.banner button{margin-top:8px;min-height:38px}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#nav button{background:none;color:var(--mut);display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:52px;font-size:12px;font-weight:600;border-radius:10px}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav button[aria-current=page]{color:var(--hot)}
+@media(min-width:900px){#nav{max-width:600px;margin:0 auto 14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.12)}}
+</style>
+<nav id="nav" aria-label="Menü">
+  <button data-go="heute"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Heute</button>
+  <button data-go="gewicht"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gewicht</button>
+  <button data-go="training"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>
+  <button data-go="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg>Team</button>
+  <button data-go="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
+</nav>
 </div>
 
 <main id="boot" style="min-height:100dvh;display:grid;place-items:center"><p class="note">Cyborg X lädt …</p></main>
@@ -436,7 +466,7 @@ function renderHero(){
   if(now<=c.goalW)st='Ziel erreicht. Stark.';
   else{const p=planAt(L?L.d:today()),d=now-p;st='Plan für '+fd(L?L.d:today())+': '+fmt(p)+' kg · '+(d<=0.3?'du bist im Plan':'du liegst '+fmt(d)+' kg drüber, dranbleiben')}
   $('status').textContent=st;
-  $('macro').textContent=`${c.kcal.toLocaleString('de-AT')} kcal · ${c.prot} g Protein · ${c.carb} g Kohlenhydrate · ${c.fat} g Fett pro Tag. Ziel ${fmt(c.goalW)} kg am ${fl(c.goalDate)}.`;
+  /*macro moved*/void `${c.kcal.toLocaleString('de-AT')} kcal · ${c.prot} g Protein · ${c.carb} g Kohlenhydrate · ${c.fat} g Fett pro Tag. Ziel ${fmt(c.goalW)} kg am ${fl(c.goalDate)}.`;
 }
 const done=d=>{const x=S.checks[d];return !!x&&CORE.every(k=>x[k])};
 const part=d=>{const x=S.checks[d];return !!x&&Object.values(x).some(Boolean)};
@@ -479,7 +509,7 @@ function drawChart(){
 const ro=new ResizeObserver(drawChart);ro.observe($('chart'));
 $('wForm').addEventListener('submit',e=>{
   e.preventDefault();const d=$('wDate').value||today(),kg=num($('wKg').value);
-  if(!(kg>30&&kg<300))return;put('weights',d,{kg:Math.round(kg*10)/10});$('wKg').value='';renderWeights();renderHero();
+  if(!(kg>30&&kg<300))return;put('weights',d,{kg:Math.round(kg*10)/10});$('wKg').value='';renderWeights();renderHero();renderBanner();
 });
 $('wList').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;del('weights',b.dataset.d);renderWeights();renderHero()});
 
@@ -533,11 +563,39 @@ $('tJoin').addEventListener('submit',async e=>{e.preventDefault();$('tErr').text
 setInterval(()=>{if(me&&!document.hidden)loadTeams()},60000);
 document.addEventListener('visibilitychange',()=>{if(me&&!document.hidden){loadTeams();if(S.cfg){renderChecks();renderHero()}}});
 
+
+/* ---------- menu ---------- */
+const VIEWS=['heute','gewicht','training','team','profil'];
+let view='heute';
+function setView(v){
+  if(!VIEWS.includes(v))v='heute';view=v;
+  document.querySelectorAll('#app [data-view]').forEach(el=>el.hidden=el.dataset.view!==v);
+  document.querySelectorAll('#nav [data-go]').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
+  scrollTo(0,0);
+  if(v==='gewicht')requestAnimationFrame(drawChart);
+  if(v==='team')loadTeams();
+}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)setView(b.dataset.go)});
+addEventListener('hashchange',()=>{if(!$('app').hidden)setView(location.hash.slice(1))});
+function renderBanner(){
+  const d=new Date(),sat=d.getDay()===6,has=!!S.weights[today()];
+  $('banner').innerHTML=sat&&!has?'<div class="banner">Heute ist Wiegetag. Nüchtern wiegen und eintragen.<br><button class="btn hot" data-go2="gewicht">Gewicht eintragen</button></div>':'';
+}
+$('banner').addEventListener('click',e=>{if(e.target.closest('[data-go2]'))setView('gewicht')});
+function renderProfile(){
+  const c=S.cfg,act=(ACT.find(a=>a.v===c.act)||{}).t||'–';
+  const items=[[c.kcal.toLocaleString('de-AT')+' kcal','pro Tag'],[c.prot+' g','Protein'],[c.carb+' g','Kohlenhydrate'],[c.fat+' g','Fett'],[fmt(c.goalW)+' kg','Zielgewicht'],[parse(c.goalDate).toLocaleDateString('de-AT',{day:'numeric',month:'short',year:'numeric'}),'Zieldatum'],[(c.height||'–')+' cm','Größe'],[(c.age||'–')+' Jahre','Alter'],[act,'Aktivität']];
+  $('pgrid').innerHTML=items.map(i=>`<div><b>${esc(i[0])}</b><small>${esc(i[1])}</small></div>`).join('');
+  $('macro').textContent='Eingeloggt als '+uname+'.';
+}
+
 function enterApp(){
   show('app');$('wDate').value=today();
   renderHero();renderChecks();renderWeights();renderTraining();
   $('store').textContent='Eingeloggt als '+uname+'. Alles wird online gespeichert.';
-  pushSummary();loadTeams();requestAnimationFrame(drawChart);
+  renderBanner();renderProfile();$('who').textContent=uname;
+  pushSummary();loadTeams();setView(location.hash.slice(1)||'heute');
 }
 }
 </script>
