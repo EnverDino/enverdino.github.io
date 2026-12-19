@@ -37,17 +37,32 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .err{color:var(--bad);font-weight:600;min-height:22px;margin:8px 0 0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- premium dark theme ---- */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0a0a0f;--ink:#f5f5f7;--mut:#8f8f9c;--line:#23232d;--card:#14141b;--card2:#1b1b24;--ok:#3ddc84;--bad:#ff5d5d;--grad:linear-gradient(135deg,var(--hot),color-mix(in oklab,var(--hot) 45%,#ff2e8a))}
+body{background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3{letter-spacing:-.02em}
+.btn{border-radius:999px;font-weight:700}
+.btn.hot{background:var(--grad);color:#fff;box-shadow:0 6px 20px color-mix(in oklab,var(--hot) 35%,transparent)}
+.btn:not(.hot):not(.ghost){background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--card2)!important;color:var(--ink);border:1px solid var(--line)}
+input,select,textarea{background:var(--card2)!important;border-color:var(--line)!important;color:var(--ink)}
+.card,.pcard,.tcard,.post,.fcard,.tbox,.treq,.ex,.pe-day{background:var(--card)!important;border:1px solid var(--line)}
+.note{color:var(--mut)}
+.seg button{background:var(--card2);color:var(--mut);border-radius:999px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{gap:6px}
 </style>
 </head>
 <body>
 
 <!-- LOGIN -->
 <style>
-#login{min-height:100dvh;background:var(--hot);color:var(--hotink);display:grid;place-items:center;padding:24px 18px}
+#login{min-height:100dvh;background:radial-gradient(700px 500px at 85% 0%,color-mix(in oklab,var(--hot) 55%,transparent),transparent 70%),radial-gradient(600px 500px at 0% 100%,color-mix(in oklab,#ff2e8a 35%,transparent),transparent 70%),var(--bg);color:var(--ink);display:grid;place-items:center;padding:24px 18px}
 #login .box{width:100%;max-width:380px}
 #login h1{font-size:clamp(46px,14vw,72px);font-weight:900}
 #login p{margin:6px 0 24px;font-weight:500}
-#login form{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px;display:grid;gap:12px}
+#login form{background:rgba(20,20,27,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);color:var(--ink);border-radius:24px;padding:22px;display:grid;gap:12px}
+#login h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 #login .swap{background:none;color:var(--ink);text-decoration:underline;font-weight:500;padding:0}
 </style>
 <main id="login" hidden>
@@ -64,7 +79,7 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
       <button class="swap" type="button" id="aSwap">Noch kein Konto? Registrieren</button>
       <p class="err" id="aErr"></p>
     </form>
-    <p style="margin-top:14px;font-size:14px"><a href="datenschutz.html" style="color:#fff">Datenschutzerklärung</a></p>
+    <p style="margin-top:14px;font-size:14px"><a href="datenschutz.html" style="color:var(--mut)">Datenschutzerklärung</a></p>
   </div>
 </main>
 
@@ -125,37 +140,6 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 
 <!-- APP -->
 <div id="app" hidden>
-<style>
-#hero{background:var(--hot);color:var(--hotink);padding:14px 0 20px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.top b{font-family:Archivo,sans-serif;font-size:17px;letter-spacing:.02em}
-#hero h1{font-size:clamp(28px,8vw,40px);font-weight:900;margin-top:10px}
-.prog{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;margin-top:14px}
-.ring svg{width:112px;height:112px;display:block}
-.prog .big{font-family:Archivo,sans-serif;font-size:36px;font-weight:900;line-height:1}
-.prog p{margin:4px 0 0;font-weight:500;font-size:15px}
-#status{font-weight:700!important}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.tiles button{background:rgba(0,0,0,.18);color:#fff;border-radius:14px;padding:10px 12px;text-align:left;min-height:66px;display:block}
-.tiles b{display:block;font-family:Archivo,sans-serif;font-size:26px;font-weight:900;line-height:1.1}
-.tiles small{font-size:12px;opacity:.92;font-weight:600}
-</style>
-<header id="hero" data-view="heute">
-  <div class="wrap">
-    <div class="top"><b>CYBORG X</b><span id="who" style="font-weight:600;opacity:.9"></span></div>
-    <h1 id="hello">Hey</h1>
-    <div class="prog">
-      <div class="ring" id="pRing"></div>
-      <div><span class="big" id="lost">0 kg</span><p id="lostOf"></p><p id="status"></p></div>
-    </div>
-    <div class="tiles">
-      <button data-jump="checksCard"><b id="streak">0</b><small>Tage Streak</small></button>
-      <button data-jump="teamCard"><b id="tflame">–</b><small>Team-Flamme</small></button>
-      <button data-jump2="gewicht"><b id="daysLeft">–</b><small id="dlLbl">Tage bis Ziel</small></button>
-    </div>
-  </div>
-</header>
-
 <style>
 #heute{padding-top:18px}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px}
@@ -267,11 +251,77 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 .sheet h3{font-size:22px;font-weight:900}
 .sheet .form{margin:10px 0}
 </style>
+<style>
+.topbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:6px;padding:10px 0;background:color-mix(in oklab,var(--bg) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.logo{flex:1;font-family:Archivo,sans-serif;font-weight:900;font-size:22px;letter-spacing:.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ic{position:relative;background:none;color:var(--ink);min-height:44px;width:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic i{position:absolute;top:6px;right:5px;min-width:17px;height:17px;border-radius:9px;background:var(--grad);color:#fff;font:800 10px/17px Inter,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+.ic i:empty{display:none}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.st{flex:none;width:68px;text-align:center;background:none;color:var(--ink);padding:0;min-height:0;font-weight:500;font-size:12px}
+.st .ring{width:64px;height:64px;border-radius:50%;padding:3px;background:var(--line);margin:0 auto 5px}
+.st.on .ring{background:conic-gradient(from 210deg,var(--hot),#ff2e8a,#ffb21e,var(--hot))}
+.st .pav{width:100%;height:100%;border:3px solid var(--bg);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.st span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .plus{position:absolute}
+.sum{position:relative;overflow:hidden;background:var(--grad);border-radius:26px;padding:18px;color:#fff;box-shadow:0 18px 40px -18px color-mix(in oklab,var(--hot) 70%,transparent)}
+.sum::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12)}
+.sum h1{font-size:15px;font-weight:600;opacity:.92;margin:0 0 10px;font-family:Inter,sans-serif;letter-spacing:0}
+.prog{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;position:relative;z-index:1}
+.ring svg{width:96px;height:96px;display:block}
+.prog .big{font-family:Archivo,sans-serif;font-size:30px;font-weight:900;line-height:1}
+.prog p{margin:4px 0 0;font-weight:500;font-size:14px}
+#status{font-weight:700!important}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;position:relative;z-index:1}
+.tiles button{background:rgba(0,0,0,.2);color:#fff;border-radius:16px;padding:10px 12px;text-align:left;min-height:60px;display:block}
+.tiles b{display:block;font-family:Archivo,sans-serif;font-size:24px;font-weight:900;line-height:1.1}
+.tiles small{font-size:12px;opacity:.92;font-weight:600}
+.rail-h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
+.sh{font-size:22px!important;font-weight:900;margin:0}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -18px;padding-left:18px;padding-right:18px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{flex:none;width:min(86%,420px);scroll-snap-align:start;margin:0!important}
+.rail .checks{grid-template-columns:minmax(0,1fr)!important}
+.rail .chk{min-height:54px;padding:10px}
+.cyb{background:var(--card)!important;border:1px solid var(--line);align-content:start}
+.cpill{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 6px;color:var(--mut);font-weight:500;text-align:left;margin-bottom:12px}
+.cpill span.t{flex:1}
+.cpill .pav{width:36px;height:36px;font-size:14px}
+.cpill .cam{width:36px;height:36px;border-radius:50%;background:var(--grad);display:grid;place-items:center}
+.cpill .cam svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
+.empty{border-radius:24px;padding:26px 20px;text-align:center;background:radial-gradient(300px 180px at 50% 0%,color-mix(in oklab,var(--hot) 30%,transparent),transparent),var(--card);border:1px solid var(--line)}
+.empty b{display:block;font-family:Archivo,sans-serif;font-size:22px;margin-bottom:6px}
+</style>
+<header id="hero" data-view="heute">
+  <div class="wrap">
+    <div class="topbar"><span class="logo">CYBORG X</span><span id="who" hidden></span>
+      <button class="ic" data-go="team" aria-label="Teams"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg></button>
+      <button class="ic" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot"></i></button>
+    </div>
+    <div class="stories" id="stories"></div>
+    <div class="sum">
+      <h1 id="hello">Hey</h1>
+      <div class="prog">
+        <div class="ring" id="pRing"></div>
+        <div><span class="big" id="lost">0 kg</span><p id="lostOf"></p><p id="status"></p></div>
+      </div>
+      <div class="tiles">
+        <button data-jump="checksCard"><b id="streak">0</b><small>Tage Streak</small></button>
+        <button data-jump="teamCard"><b id="tflame">–</b><small>Team-Flamme</small></button>
+        <button data-jump2="gewicht"><b id="daysLeft">–</b><small id="dlLbl">Tage bis Ziel</small></button>
+      </div>
+    </div>
+  </div>
+</header>
+
 <section id="heute" data-view="heute">
   <div class="wrap">
     <div id="banner"></div>
     <div id="social"></div>
-
+    <div class="rail-h"><h2 class="sh">Dein Tag</h2><span class="note">wischen →</span></div>
+    <div class="rail" id="rail">
     <div class="card" id="foodCard">
       <div class="chead"><h3>Kalorien heute</h3><button class="btn hot" id="addFood">+ Essen</button></div>
       <div class="kgrid">
@@ -281,9 +331,6 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       </div>
       <ul class="flist" id="fItems"></ul>
     </div>
-
-    <div class="card" id="teamCard"></div>
-
     <div class="card" id="checksCard">
       <div class="chead"><h3>Häkchen</h3><span class="note" id="todayLbl"></span></div>
       <div class="checks" id="checks"></div>
@@ -291,7 +338,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <div class="dots" id="dots"></div>
       <p class="note" style="margin-bottom:0">Letzte 14 Tage · voll = durchgezogen</p>
     </div>
-
+    <div class="card" id="teamCard"></div>
     <div class="cyb">
       <div class="cyb-av" id="cybAv"></div>
       <div class="cyb-tx">
@@ -302,9 +349,35 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
         <button class="btn hot" id="recapBtn">Wochen-Rückblick teilen</button>
       </div>
     </div>
+    </div>
+    <div class="rail-h"><h2 class="sh">Feed</h2></div>
+    <div class="seg fmode" id="fMode"><button type="button" data-fm="following" aria-pressed="true">Folge ich & Team</button><button type="button" data-fm="all" aria-pressed="false">Entdecken</button></div>
+    <button type="button" class="cpill" id="openCompose"><span class="pav" id="cpAv"></span><span class="t" id="cpT">Was geht?</span><span class="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
+    <div id="posts"></div>
+    <button class="btn ghost" id="more" hidden style="width:100%">Mehr laden</button>
   </div>
 </section>
 
+<div id="composeSheet" class="ovl" hidden>
+  <form class="sheet composer" id="compose">
+    <div class="chead"><h3>Neuer Post</h3><button type="button" class="lnk" data-close>Abbrechen</button></div>
+    <textarea id="cText" maxlength="280" rows="4" placeholder="Training, Fortschritt, Motivation … (@name zum Erwähnen)" aria-label="Neuer Post"></textarea>
+    <img id="cPrev" hidden alt="Vorschau">
+    <div class="crow"><label class="btn ghost cpick">📷 Foto<input type="file" id="cFile" accept="image/*" hidden></label><span class="note" id="cCount">0/280</span><button class="btn hot" id="cBtn">Posten</button></div>
+    <p class="err" id="cErr"></p>
+  </form>
+</div>
+<div id="fabSheet" class="ovl" hidden>
+  <div class="sheet">
+    <div class="chead"><h3>Was möchtest du?</h3><button type="button" class="lnk" data-close>Schließen</button></div>
+    <div class="fabgrid">
+      <button type="button" data-fab="post"><span>📸</span>Post</button>
+      <button type="button" data-fab="food"><span>🍽️</span>Essen</button>
+      <button type="button" data-fab="weight"><span>⚖️</span>Gewicht</button>
+      <button type="button" data-fab="train"><span>🏋️</span>Training</button>
+    </div>
+  </div>
+</div>
 <div id="editSheet" class="ovl" hidden>
   <form class="sheet" id="editForm">
     <div class="chead"><h3>Profil bearbeiten</h3><button type="button" class="lnk" data-close>Schließen</button></div>
@@ -367,20 +440,9 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </style>
 <section id="teams" data-view="team">
   <div class="wrap">
-    <h2>Social</h2>
-    <div class="seg tseg" id="tTabs"><button type="button" data-tt="feed" aria-pressed="true">Feed</button><button type="button" data-tt="mine" aria-pressed="false">Teams</button><button type="button" data-tt="find" aria-pressed="false">Entdecken</button></div>
-    <div id="tFeed">
-      <form class="card composer" id="compose">
-        <textarea id="cText" maxlength="280" rows="2" placeholder="Was geht? Training, Fortschritt, Motivation … (@name zum Erwähnen)" aria-label="Neuer Post"></textarea>
-        <img id="cPrev" hidden alt="Vorschau">
-        <div class="crow"><label class="btn ghost cpick">📷 Foto<input type="file" id="cFile" accept="image/*" hidden></label><span class="note" id="cCount">0/280</span><button class="btn hot" id="cBtn">Posten</button></div>
-        <p class="err" id="cErr"></p>
-      </form>
-      <div class="seg fmode" id="fMode"><button type="button" data-fm="following" aria-pressed="true">Folge ich & Team</button><button type="button" data-fm="all" aria-pressed="false">Alle</button></div>
-      <div id="posts"></div>
-      <button class="btn ghost" id="more" hidden style="width:100%">Mehr laden</button>
-    </div>
-    <div id="tMine" hidden>
+    <h2>Teams</h2>
+    <div class="seg tseg" id="tTabs"><button type="button" data-tt="mine" aria-pressed="true">Meine Teams</button><button type="button" data-tt="find" aria-pressed="false">Leute & Teams finden</button></div>
+    <div id="tMine">
       <div id="tReq"></div>
       <div class="card" style="background:var(--card)"><div class="chead"><h3>Aktivität</h3></div><div id="feedFull"></div></div>
       <div id="teamList"></div>
@@ -415,6 +477,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </style>
 <section id="forthead" data-view="fort" style="padding-bottom:0">
   <div class="wrap">
+    <button class="lnk back" data-goto="profil">← Profil</button>
     <h2>Fortschritt</h2>
     <div class="seg tseg" id="fTabs" style="margin-bottom:0"><button type="button" data-ft="gewicht" aria-pressed="true">Gewicht</button><button type="button" data-ft="training" aria-pressed="false">Training</button></div>
   </div>
@@ -628,6 +691,33 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 .fcard button{min-height:40px;font-size:14px}
 .minrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink);font-weight:500;margin:6px 0 4px}
 .minrow select{width:auto;min-width:70px;background:var(--bg)}
+#nav{background:color-mix(in oklab,var(--bg) 78%,transparent)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)!important}
+#nav .fabc{width:52px;height:52px;border-radius:18px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 22px -6px color-mix(in oklab,var(--hot) 70%,transparent);margin-top:-6px}
+#nav .fabc svg{stroke:#fff;stroke-width:2.6;width:24px;height:24px}
+#nav button[aria-current=page]{color:var(--ink)!important}
+#nav button[aria-current=page] svg{stroke:var(--hot)}
+.fabgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.fabgrid button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:20px;min-height:96px;display:grid;place-items:center;gap:4px;font-weight:700}
+.fabgrid span{font-size:30px}
+.sheet{background:var(--card)!important;border:1px solid var(--line)}
+/* photo-first posts */
+.post{padding:0!important;overflow:hidden;border-radius:22px!important}
+.post .phead{padding:12px 14px 0}
+.post .ptx{padding:0 14px;margin:8px 0 0!important}
+.post .pact,.post .pmenu{padding:0 14px}
+.post .pact{margin:10px 0 12px!important}
+.pimgw{position:relative}
+.pimgw .pimg{margin:0!important;border-radius:0!important;max-height:560px;min-height:220px;width:100%}
+.pover{position:absolute;left:0;right:0;top:0;padding:12px 14px 30px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,.55),transparent);color:#fff}
+.pover .who{flex:1;line-height:1.25;cursor:pointer}.pover .who small{display:block;color:rgba(255,255,255,.8)!important;font-size:13px}
+.post.ph .ptx{margin-top:10px!important}
+.pact button{background:none!important;border:0!important;padding:0 6px!important;min-height:40px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--ink)!important}
+.pact svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.pact button[aria-pressed=true]{color:#ff3b5c!important}
+.pact button[aria-pressed=true] svg{fill:#ff3b5c;stroke:#ff3b5c}
+.heartpop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;animation:hp .7s ease forwards}
+.heartpop svg{width:90px;height:90px;fill:#fff;filter:drop-shadow(0 4px 20px rgba(0,0,0,.4))}
+@keyframes hp{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 #nav button{background:none;color:var(--mut);display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:52px;font-size:12px;font-weight:600;border-radius:10px}
 #nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -637,9 +727,9 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </style>
 <div id="recap" hidden><div class="rc-box"><img id="rcImg" alt="Wochen-Rückblick"><p class="note" id="rcHint">Lange drücken zum Speichern, oder:</p><div class="row"><button class="btn hot" id="rcShare">Teilen</button><a class="btn ghost" id="rcDl" download="cyborgx-woche.png" style="display:inline-grid;place-items:center;text-decoration:none">Herunterladen</a><button class="btn ghost" id="rcClose">Schließen</button></div></div></div>
 <nav id="nav" aria-label="Menü">
-  <button data-go="heute"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Heute</button>
-  <button data-go="fort"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Fortschritt</button>
-  <button data-go="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg>Social</button>
+  <button data-go="heute"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+  <button data-go="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg>Teams</button>
+  <button id="fab" aria-label="Neu"><span class="fabc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
   <button data-go="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats</button>
   <button data-go="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
 </nav>
@@ -948,7 +1038,7 @@ let reqs=[];
 async function loadTeams(){
   const [{data,error},rq]=await Promise.all([sb.rpc('team_overview'),sb.rpc('my_team_requests')]);if(error)return;
   const by={};data.forEach(r=>{(by[r.team_id]=by[r.team_id]||{id:r.team_id,name:r.team_name,code:r.code,pub:r.is_public,admin:r.is_admin,desc:r.description,m:[]}).m.push(r)});
-  teams=Object.values(by);reqs=rq.data||[];renderTeams();renderReqs();renderTeamCard();if(S.cfg)renderHero();loadFeed();
+  teams=Object.values(by);reqs=rq.data||[];renderTeams();renderReqs();renderTeamCard();if(S.cfg)renderHero();loadFeed();renderStories();
 }
 function renderReqs(){
   $('tReq').innerHTML=reqs.map(r=>`<div class="treq"><b>${esc(r.username)}</b>${r.city?' aus '+esc(r.city):''} möchte in „${esc(r.team_name)}“.<div class="row"><button class="btn hot" data-ans="1" data-t="${esc(r.team_id)}" data-u="${esc(r.user_id)}">Annehmen</button><button class="btn ghost" data-ans="0" data-t="${esc(r.team_id)}" data-u="${esc(r.user_id)}">Ablehnen</button></div></div>`).join('');
@@ -958,7 +1048,7 @@ $('tReq').addEventListener('click',async e=>{const b=e.target.closest('[data-ans
   const {error}=await sb.rpc('answer_request',{p_team:b.dataset.t,p_user:b.dataset.u,p_accept:b.dataset.ans==='1'});
   if(error)$('tErr').textContent=/voll/.test(error.message)?'Team ist voll.':error.message;loadTeams()});
 $('tTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b)return;const f=b.dataset.tt==='find';
-  $('tMine').hidden=b.dataset.tt!=='mine';$('tFind').hidden=!f;$('tFeed').hidden=b.dataset.tt!=='feed';if(b.dataset.tt==='feed')loadPosts();$('tTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('tMine').hidden=b.dataset.tt!=='mine';$('tFind').hidden=!f;$('tTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   if(f){if(!$('fRegion').options.length)$('fRegion').innerHTML=regionOpts(PROF.region,'Alle Regionen');search()}});
 async function search(){
   $('fList').innerHTML='<p class="note">Suche …</p>';
@@ -1169,18 +1259,21 @@ async function resize(file,max){
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82));
 }
 async function upload(blob,name){const path=`${me}/${name}-${Date.now()}.jpg`;const {error}=await sb.storage.from('media').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return path}
+const IC_HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>';
+const IC_CM='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 function postHtml(x){
-  return `<article class="post" data-pid="${esc(x.id)}"><div class="phead">${avHtml(x.username,x.avatar_path)}<span class="who" data-user="${esc(x.username)}"><b>${esc(x.display_name||x.username)}</b><small>@${esc(x.username)} · ${ago(x.created_at)}</small></span></div>`+
-  (x.text?`<p class="ptx">${linkify(x.text)}</p>`:'')+(x.image_path?`<img class="pimg" data-p="${esc(x.image_path)}" alt="Foto von ${esc(x.username)}" loading="lazy">`:'')+
-  `<div class="pact"><button data-like="${esc(x.id)}" aria-pressed="${x.liked}">♥ ${x.likes||''}</button><button data-cm="${esc(x.id)}">💬 ${x.comments||''}</button><button class="more" data-more="${esc(x.id)}" data-own="${x.user_id===me?1:0}" data-uid="${esc(x.user_id)}" aria-label="Mehr">⋯</button></div><div class="pmenu" hidden></div></article>`;
+  const who=`<span class="who" data-user="${esc(x.username)}"><b>${esc(x.display_name||x.username)}</b><small>@${esc(x.username)} · ${ago(x.created_at)}</small></span>`;
+  const act=`<div class="pact"><button data-like="${esc(x.id)}" aria-pressed="${x.liked}" aria-label="Gefällt mir">${IC_HEART}<span>${x.likes||''}</span></button><button data-cm="${esc(x.id)}" aria-label="Kommentare">${IC_CM}<span>${x.comments||''}</span></button><button class="more" data-more="${esc(x.id)}" data-own="${x.user_id===me?1:0}" data-uid="${esc(x.user_id)}" aria-label="Mehr">⋯</button></div><div class="pmenu" hidden></div>`;
+  if(x.image_path)return `<article class="post ph" data-pid="${esc(x.id)}"><div class="pimgw"><img class="pimg" data-p="${esc(x.image_path)}" data-dbl="${esc(x.id)}" alt="Foto von ${esc(x.username)}" loading="lazy"><div class="pover">${avHtml(x.username,x.avatar_path)}${who}</div></div>${x.text?`<p class="ptx">${linkify(x.text)}</p>`:''}${act}</article>`;
+  return `<article class="post" data-pid="${esc(x.id)}"><div class="phead">${avHtml(x.username,x.avatar_path)}${who}</div><p class="ptx">${linkify(x.text)}</p>${act}</article>`;
 }
 let fmode='following',postsData=[];
 async function loadPosts(more){
   const before=more&&postsData.length?postsData[postsData.length-1].created_at:null;
   const {data,error}=await sb.rpc('feed',{p_mode:fmode,p_user:'',p_before:before});if(error){$('posts').innerHTML='<p class="err">Feed konnte nicht geladen werden.</p>';return}
   postsData=more?postsData.concat(data):data;
-  $('posts').innerHTML=postsData.length?postsData.map(postHtml).join(''):`<p class="note">${fmode==='following'?'Noch keine Posts von Leuten, denen du folgst. Schau unter „Alle“ oder „Entdecken“.':'Noch keine Posts. Mach den ersten!'}</p>`;
-  $('more').hidden=data.length<20;hydrate($('posts'));
+  $('posts').innerHTML=postsData.length?postsData.map(postHtml).join(''):`<div class="empty"><b>${fmode==='following'?'Dein Feed ist noch leer':'Noch keine Posts'}</b><p class="note" style="margin:0 0 14px">${fmode==='following'?'Folge Leuten oder poste dein erstes Gym-Foto.':'Sei der Erste und poste was.'}</p><button class="btn hot" data-fab="post">Ersten Post machen</button></div>`;
+  $('more').hidden=data.length<20;hydrate($('posts'));renderStories();
 }
 $('more').onclick=()=>loadPosts(true);
 $('fMode').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;fmode=b.dataset.fm;$('fMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));loadPosts()});
@@ -1191,7 +1284,7 @@ $('cFile').addEventListener('change',async()=>{const f=$('cFile').files[0];if(!f
 $('compose').addEventListener('submit',async e=>{e.preventDefault();$('cErr').textContent='';const t=$('cText').value.trim();if(!t&&!cBlob)return;
   $('cBtn').disabled=true;
   try{let img='';if(cBlob)img=await upload(cBlob,'post');const {error}=await sb.rpc('create_post',{p_text:t,p_image:img});if(error)throw error;
-    $('cText').value='';$('cCount').textContent='0/280';cBlob=null;$('cPrev').hidden=true;$('cFile').value='';loadPosts()}
+    $('cText').value='';$('cCount').textContent='0/280';cBlob=null;$('cPrev').hidden=true;$('cFile').value='';$('composeSheet').hidden=true;loadPosts();if(view!=='heute')setView('heute')}
   catch(err){$('cErr').textContent=/20 Posts/.test(err.message||'')?'Heute schon 20 Posts.':'Posten fehlgeschlagen.'}finally{$('cBtn').disabled=false}});
 
 let cmPost=null,uPosts=[];
@@ -1201,12 +1294,12 @@ async function openComments(id){cmPost=id;$('cmSheet').hidden=false;$('cmList').
   hydrate($('cmList'));}
 $('cmForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('cmText').value.trim();if(!t||!cmPost)return;
   const {error}=await sb.rpc('add_comment',{p_id:cmPost,p_text:t});if(!error){$('cmText').value='';openComments(cmPost);bump(cmPost,1)}});
-function bump(id,d){const all=postsData.concat(uPosts);all.forEach(x=>{if(String(x.id)===String(id))x.comments+=d});const x=all.find(p=>String(p.id)===String(id));document.querySelectorAll(`[data-cm="${id}"]`).forEach(b=>{if(x)b.textContent='💬 '+(x.comments||'')})}
+function bump(id,d){const all=postsData.concat(uPosts);all.forEach(x=>{if(String(x.id)===String(id))x.comments+=d});const x=all.find(p=>String(p.id)===String(id));document.querySelectorAll(`[data-cm="${id}"]`).forEach(b=>{if(x)b.querySelector('span').textContent=x.comments||''})}
 document.querySelectorAll('.ovl').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.hidden=true}));
 document.addEventListener('click',async e=>{
   const u=e.target.closest('[data-user]');if(u){$('cmSheet').hidden=true;openUser(u.dataset.user);return}
   const lk=e.target.closest('[data-like]');
-  if(lk){const id=lk.dataset.like,x=postsData.concat(uPosts).find(p=>String(p.id)===id);if(x){x.liked=!x.liked;x.likes+=x.liked?1:-1;document.querySelectorAll(`[data-like="${id}"]`).forEach(b=>{b.setAttribute('aria-pressed',x.liked);b.textContent='♥ '+(x.likes||'')})}
+  if(lk){const id=lk.dataset.like,x=postsData.concat(uPosts).find(p=>String(p.id)===id);if(x){x.liked=!x.liked;x.likes+=x.liked?1:-1;document.querySelectorAll(`[data-like="${id}"]`).forEach(b=>{b.setAttribute('aria-pressed',x.liked);b.querySelector('span').textContent=x.likes||''})}
     await sb.rpc('toggle_like',{p_id:Number(id)});return}
   const cm=e.target.closest('[data-cm]');if(cm){openComments(Number(cm.dataset.cm));return}
   const cd=e.target.closest('[data-cdel]');if(cd){await sb.rpc('delete_comment',{p_id:Number(cd.dataset.cdel)});bump(cmPost,-1);openComments(cmPost);return}
@@ -1233,7 +1326,7 @@ async function profileHtml(p){
   if(p.goal)fit=`<span>🎯 <b>${esc(GOALS[p.goal]||'')}</b></span>`+fit;
   if(p.show_weight!=='none'||p.is_me){const {data}=await sb.rpc('profile_progress',{p_user:p.user_id});const g=data&&data[0];
     if(g&&g.delta!=null&&p.goal!=='keep'&&Math.abs(Number(g.delta))>=0.1){const up=Number(g.delta)>0;fit+=`<span>${up?'📈':'📉'} <b>${up?'+':'−'}${esc(fmt(Math.abs(g.delta)))} kg</b> · ${Math.round((g.pct||0)*100)} % zum Ziel</span>`}}
-  const btns=p.is_me?`<button class="btn ghost" id="editMe" style="background:var(--card)">Profil bearbeiten</button><button class="btn ghost" data-goto="settings" style="background:var(--card);flex:0;min-width:56px" aria-label="Einstellungen">⚙️</button>`:
+  const btns=p.is_me?`<button class="btn ghost" id="editMe" style="background:var(--card)">Profil bearbeiten</button><button class="btn ghost" data-goto="settings" style="flex:0;min-width:56px" aria-label="Einstellungen">⚙️</button></div><div class="ubtns" style="margin-top:-8px"><button class="btn ghost" data-goto="gewicht">📈 Gewicht</button><button class="btn ghost" data-goto="training">🏋️ Training</button>`:
     `<button class="btn ${p.i_follow?'ghost':'hot'}" data-follow="${esc(p.username)}" ${p.i_follow?'style="background:var(--card)"':''}>${p.i_follow?'Entfolgen':(p.follows_me?'Zurückfolgen':'Folgen')}</button><button class="btn ghost" style="background:var(--card)" data-dm="${esc(p.username)}">Nachricht</button><button class="btn ghost" style="background:var(--card);flex:0;min-width:56px" data-umore="${esc(p.user_id)}" aria-label="Mehr">⋯</button>`;
   return `<div class="uhead">${avHtml(p.username,p.avatar_path,'big')}<div class="ustats"><div><b>${esc(p.posts)}</b><small>Posts</small></div><div><b>${esc(p.followers)}</b><small>Follower</small></div><div><b>${esc(p.following)}</b><small>Folgt</small></div></div></div>
   <p class="uname">${esc(p.display_name||p.username)}<small>@${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
@@ -1309,7 +1402,7 @@ async function loadInbox(){
   $('inbox').innerHTML=list.length?list.map(c=>`<button type="button" class="ibx" data-open="${c.kind}" data-key="${esc(c.key)}" data-title="${esc(c.title)}" data-av="${esc(c.avatar_path||'')}">${av2(c.title,c.avatar_path,c.kind==='team')}<span class="tx"><b>${esc(c.title)}${c.kind==='team'?' <span class="tag">Team</span>':''}</b><small>${c.last_text?esc(c.last_from)+': '+esc(c.last_text):'Noch keine Nachrichten'}</small></span><span class="meta">${c.last_at?ago(c.last_at):''}${c.unread?`<br><span class="dot2">${c.unread}</span>`:''}</span></button>`).join(''):'<p class="note">Noch keine Chats. Schreib jemandem, der dir folgt, oder deinem Team.</p>';
   hydrate($('inbox'));setBadge(list.reduce((a,c)=>a+(c.unread||0),0));
 }
-function setBadge(n){const b=document.querySelector('#nav [data-go=chat]');if(b)b.dataset.badge=n||''}
+function setBadge(n){const b=document.querySelector('#nav [data-go=chat]');if(b)b.dataset.badge=n||'';if($('chatDot'))$('chatDot').textContent=n||''}
 async function pollBadge(){if(!me||!S.cfg)return;const {data}=await sb.rpc('unread_total');setBadge(data||0)}
 function fmtTime(ts){const d=new Date(ts);return d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}
 function renderMsgs(){
@@ -1356,8 +1449,27 @@ document.addEventListener('click',e=>{
 });
 setInterval(()=>{if(!document.hidden&&view!=='chat')pollBadge()},30000);
 
+/* ---------- stories, fab ---------- */
+function renderStories(){
+  if(!$('stories'))return;const seen=new Set([uname]),list=[{u:uname,p:MYP&&MYP.avatar_path,on:done(today()),me:true}];
+  teams.forEach(t=>t.m.forEach(r=>{if(!seen.has(r.username)&&r.username){seen.add(r.username);list.push({u:r.username,p:'',on:r.data&&r.data.today===today()})}}));
+  postsData.forEach(x=>{if(!seen.has(x.username)){seen.add(x.username);list.push({u:x.username,p:x.avatar_path,on:Date.now()-new Date(x.created_at)<864e5})}});
+  $('stories').innerHTML=list.slice(0,20).map(s=>`<button type="button" class="st${s.on?' on':''}" data-user="${esc(s.u)}"><div class="ring">${avHtml(s.u,s.p)}</div><span>${s.me?'Du':esc(s.u)}</span></button>`).join('');
+  hydrate($('stories'));
+  $('cpAv').innerHTML=MYP&&MYP.avatar_path?`<img data-p="${esc(MYP.avatar_path)}" alt="">`:ini(uname);hydrate($('cpAv'));$('cpT').textContent=`Was geht, ${uname}?`;
+}
+$('openCompose').onclick=()=>{$('composeSheet').hidden=false;setTimeout(()=>$('cText').focus(),60)};
+$('fab').onclick=()=>{$('fabSheet').hidden=false};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fab]');if(!f)return;$('fabSheet').hidden=true;
+  const a=f.dataset.fab;if(a==='post'){$('composeSheet').hidden=false;setTimeout(()=>$('cText').focus(),60)}
+  else if(a==='food'){if(view!=='heute')setView('heute');$('addFood').click()}
+  else if(a==='weight'){setView('gewicht');setTimeout(()=>$('wKg').focus(),100)}
+  else if(a==='train')setView('training')});
+document.addEventListener('dblclick',async e=>{const im=e.target.closest('[data-dbl]');if(!im)return;const id=im.dataset.dbl,x=postsData.concat(uPosts).find(p=>String(p.id)===id);
+  const w=im.parentElement;w.insertAdjacentHTML('beforeend',`<div class="heartpop">${IC_HEART}</div>`);setTimeout(()=>{const hp=w.querySelector('.heartpop');if(hp)hp.remove()},800);
+  if(x&&!x.liked){const b=document.querySelector(`[data-like="${id}"]`);if(b)b.click()}});
 /* ---------- menu ---------- */
-const VIEWS=['heute','fort','team','chat','profil','user','settings'],ORDER=['heute','fort','team','chat','profil'];
+const VIEWS=['heute','fort','team','chat','profil','user','settings'],ORDER=['heute','team','chat','profil'];
 const ALIAS={gewicht:['fort','gewicht'],training:['fort','training']};
 let view='heute',fortSub='gewicht';
 function setView(v,dir){
@@ -1366,13 +1478,14 @@ function setView(v,dir){
   if(view==='chat'&&v!=='chat'){clearInterval(thPoll);$('msgBar').hidden=true}
   view=v;
   document.querySelectorAll('#app [data-view]').forEach(el=>{const on=el.dataset.view===v&&(!el.dataset.sub||el.dataset.sub===fortSub);el.hidden=!on;if(on&&dir){el.style.setProperty('--vx',dir>0?'24px':'-24px');el.classList.remove('vin');void el.offsetWidth;el.classList.add('vin')}});
-  const nv=v==='settings'?'profil':v;
+  const nv=v==='settings'||v==='fort'?'profil':v;
   document.querySelectorAll('#nav [data-go]').forEach(b=>{if(b.dataset.go===nv)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('fTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===fortSub));
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
   scrollTo(0,0);
   if(v==='fort'&&fortSub==='gewicht')requestAnimationFrame(drawChart);
-  if(v==='team'){loadTeams();if(!$('tFeed').hidden)loadPosts()}
+  if(v==='team')loadTeams();
+  if(v==='heute'){loadPosts();renderStories()}
   if(v==='profil')openMine();
   if(v==='settings')loadAdmin();
   if(v==='chat'){if(thr){$('msgBar').hidden=false;loadThread();clearInterval(thPoll);thPoll=setInterval(()=>{if(!document.hidden&&thr)loadThread()},6000)}else loadInbox()}
@@ -1380,17 +1493,17 @@ function setView(v,dir){
 $('fTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(b)setView(b.dataset.ft)});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
   if(b.dataset.go==='chat'&&view==='chat'&&thr){closeThread();return}
-  const a=ORDER.indexOf(view==='settings'?'profil':view),c=ORDER.indexOf(b.dataset.go);setView(b.dataset.go,a<0||c<0?0:c>a?1:-1)});
+  const a=ORDER.indexOf(view==='settings'||view==='fort'?'profil':view),c=ORDER.indexOf(b.dataset.go);setView(b.dataset.go,a<0||c<0?0:c>a?1:-1)});
 addEventListener('hashchange',()=>{if(!$('app').hidden)setView(location.hash.slice(1))});
 /* swipe between main pages */
 let sw=null;
 $('app').addEventListener('touchstart',e=>{const t=e.touches[0];
-  if(e.touches.length>1||e.target.closest('input,textarea,select,.tabs,.ovl,#chart,.mchips,#recap,#msgBar')){sw=null;return}
+  if(e.touches.length>1||e.target.closest('input,textarea,select,.tabs,.ovl,#chart,.mchips,#recap,#msgBar,.rail,.stories')){sw=null;return}
   sw={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
 $('app').addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
   if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||dt>700)return;
   if(view==='chat'&&thr){if(dx>0)closeThread();return}
-  if(view==='user'||view==='settings'){if(dx>0)setView(view==='settings'?'profil':(uPrev||'team'),-1);return}
+  if(view==='user'||view==='settings'||view==='fort'){if(dx>0)setView(view==='user'?(uPrev||'heute'):'profil',-1);return}
   const i=ORDER.indexOf(view);if(i<0)return;const j=dx<0?i+1:i-1;if(j>=0&&j<ORDER.length)setView(ORDER[j],dx<0?1:-1)},{passive:true});
 function renderBanner(){
   const d=new Date(),sat=d.getDay()===6,has=!!S.weights[today()];
@@ -1490,6 +1603,7 @@ function enterApp(){
   renderBanner();renderProfile();renderCyborg();renderFood();renderTeamCard();loadNudges();$('who').textContent=uname;
   $('tRegion').innerHTML=regionOpts(PROF.region);$('tCity').value=PROF.city||'';
   pushSummary();loadTeams();pollBadge();setView(location.hash.slice(1)||'heute');
+  sb.rpc('profile_view',{p_username:uname}).then(({data})=>{if(data&&data[0]){MYP=data[0];renderStories()}});
 }
 }
 </script>
