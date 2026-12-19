@@ -260,7 +260,7 @@
 @keyframes navp{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.25);opacity:0}}
 @media (prefers-reduced-motion:reduce){#nav .navc.due .navc-b::after{animation:none;opacity:.6}}
 #nav .navc[aria-current=page]{color:var(--ink)!important}
-#nav button.dot::before{content:'';position:absolute;top:6px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px var(--bg)}
+#nav button.ndot::before{content:'';position:absolute;top:6px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px var(--bg)}
 /* meal plus fix */
 .madd{width:40px!important;height:40px!important;min-height:0!important;min-width:0!important;padding:0!important;border-radius:50%!important;flex:0 0 40px}
 </style>
@@ -1168,7 +1168,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 #nav button{background:none;color:var(--mut);display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:52px;font-size:12px;font-weight:600;border-radius:10px}
 #nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nav button[aria-current=page]{color:var(--hot)}
-#nav button{position:relative}#nav button[data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:2px;left:calc(50% + 6px);background:var(--hot);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+#nav button{position:relative;white-space:nowrap;hyphens:none}#nav button[data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:2px;left:calc(50% + 6px);background:var(--hot);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
 @media(min-width:900px){#nav{max-width:600px;margin:0 auto 14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.12)}}
 </style>
 <div id="recap" hidden><div class="rc-box"><img id="rcImg" alt="Wochen-Rückblick"><p class="note" id="rcHint">Lange drücken zum Speichern, oder:</p><div class="row"><button class="btn hot" id="rcShare">Teilen</button><a class="btn ghost" id="rcDl" download="cyborgx-woche.png" style="display:inline-grid;place-items:center;text-decoration:none">Herunterladen</a><button class="btn ghost" id="rcClose">Schließen</button></div></div></div>
@@ -2288,7 +2288,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='hwForm')return;e.preven
 
 function renderNavState(){if(!S.cfg)return;const t=$('navTrain');if(t){let st=null;try{st=weekStatus()}catch(e){}
     t.classList.toggle('done',!!(st&&st.trainedToday));t.classList.toggle('due',!!(st&&st.isDay&&!st.trainedToday))}
-  const e=document.querySelector('#nav [data-go=essen]');if(e)e.classList.toggle('dot',!foodOf(today()).length&&new Date().getHours()>=10);
+  const e=document.querySelector('#nav [data-go=essen]');if(e)e.classList.toggle('ndot',!foodOf(today()).length&&new Date().getHours()>=10);
   const tb=document.querySelector('#nav [data-go=team]');if(tb){const n=(reqs||[]).length+(nudges||[]).length;tb.dataset.badge=n||''}}
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
