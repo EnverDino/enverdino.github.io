@@ -1335,7 +1335,7 @@ function renderHero(){try{renderTrainCard()}catch(e){}
     $('lost').textContent=sgn(now-c.startW)+' kg';
     $('lostPct').textContent=`seit Start · ${sgn(bodyPct)} %`;$('lostPct').classList.remove('bad');
     const reached=G==='gain'?now>=c.goalW:now<=c.goalW;
-    $('lostOf').innerHTML=reached?`<span class="hchip">Ziel ${esc(fmt(c.goalW))} kg erreicht</span>`:`<span class="hchip">Ziel ${esc(fmt(c.goalW))} kg</span><span class="hchip">noch ${esc(fmt(Math.abs(c.goalW-now)))} kg</span>`;
+    $('lostOf').innerHTML=reached?`<span class="hchip">Ziel ${esc(fmt(c.goalW))} kg erreicht</span>`:`<span class="hchip">Ziel ${esc(fmt(c.goalW))} kg</span><span class="hchip">noch ${esc(fmt(Math.abs(c.goalW-now)))} kg</span><span class="hchip">noch ${n} ${n===1?'Tag':'Tage'} · bis ${esc(parse(c.goalDate).toLocaleDateString('de-AT',{day:'numeric',month:'short'}))}</span>`;
     let st='';if(!reached){if(bad)st='Dranbleiben';else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Im Plan':'Knapp hinter Plan'}}
     $('status').textContent=st;$('status').hidden=!st;$('status').classList.remove('bad');$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
   }
