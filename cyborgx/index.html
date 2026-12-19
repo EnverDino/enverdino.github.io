@@ -276,6 +276,9 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 .scanframe span{position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--hot);box-shadow:0 0 12px var(--hot);animation:scanl 1.6s ease-in-out infinite}
 @keyframes scanl{0%,100%{transform:translateY(-40px)}50%{transform:translateY(40px)}}
 #scanMsg{position:absolute;top:calc(50% + min(26vw,120px));left:0;right:0;text-align:center;color:#fff;font-weight:600;padding:0 20px}
+#scanTorch{position:absolute;top:calc(20px + env(safe-area-inset-top));right:20px;width:48px;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.15)!important;color:#fff;border-color:rgba(255,255,255,.3)}
+#scanTorch[aria-pressed=true]{background:#fff!important;color:#000}
+#scanTorch[hidden]{display:none}
 #scanClose{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.15)!important;color:#fff;border-color:rgba(255,255,255,.3)}
 .tcal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
 .tday{aspect-ratio:1;border-radius:5px;background:var(--card2)}
@@ -502,6 +505,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
   <video id="scanVid" playsinline muted></video>
   <div class="scanframe"><span></span></div>
   <p id="scanMsg">Barcode in den Rahmen halten</p>
+  <button type="button" class="btn ghost" id="scanTorch" hidden aria-pressed="false" aria-label="Taschenlampe"><svg class="i" viewBox="0 0 24 24" style="margin:0"><path d="M8 2h8l-2 6v13h-4V8z"/></svg></button>
   <button type="button" class="btn ghost" id="scanClose">Abbrechen</button>
 </div>
 
@@ -1323,7 +1327,7 @@ function renderRecent(){const r=recents();
   $('fRecent').onclick=e=>{const b=e.target.closest('[data-ri]');if(!b)return;const x=r[+b.dataset.ri];
     if(x.k100!=null){openAmount({name:x.t,brand:'',k:x.k100,p:x.p100,serv:x.g,code:x.code||''},x.g);return}
     saveFood([...foodOf(today()),{t:x.t,k:x.k,p:x.p||0,ts:Date.now()}]);$('foodSheet').hidden=true}}
-$('addFood').onclick=()=>{fStep('search');$('fResults').innerHTML='';renderRecent();$('foodSheet').hidden=false;setTimeout(()=>$('foodQ').focus(),60)};
+$('addFood').onclick=()=>{if(!('BarcodeDetector' in window))loadZx().catch(()=>{});fStep('search');$('fResults').innerHTML='';renderRecent();$('foodSheet').hidden=false;setTimeout(()=>$('foodQ').focus(),60)};
 $('fClose').onclick=()=>{$('foodSheet').hidden=true};
 $('foodSheet').addEventListener('click',e=>{if(e.target.id==='foodSheet')$('foodSheet').hidden=true});
 let lastSearch=0;
@@ -1356,25 +1360,50 @@ $('foodForm').addEventListener('submit',e=>{e.preventDefault();
   const k=Math.round(num($('fKcal').value)),p=Math.round(num($('fProt').value)||0);if(!(k>=0&&k<=5000))return;
   saveFood([...foodOf(today()),{t:$('fName').value.trim().slice(0,40),k,p:p>0&&p<=400?p:0,ts:Date.now()}]);
   $('fName').value='';$('fKcal').value='';$('fProt').value='';$('foodSheet').hidden=true});
-/* barcode */
-let scanStream=null,scanTimer=null,zxReader=null,scanBusy=false;
+/* barcode: fast path (native BarcodeDetector) or cropped ZXing decode */
+let scanStream=null,scanLoop=null,scanBusy=false,scanCanvas=null,zxR=null,lastCode='',lastHits=0;
 function loadZx(){return window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/zxing.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-function stopScan(){clearInterval(scanTimer);scanTimer=null;if(zxReader){try{zxReader.reset()}catch(e){}zxReader=null}if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}$('scanBox').hidden=true}
-async function onCode(code){if(scanBusy)return;scanBusy=true;stopScan();
-  $('fResults').innerHTML='<p class="note">Produkt wird geladen …</p>';
-  try{const own=await sb.rpc('food_by_code',{p_code:code});if(own.data&&own.data[0]){openAmount(cx(own.data[0]));return}
-    let x=null;try{const r=await fetch(`${OFF}/api/v2/product/${encodeURIComponent(code)}?fields=code,product_name,product_name_de,brands,nutriments,serving_quantity`);const d=await r.json();x=d&&d.product?nutr({...d.product,code}):null}catch(e){}
+const NATIVE='BarcodeDetector' in window;
+function eanOk(c){if(!/^\d{8}$|^\d{12,13}$/.test(c))return false;const d=c.split('').map(Number),k=d.pop();let s=0;d.reverse().forEach((x,i)=>s+=x*(i%2?1:3));return (10-s%10)%10===k}
+function stopScan(){cancelAnimationFrame(scanLoop);clearTimeout(scanLoop);scanLoop=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}$('scanBox').hidden=true;$('scanTorch').hidden=true}
+function gotCode(c){c=String(c||'').replace(/\D/g,'');if(c.length===12)c='0'+c;if(!eanOk(c))return;
+  if(c===lastCode)lastHits++;else{lastCode=c;lastHits=1}
+  if(NATIVE||lastHits>=2){try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}$('scanMsg').textContent='Erkannt: '+c;onCode(c)}}
+async function onCode(code){if(scanBusy)return;scanBusy=true;stopScan();lastCode='';lastHits=0;
+  $('fResults').innerHTML='<p class="note">Produkt '+esc(code)+' wird geladen …</p>';
+  try{const ownP=sb.rpc('food_by_code',{p_code:code});
+    const offP=fetch(`${OFF}/api/v2/product/${encodeURIComponent(code)}?fields=code,product_name,product_name_de,brands,nutriments,serving_quantity`).then(r=>r.json()).catch(()=>null);
+    const own=await ownP;if(own.data&&own.data[0]){openAmount(cx(own.data[0]));return}
+    const d=await offP;const x=d&&d.product?nutr({...d.product,code}):null;
     if(x&&x.name&&x.k!=null)openAmount(x);else{openNew(code);$('nErr').textContent='';$('fStepNew').querySelector('.note').textContent='Dieses Produkt kennt noch niemand. Trag die Werte von der Packung ein (pro 100 g), dann finden es alle Cyborg-X-Nutzer.'}}
   catch(e){$('fResults').innerHTML='<p class="err">Produkt konnte nicht geladen werden.</p>'}
   finally{scanBusy=false}}
+async function zxTick(){
+  const v=$('scanVid');if(!scanStream)return;
+  if(v.videoWidth){
+    const W=v.videoWidth,H=v.videoHeight,cw=Math.round(W*0.8),ch=Math.round(Math.min(H*0.35,cw*0.5)),sx=Math.round((W-cw)/2),sy=Math.round((H-ch)/2),scale=Math.min(1,720/cw);
+    scanCanvas=scanCanvas||document.createElement('canvas');scanCanvas.width=Math.round(cw*scale);scanCanvas.height=Math.round(ch*scale);
+    const g=scanCanvas.getContext('2d',{willReadFrequently:true});g.drawImage(v,sx,sy,cw,ch,0,0,scanCanvas.width,scanCanvas.height);
+    try{const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(scanCanvas)));const r=zxR.decodeWithState(bmp);if(r)gotCode(r.getText())}catch(e){}
+  }
+  if(scanStream)scanLoop=setTimeout(zxTick,60);
+}
+async function nativeTick(det){const v=$('scanVid');if(!scanStream)return;
+  try{if(v.readyState>=2){const c=await det.detect(v);if(c&&c[0])gotCode(c[0].rawValue)}}catch(e){}
+  if(scanStream)scanLoop=requestAnimationFrame(()=>nativeTick(det));}
 $('fScan').onclick=async()=>{
-  $('scanMsg').textContent='Barcode in den Rahmen halten';$('scanBox').hidden=false;
-  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  $('scanMsg').textContent='Barcode in den Rahmen halten';$('scanBox').hidden=false;lastCode='';lastHits=0;
+  try{
+    const zxP=NATIVE?null:loadZx();
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},advanced:[{focusMode:'continuous'}]},audio:false});
     const v=$('scanVid');v.srcObject=scanStream;await v.play();
-    if('BarcodeDetector' in window){const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
-      scanTimer=setInterval(async()=>{try{const c=await det.detect(v);if(c&&c[0])onCode(c[0].rawValue)}catch(e){}},250)}
-    else{await loadZx();zxReader=new ZXing.BrowserMultiFormatReader();zxReader.decodeFromStream(scanStream,v,(res)=>{if(res)onCode(res.getText())})}
+    const tr=scanStream.getVideoTracks()[0];try{const cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]});$('scanTorch').hidden=!cap.torch}catch(e){}
+    if(NATIVE){const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});nativeTick(det)}
+    else{await zxP;const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
+      zxR=new ZXing.MultiFormatReader();zxR.setHints(hints);zxTick()}
   }catch(err){$('scanMsg').textContent='Kamera nicht verfügbar. Erlaube den Kamerazugriff im Browser oder such das Produkt per Name.'}};
+let torchOn=false;
+$('scanTorch').onclick=async()=>{try{torchOn=!torchOn;await scanStream.getVideoTracks()[0].applyConstraints({advanced:[{torch:torchOn}]});$('scanTorch').setAttribute('aria-pressed',torchOn)}catch(e){}};
 $('scanClose').onclick=stopScan;
 $('fItems').addEventListener('click',e=>{const b=e.target.closest('[data-fdel]');if(!b)return;const it=foodOf(today()).slice();it.splice(+b.dataset.fdel,1);saveFood(it)});
 
