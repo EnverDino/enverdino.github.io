@@ -363,7 +363,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <div class="chead"><h3>Neuer Post</h3><button type="button" class="lnk" data-close>Abbrechen</button></div>
     <textarea id="cText" maxlength="280" rows="4" placeholder="Training, Fortschritt, Motivation … (@name zum Erwähnen)" aria-label="Neuer Post"></textarea>
     <img id="cPrev" hidden alt="Vorschau">
-    <div class="crow"><label class="btn ghost cpick">📷 Foto<input type="file" id="cFile" accept="image/*" hidden></label><span class="note" id="cCount">0/280</span><button class="btn hot" id="cBtn">Posten</button></div>
+    <div class="crow"><label class="btn ghost cpick"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto<input type="file" id="cFile" accept="image/*" hidden></label><span class="note" id="cCount">0/280</span><button class="btn hot" id="cBtn">Posten</button></div>
     <p class="err" id="cErr"></p>
   </form>
 </div>
@@ -371,10 +371,10 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
   <div class="sheet">
     <div class="chead"><h3>Was möchtest du?</h3><button type="button" class="lnk" data-close>Schließen</button></div>
     <div class="fabgrid">
-      <button type="button" data-fab="post"><span>📸</span>Post</button>
-      <button type="button" data-fab="food"><span>🍽️</span>Essen</button>
-      <button type="button" data-fab="weight"><span>⚖️</span>Gewicht</button>
-      <button type="button" data-fab="train"><span>🏋️</span>Training</button>
+      <button type="button" data-fab="post"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Post</button>
+      <button type="button" data-fab="food"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 7 0 8v10"/></svg></span>Essen</button>
+      <button type="button" data-fab="weight"><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0l-2 3"/></svg></span>Gewicht</button>
+      <button type="button" data-fab="train"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span>Training</button>
     </div>
   </div>
 </div>
@@ -698,7 +698,13 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 #nav button[aria-current=page] svg{stroke:var(--hot)}
 .fabgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .fabgrid button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:20px;min-height:96px;display:grid;place-items:center;gap:4px;font-weight:700}
-.fabgrid span{font-size:30px}
+.fabgrid span{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--grad)}
+.fabgrid span .i{width:24px;height:24px;stroke:#fff}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
+.ufit span{display:inline-flex;align-items:center;gap:6px}
+.ufit .i{stroke:var(--hot)}
+.btn .i{margin-right:6px}
+.kd{display:inline-flex;align-items:center;gap:5px}
 .sheet{background:var(--card)!important;border:1px solid var(--line)}
 /* photo-first posts */
 .post{padding:0!important;overflow:hidden;border-radius:22px!important}
@@ -945,7 +951,7 @@ function renderHero(){
     const wi=weekInfo(),dv=now-c.startW;
     $('pRing').innerHTML=ring(wi.n/7,'#ffffff','rgba(0,0,0,.2)',wi.n+'/7','diese Woche','#ffffff');
     $('lost').textContent='Form halten';$('lostOf').textContent=`${fmt(now)} kg · ${dv>=0?'+':'−'}${fmt(Math.abs(dv))} kg seit Start`;
-    $('status').textContent=Math.abs(dv)<=1.5?'Im Bereich ✓':'Außerhalb ±1,5 kg · Kalorien prüfen';
+    $('status').textContent=Math.abs(dv)<=1.5?'Im Bereich':'Außerhalb ±1,5 kg · Kalorien prüfen';
     $('daysLeft').textContent=totalDone();$('dlLbl').textContent='Tage gesamt';
   }else{
     const total=Math.max(Math.abs(c.goalW-c.startW),0.1),prog=G==='gain'?now-c.startW:c.startW-now,pct=Math.min(Math.max(prog,0)/total,1);
@@ -954,7 +960,7 @@ function renderHero(){
     const reached=G==='gain'?now>=c.goalW:now<=c.goalW;
     $('lostOf').textContent=reached?'Ziel '+fmt(c.goalW)+' kg erreicht':`noch ${fmt(Math.abs(c.goalW-now))} kg bis ${fmt(c.goalW)} kg`;
     let st;if(reached)st='Stark. Neues Ziel unter Profil setzen.';
-    else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Du bist im Plan ✓':'Leicht hinter Plan · dranbleiben'}
+    else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Du bist im Plan':'Leicht hinter Plan · dranbleiben'}
     $('status').textContent=st;$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
   }
   $('streak').textContent=streak();
@@ -969,7 +975,7 @@ function renderChecks(){
   const d=today(),x=S.checks[d]||{},c=S.cfg;
   $('todayLbl').textContent=parse(d).toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'})+' · antippen zum Abhaken';
   const tt=tot(d),sub={kcal:`${tt.k.toLocaleString('de-AT')} / ${c.kcal.toLocaleString('de-AT')} kcal`,prot:`${Math.round(tt.p)} / ${c.prot} g Protein`};
-  $('checks').innerHTML=habits().map(k=>`<button class="chk${x[k.k]?' on':''}" data-k="${k.k}" aria-pressed="${!!x[k.k]}"><span class="box">${x[k.k]?'✓':''}</span><span>${esc(k.t)}<small>${esc(sub[k.k]||k.s||'eigene Gewohnheit')}</small></span></button>`).join('');
+  $('checks').innerHTML=habits().map(k=>`<button class="chk${x[k.k]?' on':''}" data-k="${k.k}" aria-pressed="${!!x[k.k]}"><span class="box">${x[k.k]?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke:#fff;stroke-width:3"><path d="M5 12l5 5L19 7"/></svg>':''}</span><span>${esc(k.t)}<small>${esc(sub[k.k]||k.s||'eigene Gewohnheit')}</small></span></button>`).join('');
   const left=minNeed()-haveOn(d);
   $('dayMsg').textContent=done(d)?'Tag durchgezogen. Morgen wieder.':`Noch ${left} ${left===1?'Häkchen':'Häkchen'}, dann zählt der Tag (${minNeed()} von ${habits().length}).`;
   let h='';for(let i=13;i>=0;i--){const k=addDays(d,-i);h+=`<span class="dot${done(k)?' y':part(k)?' p':''}${i===0?' t':''}" title="${fd(k)}"></span>`}
@@ -983,7 +989,7 @@ $('checks').addEventListener('click',e=>{
 
 function renderWeights(){
   const k=Object.keys(S.weights).sort().reverse();
-  $('wList').innerHTML=k.slice(0,12).map(d=>`<li><span>${esc(fd(d))}</span><span><b>${esc(fmt(S.weights[d].kg))} kg</b><button data-d="${esc(d)}" aria-label="Eintrag löschen">✕</button></span></li>`).join('')||'<li class="note">Noch keine Einträge.</li>';
+  $('wList').innerHTML=k.slice(0,12).map(d=>`<li><span>${esc(fd(d))}</span><span><b>${esc(fmt(S.weights[d].kg))} kg</b><button data-d="${esc(d)}" aria-label="Eintrag löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>`).join('')||'<li class="note">Noch keine Einträge.</li>';
   drawChart();
 }
 function drawChart(){
@@ -1028,7 +1034,7 @@ $('saveW').addEventListener('click',()=>{
   if(!sets.flat().some(z=>z.kg||z.r)){$('saveMsg').textContent='Trag zuerst mindestens einen Satz ein.';return}
   const d=today();put('workouts',d+'-'+tab+'-'+Date.now(),{date:d,day:tab,sets});
   if(habits().some(x=>x.k==='gym'))track(()=>{const x={...(S.checks[d]||{}),gym:true};S.checks[d]=x;put('checks',d,x)});
-  post('train',`hat ${s.n} trainiert 💪`);
+  post('train',`hat ${s.n} trainiert`);
   renderTraining();renderChecks();renderHero();renderCyborg();
   $('saveMsg').textContent=s.n+' gespeichert. Nächstes Mal diese Zahlen schlagen.';
 });
@@ -1089,12 +1095,12 @@ function renderCyborg(){
 let nudges=[];
 async function loadNudges(){const {data}=await sb.rpc('my_nudges');nudges=data||[];renderSocial()}
 function renderSocial(){
-  let h=nudges.map(n=>`<div class="nudge"><span>${esc(n.from_name)}: ${esc(n.msg)}</span><button data-seen="${esc(n.id)}">Ok</button></div>`).join('');
+  let h=nudges.map(n=>`<div class="nudge"><span>${esc(n.from_name)}: ${esc(noEmo(n.msg))}</span><button data-seen="${esc(n.id)}">Ok</button></div>`).join('');
   $('social').innerHTML=h;
 }
 $('social').addEventListener('click',async e=>{const b=e.target.closest('[data-seen]');if(!b)return;
   nudges=nudges.filter(n=>String(n.id)!==b.dataset.seen);renderSocial();await sb.from('nudges').update({seen:true}).eq('id',b.dataset.seen)});
-const POKES=['Los, zieh heute durch 💪','Ich hab schon, und du?','Das Gym wartet auf dich','Nicht aufgeben, Bruder','Team-Flamme nicht ausgehen lassen 🔥'];
+const POKES=['Los, zieh heute durch','Ich hab schon, und du?','Das Gym wartet auf dich','Nicht aufgeben, Bruder','Lass die Team-Flamme nicht ausgehen'];
 
 /* ---------- weekly recap ---------- */
 function weekInfo(){
@@ -1152,7 +1158,7 @@ function renderTeams(){
       if(!p)return `<div class="mate"><div class="mrow"><span>${esc(r.username||'Neues Mitglied')}</span><small>noch nicht gestartet</small></div></div>`;
       const g=p.goal||'lose',lost=g==='gain'?Math.max(p.now-p.startW,0):Math.max(p.startW-p.now,0),pct=g==='keep'?0:Math.min(Math.max(lost/(Math.abs(p.goalW-p.startW)||1),0),1),td=p.today===today(),lv=LEVELS[Math.min(Number(p.lv)||0,LEVELS.length-1)][0];
       const poke=r.user_id!==me&&!td?`<div class="poke" data-to="${esc(r.user_id)}">${POKES.map(m=>`<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}</div>`:'';
-      return `<div class="mate"><div class="mrow"><span data-user="${esc(r.username)}" style="cursor:pointer">${r.user_id===me?'Du':esc(r.username)}<span class="lvl">${esc(lv)}</span></span><small>${g==='keep'?'Form halten':esc(fmt(lost))+(g==='gain'?' kg drauf':' kg runter')}</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span>${g==='keep'?'':`<span>noch <b>${esc(fmt(Math.abs(p.goalW-p.now)))}</b> kg</span>`}<span class="${td?'ok':'note'}">${td?'heute durchgezogen ✓':'heute offen'}</span></div>${poke?'<p class="note" style="margin:8px 0 0">Anstupsen:</p>'+poke:''}</div>`}).join('')+
+      return `<div class="mate"><div class="mrow"><span data-user="${esc(r.username)}" style="cursor:pointer">${r.user_id===me?'Du':esc(r.username)}<span class="lvl">${esc(lv)}</span></span><small>${g==='keep'?'Form halten':esc(fmt(lost))+(g==='gain'?' kg drauf':' kg runter')}</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span>${g==='keep'?'':`<span>noch <b>${esc(fmt(Math.abs(p.goalW-p.now)))}</b> kg</span>`}<span class="${td?'ok':'note'}">${td?'heute durchgezogen':'heute offen'}</span></div>${poke?'<p class="note" style="margin:8px 0 0">Anstupsen:</p>'+poke:''}</div>`}).join('')+
     `<div class="row" style="margin-top:10px"><button class="btn hot" data-tchat="${esc(t.id)}" data-tname="${esc(t.name)}">Team-Chat</button></div><button class="leave" data-leave="${esc(t.id)}">Team verlassen</button></div>`}).join(''):'<p class="note">Noch in keinem Team. Erstell eins und schick deinem Kumpel den Code.</p>';
   renderSocial();
 }
@@ -1160,7 +1166,7 @@ $('teamList').addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='Kopiert'}catch(_){c.textContent=c.dataset.copy}return}
   const m=e.target.closest('[data-msg]');
   if(m){const to=m.parentElement.dataset.to;const {error}=await sb.rpc('send_nudge',{p_to:to,p_msg:m.dataset.msg});
-    m.parentElement.innerHTML=`<span class="${error?'err':'ok'}">${error?esc(/3×/.test(error.message)?'Heute schon 3× angestupst.':'Ging nicht.'):'Angestupst ✓'}</span>`;return}
+    m.parentElement.innerHTML=`<span class="${error?'err':'ok'}">${error?esc(/3×/.test(error.message)?'Heute schon 3× angestupst.':'Ging nicht.'):'Angestupst'}</span>`;return}
   const l=e.target.closest('[data-leave]');
   if(l){if(l.dataset.sure){await sb.rpc('leave_team',{p_team:l.dataset.leave});loadTeams()}else{l.dataset.sure=1;l.textContent='Wirklich verlassen? Nochmal tippen'}}
 });
@@ -1180,12 +1186,12 @@ const tot=d=>foodOf(d).reduce((a,x)=>({k:a.k+(+x.k||0),p:a.p+(+x.p||0)}),{k:0,p:
 function renderFood(){
   const c=S.cfg,G=c.goal||'lose',t=tot(today()),left=c.kcal-t.k,over=left<0&&G!=='gain';
   $('kRing').innerHTML=ring(t.k/c.kcal,over?'#e5484d':accent(),'var(--line)',t.k.toLocaleString('de-AT'),'kcal','var(--ink)');
-  $('kLeft').textContent=left<0?(G==='gain'?`Ziel geschafft ✓`:`${(-left).toLocaleString('de-AT')} kcal drüber`):(G==='gain'?`${left.toLocaleString('de-AT')} kcal noch essen`:`${left.toLocaleString('de-AT')} kcal übrig`);
+  $('kLeft').textContent=left<0?(G==='gain'?`Ziel geschafft`:`${(-left).toLocaleString('de-AT')} kcal drüber`):(G==='gain'?`${left.toLocaleString('de-AT')} kcal noch essen`:`${left.toLocaleString('de-AT')} kcal übrig`);
   $('kLeft').classList.toggle('over',over);
   $('kOf').textContent=`Ziel ${c.kcal.toLocaleString('de-AT')} kcal`;
   $('pOf').textContent=`${Math.round(t.p)} / ${c.prot} g`;$('pBar').style.width=Math.min(t.p/c.prot*100,100)+'%';
   const it=foodOf(today());
-  $('fItems').innerHTML=it.map((x,i)=>`<li><span>${esc(x.t||'Essen')}<br><small>${esc(x.k)} kcal${x.p?' · '+esc(x.p)+' g Protein':''}</small></span><button class="x" data-fdel="${i}" aria-label="Eintrag löschen">✕</button></li>`).join('')||'<li class="note" style="border:0">Noch nichts eingetragen. Tipp auf „+ Essen“.</li>';
+  $('fItems').innerHTML=it.map((x,i)=>`<li><span>${esc(x.t||'Essen')}<br><small>${esc(x.k)} kcal${x.p?' · '+esc(x.p)+' g Protein':''}</small></span><button class="x" data-fdel="${i}" aria-label="Eintrag löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('')||'<li class="note" style="border:0">Noch nichts eingetragen. Tipp auf „+ Essen“.</li>';
 }
 function recents(){
   const seen=new Set(),out=[];
@@ -1200,7 +1206,7 @@ function autoChecks(d){
   return x;
 }
 function track(fn){const b={d:done(today()),lv:level().i};fn();const a={d:done(today()),lv:level().i,s:streak()};
-  if(!b.d&&a.d){post('day','hat heute durchgezogen ✓');if([3,7,14,21,30,50,75,100].includes(a.s))post('streak',`hat ${a.s} Tage Streak 🔥`)}
+  if(!b.d&&a.d){post('day','hat heute durchgezogen');if([3,7,14,21,30,50,75,100].includes(a.s))post('streak',`hat ${a.s} Tage Streak`)}
   if(a.lv>b.lv)post('level',`ist jetzt Stufe „${LEVELS[a.lv][0]}“`);}
 async function post(kind,text){try{await sb.rpc('post_activity',{p_kind:kind,p_text:text});loadFeed()}catch(e){}}
 function saveFood(items){const d=today();track(()=>{S.food[d]={items};put('food',d,{items});const x=autoChecks(d);S.checks[d]=x;put('checks',d,x)});renderFood();renderChecks();renderHero();renderCyborg();renderSocial()}
@@ -1222,15 +1228,16 @@ let feed=[];
 async function loadFeed(){const {data}=await sb.rpc('team_feed');feed=data||[];renderTeamCard();renderFeedFull()}
 function ago(ts){const m=Math.round((Date.now()-new Date(ts))/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} Tg.`}
 const ini=n=>esc((n||'?').slice(0,1).toUpperCase());
-function feedHtml(list){return list.map(a=>`<li><span class="av">${ini(a.username)}</span><span class="tx"><b data-user="${esc(a.username)}" style="cursor:pointer">${a.user_id===me?'Du':esc(a.username)}</b> ${esc(a.text)}<small>${ago(a.created_at)}</small></span>${a.user_id===me?(a.kudos?`<span class="kd" style="display:grid;place-items:center">👏 ${a.kudos}</span>`:''):`<button class="kd" data-kudo="${esc(a.id)}" aria-pressed="${a.mine}">👏${a.kudos?' '+a.kudos:''}</button>`}</li>`).join('')}
+const noEmo=t=>String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u2713]/gu,'').trim();
+function feedHtml(list){return list.map(a=>`<li><span class="av">${ini(a.username)}</span><span class="tx"><b data-user="${esc(a.username)}" style="cursor:pointer">${a.user_id===me?'Du':esc(a.username)}</b> ${esc(noEmo(a.text))}<small>${ago(a.created_at)}</small></span>${a.user_id===me?(a.kudos?`<span class="kd"><svg class="i" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>${a.kudos}</span>`:''):`<button class="kd" data-kudo="${esc(a.id)}" aria-pressed="${a.mine}" aria-label="Respekt"><svg class="i" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>${a.kudos||''}</button>`}</li>`).join('')}
 function renderTeamCard(){
   if(!$('teamCard'))return;
   if(!teams.length){$('teamCard').innerHTML=`<div class="chead"><h3>Team</h3></div><p style="margin:0 0 12px">Allein hält man schwer durch. Mit Team bleibst du dran.</p><div class="row"><button class="btn hot" data-tgo="find">Team in der Nähe finden</button><button class="btn ghost" style="background:var(--bg)" data-tgo="mine">Team erstellen</button></div>`;return}
   const t=teams.slice().sort((a,b)=>b.m.length-a.m.length)[0],f=teamFlame(t);
-  const chips=t.m.map(r=>{const on=r.data&&r.data.today===today();return `<span class="mate2" data-user="${esc(r.username)}" style="cursor:pointer"><span class="av${on?'':' off'}">${ini(r.username)}${on?'<i>✓</i>':''}</span>${r.user_id===me?'Du':esc(r.username)}</span>`}).join('');
+  const chips=t.m.map(r=>{const on=r.data&&r.data.today===today();return `<span class="mate2" data-user="${esc(r.username)}" style="cursor:pointer"><span class="av${on?'':' off'}">${ini(r.username)}${on?'<i><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:10px;height:10px;stroke:#fff;stroke-width:3"><path d="M5 12l5 5L19 7"/></svg></i>':''}</span>${r.user_id===me?'Du':esc(r.username)}</span>`}).join('');
   const open=t.m.filter(r=>r.user_id!==me&&r.data&&r.data.today!==today());
   $('teamCard').innerHTML=`<div class="chead"><h3>${esc(t.name)}</h3><button class="lnk" data-tgo="mine">Team ansehen</button></div>`+
-    (f?`<div class="flame" style="margin-top:0">${FLAME}<span><b>${f.n}</b> ${f.n===1?'Tag':'Tage'} Team-Flamme${f.todayAll?' · heute alle ✓':''}</span></div>`:'')+
+    (f?`<div class="flame" style="margin-top:0">${FLAME}<span><b>${f.n}</b> ${f.n===1?'Tag':'Tage'} Team-Flamme${f.todayAll?' · heute alle dabei':''}</span></div>`:'')+
     `<div class="mchips">${chips}</div>`+
     (open.length?`<p class="note" style="margin:0 0 8px">Noch offen heute: ${open.map(r=>esc(r.username)).join(', ')}. Tipp unter Team auf „Anstupsen“.</p>`:'')+
     (feed.length?`<ul class="feed">${feedHtml(feed.slice(0,3))}</ul>`:'<p class="note" style="margin:0">Noch keine Aktivität. Zieh heute durch, dann sieht dein Team es hier.</p>');
@@ -1290,7 +1297,7 @@ $('compose').addEventListener('submit',async e=>{e.preventDefault();$('cErr').te
 let cmPost=null,uPosts=[];
 async function openComments(id){cmPost=id;$('cmSheet').hidden=false;$('cmList').innerHTML='<li class="note">Lädt …</li>';
   const {data}=await sb.rpc('comments',{p_id:id});
-  $('cmList').innerHTML=(data||[]).map(c=>`<li>${avHtml(c.username,c.avatar_path)}<span class="tx"><b data-user="${esc(c.username)}">@${esc(c.username)}</b> ${linkify(c.text)}<small>${ago(c.created_at)}</small></span>${c.user_id===me?`<button type="button" class="x" data-cdel="${esc(c.id)}" aria-label="Kommentar löschen">✕</button>`:''}</li>`).join('')||'<li class="note">Noch keine Kommentare.</li>';
+  $('cmList').innerHTML=(data||[]).map(c=>`<li>${avHtml(c.username,c.avatar_path)}<span class="tx"><b data-user="${esc(c.username)}">@${esc(c.username)}</b> ${linkify(c.text)}<small>${ago(c.created_at)}</small></span>${c.user_id===me?`<button type="button" class="x" data-cdel="${esc(c.id)}" aria-label="Kommentar löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</li>`).join('')||'<li class="note">Noch keine Kommentare.</li>';
   hydrate($('cmList'));}
 $('cmForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('cmText').value.trim();if(!t||!cmPost)return;
   const {error}=await sb.rpc('add_comment',{p_id:cmPost,p_text:t});if(!error){$('cmText').value='';openComments(cmPost);bump(cmPost,1)}});
@@ -1321,12 +1328,12 @@ document.addEventListener('click',async e=>{
 let uPrev='team',curUser=null,MYP=null;
 const GOALS={lose:'Abnehmen',gain:'Muskelaufbau',keep:'Form halten'};
 async function profileHtml(p){
-  let fit=`<span>🔥 <b>${esc(p.streak)}</b> Tage Streak</span><span>Stufe <b>${esc(LEVELS[Math.min(p.lv,7)][0])}</b></span>`;
-  if((p.show_weight==='full'||p.is_me)&&p.now_w!=null)fit+=`<span>⚖️ <b>${esc(fmt(p.now_w))} kg</b> · Ziel ${esc(fmt(p.goal_w))} kg</span>`;
-  if(p.goal)fit=`<span>🎯 <b>${esc(GOALS[p.goal]||'')}</b></span>`+fit;
+  let fit=`<span><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 3.5-2 5-2 8a3 3 0 0 0 6 0c0-1.5-.6-2.6-1.3-3.6C17.5 9 19 11.5 19 14a7 7 0 1 1-14 0c0-4.5 4-6.5 7-11z"/></svg><b>${esc(p.streak)}</b> Tage Streak</span><span>Stufe <b>${esc(LEVELS[Math.min(p.lv,7)][0])}</b></span>`;
+  if((p.show_weight==='full'||p.is_me)&&p.now_w!=null)fit+=`<span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0l-2 3"/></svg><b>${esc(fmt(p.now_w))} kg</b> · Ziel ${esc(fmt(p.goal_w))} kg</span>`;
+  if(p.goal)fit=`<span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><b>${esc(GOALS[p.goal]||'')}</b></span>`+fit;
   if(p.show_weight!=='none'||p.is_me){const {data}=await sb.rpc('profile_progress',{p_user:p.user_id});const g=data&&data[0];
-    if(g&&g.delta!=null&&p.goal!=='keep'&&Math.abs(Number(g.delta))>=0.1){const up=Number(g.delta)>0;fit+=`<span>${up?'📈':'📉'} <b>${up?'+':'−'}${esc(fmt(Math.abs(g.delta)))} kg</b> · ${Math.round((g.pct||0)*100)} % zum Ziel</span>`}}
-  const btns=p.is_me?`<button class="btn ghost" id="editMe" style="background:var(--card)">Profil bearbeiten</button><button class="btn ghost" data-goto="settings" style="flex:0;min-width:56px" aria-label="Einstellungen">⚙️</button></div><div class="ubtns" style="margin-top:-8px"><button class="btn ghost" data-goto="gewicht">📈 Gewicht</button><button class="btn ghost" data-goto="training">🏋️ Training</button>`:
+    if(g&&g.delta!=null&&p.goal!=='keep'&&Math.abs(Number(g.delta))>=0.1){const up=Number(g.delta)>0;fit+=`<span>${up?'<svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>'}<b>${up?'+':'−'}${esc(fmt(Math.abs(g.delta)))} kg</b> · ${Math.round((g.pct||0)*100)} % zum Ziel</span>`}}
+  const btns=p.is_me?`<button class="btn ghost" id="editMe" style="background:var(--card)">Profil bearbeiten</button><button class="btn ghost" data-goto="settings" style="flex:0;min-width:56px" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div><div class="ubtns" style="margin-top:-8px"><button class="btn ghost" data-goto="gewicht"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gewicht</button><button class="btn ghost" data-goto="training"><svg class="i" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>`:
     `<button class="btn ${p.i_follow?'ghost':'hot'}" data-follow="${esc(p.username)}" ${p.i_follow?'style="background:var(--card)"':''}>${p.i_follow?'Entfolgen':(p.follows_me?'Zurückfolgen':'Folgen')}</button><button class="btn ghost" style="background:var(--card)" data-dm="${esc(p.username)}">Nachricht</button><button class="btn ghost" style="background:var(--card);flex:0;min-width:56px" data-umore="${esc(p.user_id)}" aria-label="Mehr">⋯</button>`;
   return `<div class="uhead">${avHtml(p.username,p.avatar_path,'big')}<div class="ustats"><div><b>${esc(p.posts)}</b><small>Posts</small></div><div><b>${esc(p.followers)}</b><small>Follower</small></div><div><b>${esc(p.following)}</b><small>Folgt</small></div></div></div>
   <p class="uname">${esc(p.display_name||p.username)}<small>@${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
@@ -1387,7 +1394,7 @@ async function loadAdmin(){
   $('adminList').innerHTML=list.length?list.map(r=>`<div class="post" style="background:var(--bg)"><p class="note" style="margin:0">Gemeldet von @${esc(r.reporter)} · ${ago(r.created_at)} · ${esc(r.reason||'')}</p>
     <p style="margin:6px 0"><b data-user="${esc(r.username)}" style="cursor:pointer">@${esc(r.username)}</b> <span class="note">(${esc(r.reports_on_user)} Meldungen gesamt)</span></p>
     ${r.post_id?(r.post_text?`<p class="ptx">${esc(r.post_text)}</p>`:'')+(r.post_image?`<img class="pimg" data-p="${esc(r.post_image)}" alt="Gemeldetes Foto">`:''):(r.post_id===null?'<p class="note">Profil gemeldet (oder Post schon gelöscht)</p>':'')}
-    <div class="pmenu"><button data-adm="dismiss" data-rid="${esc(r.id)}">Ok, nichts tun</button>${r.post_id?`<button data-adm="delete_post" data-rid="${esc(r.id)}">Post löschen</button>`:''}<button data-adm="ban" data-rid="${esc(r.id)}" style="color:var(--bad)">Nutzer sperren</button></div></div>`).join(''):'<p class="note">Keine offenen Meldungen. 👍</p>';
+    <div class="pmenu"><button data-adm="dismiss" data-rid="${esc(r.id)}">Ok, nichts tun</button>${r.post_id?`<button data-adm="delete_post" data-rid="${esc(r.id)}">Post löschen</button>`:''}<button data-adm="ban" data-rid="${esc(r.id)}" style="color:var(--bad)">Nutzer sperren</button></div></div>`).join(''):'<p class="note">Keine offenen Meldungen.</p>';
   hydrate($('adminList'));
 }
 $('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;
@@ -1407,7 +1414,7 @@ async function pollBadge(){if(!me||!S.cfg)return;const {data}=await sb.rpc('unre
 function fmtTime(ts){const d=new Date(ts);return d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}
 function renderMsgs(){
   let last='';$('msgs').innerHTML=thMsgs.map(m=>{const day=iso(new Date(m.created_at));const sep=day!==last?`<span class="daysep">${day===today()?'Heute':esc(fd(day))}</span>`:'';last=day;
-    return sep+`<div class="msg${m.mine?' me':''}">${thr.kind==='team'&&!m.mine?`<span class="from" data-user="${esc(m.username)}">@${esc(m.username)}</span>`:''}${esc(m.text)}<small>${fmtTime(m.created_at)}${m.mine&&thr.kind==='dm'&&m.read?' · gelesen':''}</small></div>`}).join('')||'<p class="note">Schreib die erste Nachricht 👋</p>';
+    return sep+`<div class="msg${m.mine?' me':''}">${thr.kind==='team'&&!m.mine?`<span class="from" data-user="${esc(m.username)}">@${esc(m.username)}</span>`:''}${esc(m.text)}<small>${fmtTime(m.created_at)}${m.mine&&thr.kind==='dm'&&m.read?' · gelesen':''}</small></div>`}).join('')||'<p class="note">Schreib die erste Nachricht.</p>';
 }
 async function loadThread(older){
   if(!thr)return;const before=older&&thMsgs.length?thMsgs[0].created_at:null;
@@ -1538,7 +1545,7 @@ function saveHabits(list){const cur=S.cfg.minChecks;put('config','main',{...S.cf
 function renderHabits(){
   const hs=habits();
   $('hMin').innerHTML=hs.map((_,i)=>`<option value="${i+1}"${i+1===minNeed()?' selected':''}>${i+1} von ${hs.length}</option>`).join('');
-  $('hList').innerHTML=hs.map((x,i)=>`<div class="hrow"><span>${esc(x.t)}<small>${esc(x.s||'eigene Gewohnheit')}</small></span><button class="x" data-rm="${i}" aria-label="${esc(x.t)} entfernen">✕</button></div>`).join('')||'<p class="note">Keine Gewohnheiten. Füg unten welche hinzu.</p>';
+  $('hList').innerHTML=hs.map((x,i)=>`<div class="hrow"><span>${esc(x.t)}<small>${esc(x.s||'eigene Gewohnheit')}</small></span><button class="x" data-rm="${i}" aria-label="${esc(x.t)} entfernen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')||'<p class="note">Keine Gewohnheiten. Füg unten welche hinzu.</p>';
   const have=new Set(hs.map(x=>x.k));
   $('hSug').innerHTML=HLIB.filter(l=>!have.has(l.k)).map(l=>`<button type="button" data-add="${l.k}">+ ${esc(l.t)}</button>`).join('')||'<span class="note">Alle Vorschläge sind schon drin.</span>';
 }
@@ -1553,7 +1560,7 @@ $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if
 let draft=null;
 function renderPlanEdit(){
   $('planEdit').innerHTML=draft.map((d,i)=>`<div class="pe-day"><label>Trainingstag ${i+1}<input data-pd="${i}" value="${esc(d.n)}" maxlength="30"></label>`+
-    d.ex.map((x,j)=>`<div class="pe-ex"><input data-pe="${i}-${j}-0" value="${esc(x[0])}" placeholder="Übung" maxlength="40" aria-label="Übung"><input data-pe="${i}-${j}-1" value="${esc(x[1])}" placeholder="Muskel" maxlength="30" aria-label="Muskel"><button class="x" data-perm="${i}-${j}" aria-label="Übung entfernen">✕</button></div>`).join('')+
+    d.ex.map((x,j)=>`<div class="pe-ex"><input data-pe="${i}-${j}-0" value="${esc(x[0])}" placeholder="Übung" maxlength="40" aria-label="Übung"><input data-pe="${i}-${j}-1" value="${esc(x[1])}" placeholder="Muskel" maxlength="30" aria-label="Muskel"><button class="x" data-perm="${i}-${j}" aria-label="Übung entfernen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')+
     `<div class="pe-actions"><button class="btn ghost" data-peadd="${i}">+ Übung</button>${draft.length>1?`<button class="btn ghost" data-pedel="${i}">Tag löschen</button>`:''}</div></div>`).join('')+
     `<div class="pe-actions" style="margin-bottom:14px"><button class="btn ghost" id="peNew">+ Trainingstag</button><button class="btn ghost" id="peReset">Standard-Plan</button></div>
     <button class="btn hot" id="peSave" style="width:100%">Plan speichern</button>`;
@@ -1584,7 +1591,7 @@ async function saveProfile(region,city){
   const {error}=await sb.from('profiles').update({region,city}).eq('id',me);
   if(!error){PROF={...PROF,region,city}}return !error;
 }
-$('pComm').onclick=async()=>{$('pCommOk').textContent='';const ok=await saveProfile($('pRegion').value,$('pCity').value);$('pCommOk').textContent=ok?'Gespeichert ✓':'Fehler';};
+$('pComm').onclick=async()=>{$('pCommOk').textContent='';const ok=await saveProfile($('pRegion').value,$('pCity').value);$('pCommOk').textContent=ok?'Gespeichert':'Fehler';};
 function renderProfile(){
   const c=S.cfg,act=(ACT.find(a=>a.v===c.act)||{}).t||'–';
   const items=[[GOALS[c.goal||'lose'],'Dein Ziel'],[c.kcal.toLocaleString('de-AT')+' kcal','pro Tag'],[c.prot+' g','Protein'],[c.carb+' g','Kohlenhydrate'],[c.fat+' g','Fett'],[fmt(c.goalW)+' kg','Zielgewicht'],[parse(c.goalDate).toLocaleDateString('de-AT',{day:'numeric',month:'short',year:'numeric'}),'Zieldatum'],[(c.height||'–')+' cm','Größe'],[(c.age||'–')+' Jahre','Alter'],[act,'Aktivität']];
