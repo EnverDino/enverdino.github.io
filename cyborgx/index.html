@@ -127,6 +127,32 @@
 .hchip{background:rgba(0,0,0,.18);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap}
 #status{display:inline-block;background:#fff;color:#111;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;margin:0!important}
 #status[hidden]{display:none}
+
+/* clean-up pass */
+.nudge{padding:10px 12px!important;margin:0 0 8px!important;font-size:14px;border-left-width:3px!important}
+.nudge button{background:var(--hot);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;min-height:34px}
+#banner .nudge{margin-bottom:8px!important}
+#kLeft{font-size:clamp(30px,9vw,40px)!important;line-height:1!important}
+#kLeft small{font-size:14px;font-weight:600;color:var(--mut);font-family:Inter,sans-serif;display:block;margin-top:4px}
+#kOf{display:none}
+.fdet{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.fdet summary{list-style:none;cursor:pointer;padding:10px 0;font-weight:600;color:var(--mut);display:flex;justify-content:space-between;font-size:14px}
+.fdet summary::-webkit-details-marker{display:none}
+.fdet summary::after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:4px 4px 0 0;transition:transform .2s}
+.fdet[open] summary::after{transform:rotate(-135deg);margin-top:8px}
+.fdet.empty summary::after{display:none}
+#checksCard .chead h3::after{content:none}
+#todayLbl{font-weight:800;color:var(--ink)!important;font-size:15px}
+#checks{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#checks .chk{min-height:56px!important;padding:10px!important;gap:10px!important;font-size:14px;font-weight:600;line-height:1.2}
+#checks .chk small{display:none}
+#checks .chk .box{flex:none}
+#dayMsg{margin:10px 0 8px;font-size:14px;font-weight:600;color:var(--mut)}
+.cyb{padding:14px!important;gap:12px!important}
+.cyb-av{width:60px!important;height:60px!important}
+.cyb-av svg{width:60px!important;height:60px!important}
+#cybNext{font-size:13px}
+#recapBtn{min-height:36px!important;padding:6px 12px!important;font-size:13px!important;margin-top:8px!important;width:auto!important}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -492,14 +518,13 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
         <div><span class="kbig" id="kLeft">–</span><span class="note" id="kOf"></span>
           <div class="plbl"><span>Protein</span><span id="pOf"></span></div><div class="mbar"><i id="pBar"></i></div></div>
       </div>
-      <ul class="flist" id="fItems"></ul>
+      <details class="fdet" id="fDet"><summary id="fSum">Heute gegessen</summary><ul class="flist" id="fItems"></ul></details>
     </div>
     <div class="card" id="checksCard">
       <div class="chead"><h3>Häkchen</h3><span class="note" id="todayLbl"></span></div>
       <div class="checks" id="checks"></div>
       <p id="dayMsg"></p>
       <div class="dots" id="dots"></div>
-      <p class="note" style="margin-bottom:0">Letzte 14 Tage · voll = durchgezogen</p>
     </div>
     <div class="card" id="teamCard"></div>
     <div class="cyb">
@@ -1234,11 +1259,11 @@ const part=d=>{const x=S.checks[d];return !!x&&Object.values(x).some(Boolean)};
 function streak(){let d=today(),n=0;if(!done(d))d=addDays(d,-1);while(done(d)){n++;d=addDays(d,-1)}return n}
 function renderChecks(){
   const d=today(),x=S.checks[d]||{},c=S.cfg;
-  $('todayLbl').textContent=parse(d).toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'})+' · antippen zum Abhaken';
+  $('todayLbl').textContent=`${haveOn(d)}/${habits().length}`;
   const tt=tot(d),sub={kcal:`${tt.k.toLocaleString('de-AT')} / ${c.kcal.toLocaleString('de-AT')} kcal`,prot:`${Math.round(tt.p)} / ${c.prot} g Protein`};
   $('checks').innerHTML=habits().map(k=>`<button class="chk${x[k.k]?' on':''}" data-k="${k.k}" aria-pressed="${!!x[k.k]}"><span class="box">${x[k.k]?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke:#fff;stroke-width:3"><path d="M5 12l5 5L19 7"/></svg>':''}</span><span>${esc(k.t)}<small>${esc(sub[k.k]||k.s||'eigene Gewohnheit')}</small></span></button>`).join('');
   const left=minNeed()-haveOn(d);
-  $('dayMsg').textContent=done(d)?'Tag durchgezogen. Morgen wieder.':`Noch ${left} ${left===1?'Häkchen':'Häkchen'}, dann zählt der Tag (${minNeed()} von ${habits().length}).`;
+  $('dayMsg').textContent=done(d)?'Tag zählt. Stark.':`Noch ${left}, dann zählt der Tag`;
   let h='';for(let i=13;i>=0;i--){const k=addDays(d,-i);h+=`<span class="dot${done(k)?' y':part(k)?' p':''}${i===0?' t':''}" title="${fd(k)}"></span>`}
   $('dots').innerHTML=h;
 }
@@ -1347,7 +1372,7 @@ function badge(lv,ac,fg){
 const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--hot').trim()||'#ff4a1c';
 function renderCyborg(){
   const L=level();$('cybAv').innerHTML=badge(L.i,accent());$('cybLv').textContent=L.name;
-  $('cybNext').textContent=L.max?'Höchste Stufe. '+L.t+' Tage durchgezogen.':`Noch ${PER_LV-L.into} ${PER_LV-L.into===1?'Tag':'Tage'} bis „${LEVELS[L.i+1][0]}“`;
+  $('cybNext').textContent=L.max?'Höchste Stufe':`${PER_LV-L.into} ${PER_LV-L.into===1?'Tag':'Tage'} bis „${LEVELS[L.i+1][0]}“`;
   $('cybBar').style.width=(L.max?100:L.into/PER_LV*100)+'%';
   $('recapBtn').classList.toggle('hot',new Date().getDay()===0);$('recapBtn').classList.toggle('ghost',new Date().getDay()!==0);
 }
@@ -1447,11 +1472,11 @@ const tot=d=>foodOf(d).reduce((a,x)=>({k:a.k+(+x.k||0),p:a.p+(+x.p||0)}),{k:0,p:
 function renderFood(){
   const c=S.cfg,G=c.goal||'lose',t=tot(today()),left=c.kcal-t.k,over=left<0&&G!=='gain';
   $('kRing').innerHTML=ring(t.k/c.kcal,over?'#e5484d':accent(),'var(--line)',t.k.toLocaleString('de-AT'),'kcal','var(--ink)');
-  $('kLeft').textContent=left<0?(G==='gain'?`Ziel geschafft`:`${(-left).toLocaleString('de-AT')} kcal drüber`):(G==='gain'?`${left.toLocaleString('de-AT')} kcal noch essen`:`${left.toLocaleString('de-AT')} kcal übrig`);
+  $('kLeft').innerHTML=left<0?(G==='gain'?`Geschafft`:`${(-left).toLocaleString('de-AT')}<small> kcal drüber</small>`):`${left.toLocaleString('de-AT')}<small> kcal ${G==='gain'?'noch':'übrig'}</small>`;
   $('kLeft').classList.toggle('over',over);
   $('kOf').textContent=`Ziel ${c.kcal.toLocaleString('de-AT')} kcal`;
   $('pOf').textContent=`${Math.round(t.p)} / ${c.prot} g`;$('pBar').style.width=Math.min(t.p/c.prot*100,100)+'%';
-  const it=foodOf(today());
+  const it=foodOf(today());$('fSum').textContent=it.length?`Heute gegessen (${it.length})`:'Noch nichts eingetragen';$('fDet').classList.toggle('empty',!it.length);
   $('fItems').innerHTML=it.map((x,i)=>`<li><span>${esc(x.t||'Essen')}<br><small>${x.g?esc(x.g)+' g · ':''}${esc(x.k)} kcal${x.p?' · '+esc(x.p)+' g Protein':''}</small></span><button class="x" data-fdel="${i}" aria-label="Eintrag löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('')||'<li class="note" style="border:0">Noch nichts eingetragen. Tipp auf „+ Essen“.</li>';
 }
 function recents(){
@@ -2019,7 +2044,7 @@ function renderTrainCard(){const el=$('trainCard');if(!el||!S.cfg)return;
   if(done.length&&!woPick){const w=done[done.length-1],n=w.sets.reduce((a,b)=>a+b.filter(z=>z.kg||z.r).length,0);
     el.innerHTML=`<span class="tk-lbl">Heute erledigt</span><p class="tk-day">${esc(w.n||'Training')}</p><p class="tk-ex">${n} Sätze · Morgen: ${esc(nextDay().n)}</p><div class="wo-rbtn"><button type="button" class="btn tk-go" data-act="checkin" style="font-size:15px">Check-in posten</button><button type="button" class="btn" data-act="again" style="background:#ffffff26;color:#fff;min-height:52px;border-radius:16px">Noch eins</button></div>`;return}
   const s=plan().find(x=>x.id===woPick)||nextDay();
-  el.innerHTML=`<span class="tk-lbl">Heute dran</span><p class="tk-day">${esc(s.n)}</p><p class="tk-ex">${s.ex.map(e=>esc(e[0])).join(' · ')}</p>
+  el.innerHTML=`<span class="tk-lbl">Heute dran</span><p class="tk-day">${esc(s.n)}</p><p class="tk-ex">${s.ex.length} Übungen · ca. ${s.ex.length*12} min</p>
    <div class="tk-days">${plan().map(x=>`<button type="button" data-pick="${esc(x.id)}" aria-pressed="${x.id===s.id}">${esc(x.n)}</button>`).join('')}</div>
    <button type="button" class="btn tk-go" data-act="start" data-day="${esc(s.id)}">Training starten</button>`}
 $('tGuided').onclick=()=>woStart(tab);
@@ -2108,7 +2133,7 @@ $('app').addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[
   const i=ORDER.indexOf(view);if(i<0)return;const j=dx<0?i+1:i-1;if(j>=0&&j<ORDER.length)setView(ORDER[j],dx<0?1:-1)},{passive:true});
 function renderBanner(){
   const d=new Date(),sat=d.getDay()===6,has=!!S.weights[today()];
-  $('banner').innerHTML=sat&&!has?'<div class="banner">Heute ist Wiegetag. Nüchtern wiegen und eintragen.<br><button class="btn hot" data-go2="gewicht">Gewicht eintragen</button></div>':'';
+  $('banner').innerHTML=sat&&!has?'<div class="nudge"><span>Wiegetag: nüchtern wiegen</span><button data-go2="gewicht">Eintragen</button></div>':'';
 }
 $('banner').addEventListener('click',e=>{if(e.target.closest('[data-go2]'))setView('gewicht')});
 function curW(){const L=latestW();return L?L.kg:S.cfg.startW}
