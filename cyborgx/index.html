@@ -52,6 +52,7 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
       <label id="aNameL" hidden>Benutzername<input id="aName" autocomplete="nickname" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="z. B. dino"></label>
       <label><span id="aUserLbl">E-Mail oder Benutzername</span><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label>Passwort<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
+      <label class="tog" id="aAgeL" hidden style="color:var(--ink)"><input type="checkbox" id="aAge"> Ich bin mindestens 16 Jahre alt</label>
       <button class="btn hot" type="submit" id="aBtn">Einloggen</button>
       <button class="swap" type="button" id="aSwap">Noch kein Konto? Registrieren</button>
       <p class="err" id="aErr"></p>
@@ -84,17 +85,18 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
     <h1>Dein Körper-Check</h1>
     <p class="sub">Daraus berechnen wir deine Kalorien und Makros. Du kannst das später jederzeit ändern.</p>
     <div class="form">
+      <div class="full"><label>Dein Ziel</label><div class="seg" id="oGoalT"><button type="button" data-v="lose">Abnehmen</button><button type="button" data-v="gain">Muskelaufbau</button><button type="button" data-v="keep">Form halten</button></div></div>
       <div class="full"><label>Geschlecht</label><div class="seg" id="oSex"><button type="button" data-v="m">Männlich</button><button type="button" data-v="f">Weiblich</button></div></div>
       <label>Alter<input id="oAge" type="number" inputmode="numeric" min="14" max="90" placeholder="19"></label>
       <label>Größe (cm)<input id="oHeight" type="number" inputmode="numeric" min="130" max="230" placeholder="168"></label>
       <label>Gewicht jetzt (kg)<input id="oWeight" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="102"></label>
-      <label>Zielgewicht (kg)<input id="oGoal" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="90"></label>
+      <label id="oGoalL">Zielgewicht (kg)<input id="oGoal" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="90"></label>
       <div class="full chips" id="oSug"></div>
       <label>Region<select id="oRegion"></select></label>
       <label>Stadt (optional)<input id="oCity" maxlength="40" placeholder="z. B. Dornbirn"></label>
       <p class="note full" style="margin:-4px 0 0">Damit findest du Teams in deiner Nähe. Andere sehen nur Benutzername, Stadt und Region.</p>
       <div class="full"><label>Wie aktiv bist du?</label><div class="opts" id="oAct"></div></div>
-      <div class="full"><label>Wie schnell willst du abnehmen?</label><div class="opts" id="oPace"></div></div>
+      <div class="full" id="oPaceW"><label id="oPaceL">Wie schnell willst du abnehmen?</label><div class="opts" id="oPace"></div></div>
     </div>
     <div class="result" id="oRes" hidden>
       <div class="big"><span id="rKcal">–</span> kcal</div>
@@ -141,7 +143,7 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
     <div class="tiles">
       <button data-jump="checksCard"><b id="streak">0</b><small>Tage Streak</small></button>
       <button data-jump="teamCard"><b id="tflame">–</b><small>Team-Flamme</small></button>
-      <button data-jump2="gewicht"><b id="daysLeft">–</b><small>Tage bis Ziel</small></button>
+      <button data-jump2="gewicht"><b id="daysLeft">–</b><small id="dlLbl">Tage bis Ziel</small></button>
     </div>
   </div>
 </header>
@@ -185,6 +187,51 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 .dot.p{background:light-dark(#ffc6b6,#6b2a1a)}
 .dot.t{outline:2px solid var(--ink);outline-offset:1px}
 @media(max-width:480px){.checks{grid-template-columns:minmax(0,1fr)}}
+.ovl{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.ovl[hidden]{display:none}
+textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.composer{display:grid;gap:8px}
+.composer img{width:100%;border-radius:12px;max-height:320px;object-fit:cover}
+.crow{display:flex;align-items:center;gap:10px}.crow .note{flex:1;text-align:right}
+.cpick{background:var(--bg)!important;display:inline-grid;place-items:center;cursor:pointer;border:1px solid var(--line);padding:0 14px;min-height:44px;border-radius:12px;font-weight:600;color:var(--ink)}
+#cErr:empty{display:none}
+.fmode{margin:4px 0 12px}
+.h3s{font-size:20px;font-weight:900;margin:0 0 8px}
+.post{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.phead{display:flex;align-items:center;gap:10px}
+.phead .who{flex:1;line-height:1.25;cursor:pointer}
+.phead .who small{display:block;color:var(--mut);font-size:13px}
+.post .ptx{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .pimg{width:100%;border-radius:12px;margin-top:10px;display:block;background:var(--line);min-height:120px;object-fit:cover;max-height:520px}
+.pact{display:flex;gap:8px;margin-top:10px}
+.pact button{background:var(--bg);color:var(--ink);min-height:38px;padding:0 12px;font-size:14px;border-radius:99px;border:1px solid var(--line)}
+.pact button[aria-pressed=true]{color:#e5484d;border-color:#e5484d}
+.pact .more{margin-left:auto}
+.pmenu{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pmenu[hidden]{display:none}
+.pmenu button{min-height:36px;font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.ment{color:var(--hot);font-weight:600;cursor:pointer}
+.pav{flex:none;width:40px;height:40px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;font-weight:800;overflow:hidden;cursor:pointer}
+.pav img{width:100%;height:100%;object-fit:cover}
+.pav.big{width:84px;height:84px;font-size:32px}
+.uhead{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center}
+.ustats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.ustats b{display:block;font-family:Archivo,sans-serif;font-size:22px;font-weight:900}
+.ustats small{color:var(--mut);font-size:13px}
+.uname{margin:12px 0 0;font-weight:800;font-size:18px}
+.uname small{display:block;color:var(--mut);font-weight:500;font-size:14px}
+.ubio{margin:6px 0 0;white-space:pre-wrap}
+.ufit{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ufit span{background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.ufit b{color:var(--hot)}
+.ubtns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
+.ubtns .btn{flex:1;min-width:120px}
+.back{background:none;color:var(--hot);font-weight:700;padding:0;min-height:40px;margin-bottom:6px}
+.ehead{display:flex;align-items:center;gap:14px;margin:8px 0}
+.ehead .btn{display:inline-grid;place-items:center;cursor:pointer;background:var(--card)}
+.urow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.urow .who{flex:1;cursor:pointer;line-height:1.25}.urow small{display:block;color:var(--mut)}
+.urow button{min-height:36px;font-size:14px}
 #foodSheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
 .sheet h3{font-size:22px;font-weight:900}
@@ -228,6 +275,31 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
   </div>
 </section>
 
+<div id="editSheet" class="ovl" hidden>
+  <form class="sheet" id="editForm">
+    <div class="chead"><h3>Profil bearbeiten</h3><button type="button" class="lnk" data-close>Schließen</button></div>
+    <div class="ehead"><span class="pav big" id="eAv"></span><label class="btn ghost">Profilbild ändern<input type="file" id="eFile" accept="image/*" hidden></label></div>
+    <div class="form">
+      <label class="full">Name<input id="eName" maxlength="30" placeholder="z. B. Enver"></label>
+      <label class="full">Bio<textarea id="eBio" maxlength="160" rows="3" placeholder="Was ist dein Ziel?"></textarea></label>
+    </div>
+    <label>Gewicht im Profil zeigen</label>
+    <div class="opts" id="eShow">
+      <button type="button" data-v="none"><span>Nichts</span><small>Niemand sieht etwas zu deinem Gewicht</small></button>
+      <button type="button" data-v="progress"><span>Nur Fortschritt</span><small>z. B. „−5 kg · 33 % zum Ziel“</small></button>
+      <button type="button" data-v="full"><span>Alles</span><small>Aktuelles Gewicht, Start und Ziel</small></button>
+    </div>
+    <p class="err" id="eErr"></p>
+    <button class="btn hot" style="width:100%;margin-top:10px">Speichern</button>
+  </form>
+</div>
+<div id="cmSheet" class="ovl" hidden>
+  <form class="sheet" id="cmForm">
+    <div class="chead"><h3>Kommentare</h3><button type="button" class="lnk" data-close>Schließen</button></div>
+    <ul class="feed" id="cmList"></ul>
+    <div class="row" style="margin-top:10px"><label style="flex:1">Kommentar<input id="cmText" maxlength="200" placeholder="Schreib was Nettes …"></label><button class="btn hot">Senden</button></div>
+  </form>
+</div>
 <div id="foodSheet" hidden>
   <form class="sheet" id="foodForm">
     <div class="chead"><h3>Essen eintragen</h3><button type="button" class="lnk" id="fClose">Schließen</button></div>
@@ -265,9 +337,20 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
 </style>
 <section id="teams" data-view="team">
   <div class="wrap">
-    <h2>Teams</h2>
-    <div class="seg tseg" id="tTabs"><button type="button" data-tt="mine" aria-pressed="true">Meine Teams</button><button type="button" data-tt="find" aria-pressed="false">Teams finden</button></div>
-    <div id="tMine">
+    <h2>Social</h2>
+    <div class="seg tseg" id="tTabs"><button type="button" data-tt="feed" aria-pressed="true">Feed</button><button type="button" data-tt="mine" aria-pressed="false">Teams</button><button type="button" data-tt="find" aria-pressed="false">Entdecken</button></div>
+    <div id="tFeed">
+      <form class="card composer" id="compose">
+        <textarea id="cText" maxlength="280" rows="2" placeholder="Was geht? Training, Fortschritt, Motivation … (@name zum Erwähnen)" aria-label="Neuer Post"></textarea>
+        <img id="cPrev" hidden alt="Vorschau">
+        <div class="crow"><label class="btn ghost cpick">📷 Foto<input type="file" id="cFile" accept="image/*" hidden></label><span class="note" id="cCount">0/280</span><button class="btn hot" id="cBtn">Posten</button></div>
+        <p class="err" id="cErr"></p>
+      </form>
+      <div class="seg fmode" id="fMode"><button type="button" data-fm="following" aria-pressed="true">Folge ich & Team</button><button type="button" data-fm="all" aria-pressed="false">Alle</button></div>
+      <div id="posts"></div>
+      <button class="btn ghost" id="more" hidden style="width:100%">Mehr laden</button>
+    </div>
+    <div id="tMine" hidden>
       <div id="tReq"></div>
       <div class="card" style="background:var(--card)"><div class="chead"><h3>Aktivität</h3></div><div id="feedFull"></div></div>
       <div id="teamList"></div>
@@ -281,6 +364,10 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
       <p class="err" id="tErr"></p>
     </div>
     <div id="tFind" hidden>
+      <h3 class="h3s">Leute finden</h3>
+      <form class="row" id="uForm"><label>Benutzername<input id="uQ" placeholder="@name" autocapitalize="none" maxlength="21"></label><button class="btn">Suchen</button></form>
+      <div id="uList" style="margin:12px 0 22px"></div>
+      <h3 class="h3s">Teams in der Nähe</h3>
       <p class="sub">Öffentliche Teams. Teams aus deiner Stadt stehen oben.</p>
       <form class="row" id="fForm"><label>Region<select id="fRegion"></select></label><label>Suche<input id="fQ" placeholder="Name oder Stadt" maxlength="40"></label><button class="btn">Suchen</button></form>
       <div id="fList" style="margin-top:14px"></div>
@@ -341,9 +428,19 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
   </div>
 </section>
 
+<section id="uview" data-view="user">
+  <div class="wrap">
+    <button class="lnk back" id="uBack">← Zurück</button>
+    <div id="uHead"></div>
+    <div id="uPosts"></div>
+  </div>
+</section>
+
 <section id="zahlen" data-view="profil">
   <div class="wrap">
-    <h2>Profil</h2>
+    <div id="myHead"></div>
+    <div id="myPosts"></div>
+    <h2 style="margin-top:26px">Einstellungen</h2>
     <p class="sub" id="macro"></p>
     <div class="pgrid" id="pgrid"></div>
 
@@ -469,7 +566,7 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
   <button data-go="heute"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Heute</button>
   <button data-go="gewicht"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gewicht</button>
   <button data-go="training"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>
-  <button data-go="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg>Team</button>
+  <button data-go="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg>Social</button>
   <button data-go="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
 </nav>
 </div>
@@ -538,7 +635,7 @@ const regionOpts=(sel,empty)=>(empty?`<option value="">${esc(empty)}</option>`:'
 
 /* ---------- auth ---------- */
 let signup=false;
-$('aSwap').onclick=()=>{signup=!signup;$('aNameL').hidden=!signup;$('aName').required=signup;$('aUserLbl').textContent=signup?'E-Mail':'E-Mail oder Benutzername';$('aUser').type=signup?'email':'text';$('aBtn').textContent=signup?'Konto erstellen':'Einloggen';$('aSwap').textContent=signup?'Schon ein Konto? Einloggen':'Noch kein Konto? Registrieren';$('aPass').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''};
+$('aSwap').onclick=()=>{signup=!signup;$('aNameL').hidden=!signup;$('aAgeL').hidden=!signup;$('aName').required=signup;$('aUserLbl').textContent=signup?'E-Mail':'E-Mail oder Benutzername';$('aUser').type=signup?'email':'text';$('aBtn').textContent=signup?'Konto erstellen':'Einloggen';$('aSwap').textContent=signup?'Schon ein Konto? Einloggen':'Noch kein Konto? Registrieren';$('aPass').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''};
 $('authForm').addEventListener('submit',async e=>{
   e.preventDefault();$('aErr').textContent='';
   const u=$('aUser').value.trim().toLowerCase(),name=$('aName').value.trim().toLowerCase(),password=$('aPass').value;
@@ -546,6 +643,7 @@ $('authForm').addEventListener('submit',async e=>{
   if(signup){
     if(!/^[a-z0-9_.-]{3,20}$/.test(name)){$('aErr').textContent='Benutzername: 3–20 Zeichen, nur Buchstaben, Zahlen, _ . -';return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u)){$('aErr').textContent='Bitte eine gültige E-Mail eingeben.';return}
+    if(!$('aAge').checked){$('aErr').textContent='Cyborg X ist ab 16 Jahren.';return}
   }else if(!u.includes('@'))email=u+'@'+DOMAIN;
   $('aBtn').disabled=true;
   try{
@@ -598,48 +696,61 @@ let sumT=null;
 function pushSummary(){
   clearTimeout(sumT);sumT=setTimeout(async()=>{
     if(!S.cfg)return;const c=S.cfg,L=latestW(),now=L?L.kg:c.startW;
-    await sb.from('summaries').upsert({user_id:me,username:uname,data:{startW:c.startW,goalW:c.goalW,now,hasW:!!L,streak:streak(),today:done(today())?today():'',days:doneList(30),lv:level().i},updated_at:new Date().toISOString()});
+    await sb.from('summaries').upsert({user_id:me,username:uname,data:{goal:c.goal||'lose',startW:c.startW,goalW:c.goalW,now,hasW:!!L,streak:streak(),today:done(today())?today():'',days:doneList(30),lv:level().i},updated_at:new Date().toISOString()});
     loadTeams();
   },500);
 }
 
 /* ---------- onboarding / calculator ---------- */
-const O={sex:'m',act:1.375,pace:0.75};
+const O={sex:'m',act:1.375,pace:0.75,goal:'lose'};
+const PACE_GAIN=[{v:0.25,t:'Lean Bulk',s:'+0,25 kg pro Woche · wenig Fett · empfohlen'},{v:0.5,t:'Schneller',s:'+0,5 kg pro Woche · mehr Fett dabei'}];
 function seg(el,key,list){
   if(list)el.innerHTML=list.map(o=>`<button type="button" data-v="${o.v}"><span>${o.t}</span><small>${o.s}</small></button>`).join('');
   const mark=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(O[key])));
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list?Number(b.dataset.v):b.dataset.v;mark();calc()};mark();
 }
 function compute(){
-  const a=num($('oAge').value),h=num($('oHeight').value),w=num($('oWeight').value),g=num($('oGoal').value);
+  const G=O.goal,a=num($('oAge').value),h=num($('oHeight').value),w=num($('oWeight').value);let g=G==='keep'?w:num($('oGoal').value);
   if(!(a>=14&&a<=90&&h>=130&&h<=230&&w>=35&&w<=300&&g>=35&&g<=300))return null;
+  if(G==='lose'&&g>=w)return {bad:'Zum Abnehmen muss das Zielgewicht unter deinem Gewicht liegen.'};
+  if(G==='gain'&&g<=w)return {bad:'Für Muskelaufbau muss das Zielgewicht über deinem Gewicht liegen.'};
   const bmr=10*w+6.25*h-5*a+(O.sex==='m'?5:-161),tdee=bmr*O.act;
-  const lose=g<w;let kcal=lose?tdee-O.pace*7700/7:tdee;
+  let kcal=G==='lose'?tdee-O.pace*7700/7:G==='gain'?tdee+O.pace*7700/7:tdee;
   const floor=O.sex==='m'?1500:1200,clamped=kcal<floor;kcal=Math.max(kcal,floor);
   kcal=Math.round(kcal/5)*5;
-  const ref=Math.min(w,Math.max(g,1)),prot=Math.round(1.7*Math.max(g,ref)/5)*5;
-  const fat=Math.round(Math.max(0.8*g,kcal*0.25/9)),carb=Math.max(Math.round((kcal-prot*4-fat*9)/4),0);
-  const perWeek=lose?(tdee-kcal)*7/7700:0;
-  const weeks=lose&&perWeek>0?(w-g)/perWeek:0;
+  const prot=Math.round((G==='lose'?1.7*g:G==='gain'?2*w:1.8*w)/5)*5;
+  const fat=Math.round(Math.max(0.8*Math.min(g,w),kcal*0.25/9)),carb=Math.max(Math.round((kcal-prot*4-fat*9)/4),0);
+  const perWeek=Math.abs(kcal-tdee)*7/7700;
+  const weeks=G==='keep'?13:perWeek>0.01?Math.abs(w-g)/perWeek:0;
   const start=today(),goalDate=addDays(start,Math.round(weeks*7));
-  return {sex:O.sex,age:a,height:h,startW:w,goalW:g,act:O.act,pace:O.pace,startDate:start,goalDate,kcal,prot,fat,carb,tdee:Math.round(tdee),perWeek,clamped,lose};
+  return {goal:G,sex:O.sex,age:a,height:h,startW:w,goalW:g,act:O.act,pace:G==='keep'?0:O.pace,startDate:start,goalDate,kcal,prot,fat,carb,tdee:Math.round(tdee),perWeek,clamped,lose:G==='lose'};
 }
-function sugg(w,h){
+function sugg(w,h,goal){
   if(!(w>35&&h>130))return [];const m=(h/100)**2,r=v=>Math.round(v*2)/2;
+  if(goal==='gain')return [['Etappe +2 kg',r(w+2)],['+4 kg',r(w+4)],['+6 kg',r(w+6)]];
+  if(goal==='keep')return [];
   return [['Etappe −5 %',r(w*.95)],['Etappe −10 %',r(w*.9)],['Sportlich (BMI 27)',r(27*m)],['Gesund (BMI 25)',r(25*m)]].filter(s=>s[1]<w-0.4);
 }
 function chips(el,list,cb){el.innerHTML=list.map(s=>`<button type="button" data-v="${s[1]}">${esc(s[0])} · <b>${esc(fmt(s[1]))} kg</b></button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)cb(Number(b.dataset.v))}}
 function calc(){
-  chips($('oSug'),sugg(num($('oWeight').value),num($('oHeight').value)),v=>{$('oGoal').value=v;calc()});
-  const r=compute();$('oRes').hidden=!r;$('oSave').disabled=!r;if(!r)return;
+  const pl=O.goal==='gain'?PACE_GAIN:PACE;
+  if(!pl.some(x=>x.v===O.pace))O.pace=O.goal==='gain'?0.25:0.75;
+  if($('oPace').dataset.g!==O.goal){$('oPace').dataset.g=O.goal;seg($('oPace'),'pace',pl)}
+  $('oPaceW').hidden=O.goal==='keep';$('oGoalL').hidden=O.goal==='keep';$('oSug').hidden=O.goal==='keep';
+  $('oPaceL').textContent=O.goal==='gain'?'Wie schnell willst du zunehmen?':'Wie schnell willst du abnehmen?';
+  chips($('oSug'),sugg(num($('oWeight').value),num($('oHeight').value),O.goal),v=>{$('oGoal').value=v;calc()});
+  const r=compute();$('oErr').textContent=r&&r.bad?r.bad:'';const ok=r&&!r.bad;$('oRes').hidden=!ok;$('oSave').disabled=!ok;if(!ok)return;
   $('rKcal').textContent=r.kcal.toLocaleString('de-AT');$('rP').textContent=r.prot+' g';$('rC').textContent=r.carb+' g';$('rF').textContent=r.fat+' g';
-  $('rInfo').textContent=r.lose?`Verbrauch ca. ${r.tdee.toLocaleString('de-AT')} kcal. Damit ~${fmt(r.perWeek)} kg pro Woche, Ziel ${fmt(r.goalW)} kg ca. am ${fl(r.goalDate)}.`+(r.clamped?' Tiefer gehen wir nicht, das wäre zu wenig Essen.':''):`Das ist dein Erhaltungsbedarf. Zum Abnehmen ein Zielgewicht unter deinem Gewicht eintragen.`;
+  const v=`Verbrauch ca. ${r.tdee.toLocaleString('de-AT')} kcal. `;
+  $('rInfo').textContent=r.goal==='lose'?v+`Damit ~${fmt(r.perWeek)} kg pro Woche weniger, Ziel ${fmt(r.goalW)} kg ca. am ${fl(r.goalDate)}.`+(r.clamped?' Tiefer gehen wir nicht, das wäre zu wenig Essen.':'')
+    :r.goal==='gain'?v+`Mit dem Überschuss ~${fmt(r.perWeek)} kg pro Woche mehr, Ziel ${fmt(r.goalW)} kg ca. am ${fl(r.goalDate)}. Wichtig: schwer trainieren und genug Protein.`
+    :v+'Damit hältst du dein Gewicht. Fokus: Training, Protein und Gewohnheiten.';
 }
 function openOnboard(cancel){
   const c=S.cfg;
-  if(c){O.sex=c.sex||'m';O.act=c.act||1.375;O.pace=c.pace||0.75;$('oAge').value=c.age||'';$('oHeight').value=c.height||'';const L=latestW();$('oWeight').value=L?L.kg:c.startW;$('oGoal').value=c.goalW}
+  if(c){O.sex=c.sex||'m';O.act=c.act||1.375;O.goal=c.goal||'lose';O.pace=c.pace||(O.goal==='gain'?0.25:0.75);$('oAge').value=c.age||'';$('oHeight').value=c.height||'';const L=latestW();$('oWeight').value=L?L.kg:c.startW;$('oGoal').value=c.goalW}
   $('oRegion').innerHTML=regionOpts(PROF.region);$('oCity').value=PROF.city||'';
-  seg($('oSex'),'sex');seg($('oAct'),'act',ACT);seg($('oPace'),'pace',PACE);
+  $('oPace').dataset.g='';seg($('oGoalT'),'goal');seg($('oSex'),'sex');seg($('oAct'),'act',ACT);
   $('oCancel').hidden=!cancel;calc();show('onboard');scrollTo(0,0);
 }
 ['oAge','oHeight','oWeight','oGoal'].forEach(i=>$(i).addEventListener('input',calc));
@@ -663,17 +774,25 @@ function ring(pct,fg,bg,label,sub,lc){
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${bg}" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${fg}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="${sub?50:57}" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="900" font-size="22" fill="${lc||fg}">${label}</text>${sub?`<text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="${lc||fg}" opacity=".8">${sub}</text>`:''}</svg>`;
 }
 function renderHero(){
-  const c=S.cfg,n=Math.max(diff(today(),c.goalDate),0),L=latestW(),now=L?L.kg:c.startW;
+  const c=S.cfg,G=c.goal||'lose',n=Math.max(diff(today(),c.goalDate),0),L=latestW(),now=L?L.kg:c.startW;
   $('hello').textContent='Hey '+uname;
-  const total=Math.max(c.startW-c.goalW,0.1),lost=Math.max(c.startW-now,0),pct=Math.min(lost/total,1);
-  $('pRing').innerHTML=ring(pct,'#ffffff','rgba(0,0,0,.2)',Math.round(pct*100)+'%','zum Ziel','#ffffff');
-  $('lost').textContent=fmt(lost)+' kg runter';
-  $('lostOf').textContent=now<=c.goalW?'Ziel '+fmt(c.goalW)+' kg erreicht':`noch ${fmt(Math.max(now-c.goalW,0))} kg bis ${fmt(c.goalW)} kg`;
-  let st;
-  if(now<=c.goalW)st='Stark. Neues Ziel unter Profil setzen.';
-  else{const p=planAt(L?L.d:today()),d=now-p;st=d<=0.3?'Du bist im Plan ✓':'Leicht hinter Plan · dranbleiben'}
-  $('status').textContent=st;
-  $('streak').textContent=streak();$('daysLeft').textContent=n;
+  if(G==='keep'){
+    const wi=weekInfo(),dv=now-c.startW;
+    $('pRing').innerHTML=ring(wi.n/7,'#ffffff','rgba(0,0,0,.2)',wi.n+'/7','diese Woche','#ffffff');
+    $('lost').textContent='Form halten';$('lostOf').textContent=`${fmt(now)} kg · ${dv>=0?'+':'−'}${fmt(Math.abs(dv))} kg seit Start`;
+    $('status').textContent=Math.abs(dv)<=1.5?'Im Bereich ✓':'Außerhalb ±1,5 kg · Kalorien prüfen';
+    $('daysLeft').textContent=totalDone();$('dlLbl').textContent='Tage gesamt';
+  }else{
+    const total=Math.max(Math.abs(c.goalW-c.startW),0.1),prog=G==='gain'?now-c.startW:c.startW-now,pct=Math.min(Math.max(prog,0)/total,1);
+    $('pRing').innerHTML=ring(pct,'#ffffff','rgba(0,0,0,.2)',Math.round(pct*100)+'%','zum Ziel','#ffffff');
+    $('lost').textContent=fmt(Math.max(prog,0))+(G==='gain'?' kg drauf':' kg runter');
+    const reached=G==='gain'?now>=c.goalW:now<=c.goalW;
+    $('lostOf').textContent=reached?'Ziel '+fmt(c.goalW)+' kg erreicht':`noch ${fmt(Math.abs(c.goalW-now))} kg bis ${fmt(c.goalW)} kg`;
+    let st;if(reached)st='Stark. Neues Ziel unter Profil setzen.';
+    else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Du bist im Plan ✓':'Leicht hinter Plan · dranbleiben'}
+    $('status').textContent=st;$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
+  }
+  $('streak').textContent=streak();
   let fl=null;teams.forEach(t=>{const f=teamFlame(t);if(f&&(fl==null||f.n>fl))fl=f.n});$('tflame').textContent=fl==null?'–':fl;
 }
 const minNeed=()=>{const n=habits().length,def=n>=4?n-1:n,m=S.cfg&&S.cfg.minChecks;return Math.max(1,Math.min(n,m||def))};
@@ -764,7 +883,7 @@ $('tReq').addEventListener('click',async e=>{const b=e.target.closest('[data-ans
   const {error}=await sb.rpc('answer_request',{p_team:b.dataset.t,p_user:b.dataset.u,p_accept:b.dataset.ans==='1'});
   if(error)$('tErr').textContent=/voll/.test(error.message)?'Team ist voll.':error.message;loadTeams()});
 $('tTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b)return;const f=b.dataset.tt==='find';
-  $('tMine').hidden=f;$('tFind').hidden=!f;$('tTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('tMine').hidden=b.dataset.tt!=='mine';$('tFind').hidden=!f;$('tFeed').hidden=b.dataset.tt!=='feed';if(b.dataset.tt==='feed')loadPosts();$('tTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   if(f){if(!$('fRegion').options.length)$('fRegion').innerHTML=regionOpts(PROF.region,'Alle Regionen');search()}});
 async function search(){
   $('fList').innerHTML='<p class="note">Suche …</p>';
@@ -866,9 +985,9 @@ function renderTeams(){
     (f?`<div class="flame">${FLAME}<span><b>${f.n}</b> ${f.n===1?'Tag':'Tage'} Team-Flamme</span></div><p class="note" style="margin:0 0 6px">${f.todayAll?'Heute haben alle durchgezogen.':'Heute fehlt noch: '+esc(f.missing.join(', '))+'. Sonst geht die Flamme aus.'}</p>`:'')+
     t.m.slice().sort((a,b)=>(b.user_id===me)-(a.user_id===me)).map(r=>{const p=r.data;
       if(!p)return `<div class="mate"><div class="mrow"><span>${esc(r.username||'Neues Mitglied')}</span><small>noch nicht gestartet</small></div></div>`;
-      const lost=Math.max(p.startW-p.now,0),pct=Math.min(Math.max(lost/((p.startW-p.goalW)||1),0),1),td=p.today===today(),lv=LEVELS[Math.min(Number(p.lv)||0,LEVELS.length-1)][0];
+      const g=p.goal||'lose',lost=g==='gain'?Math.max(p.now-p.startW,0):Math.max(p.startW-p.now,0),pct=g==='keep'?0:Math.min(Math.max(lost/(Math.abs(p.goalW-p.startW)||1),0),1),td=p.today===today(),lv=LEVELS[Math.min(Number(p.lv)||0,LEVELS.length-1)][0];
       const poke=r.user_id!==me&&!td?`<div class="poke" data-to="${esc(r.user_id)}">${POKES.map(m=>`<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}</div>`:'';
-      return `<div class="mate"><div class="mrow"><span>${r.user_id===me?'Du':esc(r.username)}<span class="lvl">${esc(lv)}</span></span><small>${esc(fmt(lost))} kg runter</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span><span>noch <b>${esc(fmt(Math.max(p.now-p.goalW,0)))}</b> kg</span><span class="${td?'ok':'note'}">${td?'heute durchgezogen ✓':'heute offen'}</span></div>${poke?'<p class="note" style="margin:8px 0 0">Anstupsen:</p>'+poke:''}</div>`}).join('')+
+      return `<div class="mate"><div class="mrow"><span data-user="${esc(r.username)}" style="cursor:pointer">${r.user_id===me?'Du':esc(r.username)}<span class="lvl">${esc(lv)}</span></span><small>${g==='keep'?'Form halten':esc(fmt(lost))+(g==='gain'?' kg drauf':' kg runter')}</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span>${g==='keep'?'':`<span>noch <b>${esc(fmt(Math.abs(p.goalW-p.now)))}</b> kg</span>`}<span class="${td?'ok':'note'}">${td?'heute durchgezogen ✓':'heute offen'}</span></div>${poke?'<p class="note" style="margin:8px 0 0">Anstupsen:</p>'+poke:''}</div>`}).join('')+
     `<button class="leave" data-leave="${esc(t.id)}">Team verlassen</button></div>`}).join(''):'<p class="note">Noch in keinem Team. Erstell eins und schick deinem Kumpel den Code.</p>';
   renderSocial();
 }
@@ -894,9 +1013,9 @@ document.addEventListener('visibilitychange',()=>{if(me&&!document.hidden){loadT
 const foodOf=d=>(S.food[d]&&S.food[d].items)||[];
 const tot=d=>foodOf(d).reduce((a,x)=>({k:a.k+(+x.k||0),p:a.p+(+x.p||0)}),{k:0,p:0});
 function renderFood(){
-  const c=S.cfg,t=tot(today()),left=c.kcal-t.k,over=left<0;
+  const c=S.cfg,G=c.goal||'lose',t=tot(today()),left=c.kcal-t.k,over=left<0&&G!=='gain';
   $('kRing').innerHTML=ring(t.k/c.kcal,over?'#e5484d':accent(),'var(--line)',t.k.toLocaleString('de-AT'),'kcal','var(--ink)');
-  $('kLeft').textContent=over?`${(-left).toLocaleString('de-AT')} kcal drüber`:`${left.toLocaleString('de-AT')} kcal übrig`;
+  $('kLeft').textContent=left<0?(G==='gain'?`Ziel geschafft ✓`:`${(-left).toLocaleString('de-AT')} kcal drüber`):(G==='gain'?`${left.toLocaleString('de-AT')} kcal noch essen`:`${left.toLocaleString('de-AT')} kcal übrig`);
   $('kLeft').classList.toggle('over',over);
   $('kOf').textContent=`Ziel ${c.kcal.toLocaleString('de-AT')} kcal`;
   $('pOf').textContent=`${Math.round(t.p)} / ${c.prot} g`;$('pBar').style.width=Math.min(t.p/c.prot*100,100)+'%';
@@ -910,7 +1029,8 @@ function recents(){
 }
 function autoChecks(d){
   const hs=habits().map(x=>x.k),t=tot(d),c=S.cfg,x={...(S.checks[d]||{})};
-  if(hs.includes('kcal'))x.kcal=t.k>0&&t.k<=c.kcal;
+  const G=c.goal||'lose';
+  if(hs.includes('kcal'))x.kcal=G==='gain'?t.k>=c.kcal*0.95:G==='keep'?Math.abs(t.k-c.kcal)<=c.kcal*0.1:t.k>0&&t.k<=c.kcal;
   if(hs.includes('prot')&&t.p>=c.prot)x.prot=true;
   return x;
 }
@@ -937,14 +1057,14 @@ let feed=[];
 async function loadFeed(){const {data}=await sb.rpc('team_feed');feed=data||[];renderTeamCard();renderFeedFull()}
 function ago(ts){const m=Math.round((Date.now()-new Date(ts))/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} Tg.`}
 const ini=n=>esc((n||'?').slice(0,1).toUpperCase());
-function feedHtml(list){return list.map(a=>`<li><span class="av">${ini(a.username)}</span><span class="tx"><b>${a.user_id===me?'Du':esc(a.username)}</b> ${esc(a.text)}<small>${ago(a.created_at)}</small></span>${a.user_id===me?(a.kudos?`<span class="kd" style="display:grid;place-items:center">👏 ${a.kudos}</span>`:''):`<button class="kd" data-kudo="${esc(a.id)}" aria-pressed="${a.mine}">👏${a.kudos?' '+a.kudos:''}</button>`}</li>`).join('')}
+function feedHtml(list){return list.map(a=>`<li><span class="av">${ini(a.username)}</span><span class="tx"><b data-user="${esc(a.username)}" style="cursor:pointer">${a.user_id===me?'Du':esc(a.username)}</b> ${esc(a.text)}<small>${ago(a.created_at)}</small></span>${a.user_id===me?(a.kudos?`<span class="kd" style="display:grid;place-items:center">👏 ${a.kudos}</span>`:''):`<button class="kd" data-kudo="${esc(a.id)}" aria-pressed="${a.mine}">👏${a.kudos?' '+a.kudos:''}</button>`}</li>`).join('')}
 function renderTeamCard(){
   if(!$('teamCard'))return;
   if(!teams.length){$('teamCard').innerHTML=`<div class="chead"><h3>Team</h3></div><p style="margin:0 0 12px">Allein hält man schwer durch. Mit Team bleibst du dran.</p><div class="row"><button class="btn hot" data-tgo="find">Team in der Nähe finden</button><button class="btn ghost" style="background:var(--bg)" data-tgo="mine">Team erstellen</button></div>`;return}
   const t=teams.slice().sort((a,b)=>b.m.length-a.m.length)[0],f=teamFlame(t);
-  const chips=t.m.map(r=>{const on=r.data&&r.data.today===today();return `<span class="mate2"><span class="av${on?'':' off'}">${ini(r.username)}${on?'<i>✓</i>':''}</span>${r.user_id===me?'Du':esc(r.username)}</span>`}).join('');
+  const chips=t.m.map(r=>{const on=r.data&&r.data.today===today();return `<span class="mate2" data-user="${esc(r.username)}" style="cursor:pointer"><span class="av${on?'':' off'}">${ini(r.username)}${on?'<i>✓</i>':''}</span>${r.user_id===me?'Du':esc(r.username)}</span>`}).join('');
   const open=t.m.filter(r=>r.user_id!==me&&r.data&&r.data.today!==today());
-  $('teamCard').innerHTML=`<div class="chead"><h3>${esc(t.name)}</h3><button class="lnk" data-tgo="mine">Alle ansehen</button></div>`+
+  $('teamCard').innerHTML=`<div class="chead"><h3>${esc(t.name)}</h3><button class="lnk" data-tgo="mine">Team ansehen</button></div>`+
     (f?`<div class="flame" style="margin-top:0">${FLAME}<span><b>${f.n}</b> ${f.n===1?'Tag':'Tage'} Team-Flamme${f.todayAll?' · heute alle ✓':''}</span></div>`:'')+
     `<div class="mchips">${chips}</div>`+
     (open.length?`<p class="note" style="margin:0 0 8px">Noch offen heute: ${open.map(r=>esc(r.username)).join(', ')}. Tipp unter Team auf „Anstupsen“.</p>`:'')+
@@ -959,8 +1079,126 @@ document.addEventListener('click',async e=>{
   const j2=e.target.closest('[data-jump2]');if(j2)setView(j2.dataset.jump2);
 });
 
+/* ---------- social ---------- */
+const urlCache={};
+async function hydrate(root){
+  const els=[...(root||document).querySelectorAll('img[data-p]')],need=[...new Set(els.map(e=>e.dataset.p).filter(p=>p&&!urlCache[p]))];
+  if(need.length){const {data}=await sb.storage.from('media').createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x.signedUrl)urlCache[x.path]=x.signedUrl})}
+  els.forEach(e=>{const u=urlCache[e.dataset.p];if(u&&e.src!==u)e.src=u});
+}
+const avHtml=(u,path,cls)=>`<span class="pav${cls?' '+cls:''}" data-user="${esc(u)}">${path?`<img data-p="${esc(path)}" alt="">`:ini(u)}</span>`;
+const linkify=t=>esc(t).replace(/(^|\s)@([a-z0-9_.-]{3,20})/gi,(m,s,u)=>`${s}<span class="ment" data-user="${u.toLowerCase()}">@${u}</span>`);
+async function resize(file,max){
+  const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)throw new Error('Bild konnte nicht gelesen werden');
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+}
+async function upload(blob,name){const path=`${me}/${name}-${Date.now()}.jpg`;const {error}=await sb.storage.from('media').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return path}
+function postHtml(x){
+  return `<article class="post" data-pid="${esc(x.id)}"><div class="phead">${avHtml(x.username,x.avatar_path)}<span class="who" data-user="${esc(x.username)}"><b>${esc(x.display_name||x.username)}</b><small>@${esc(x.username)} · ${ago(x.created_at)}</small></span></div>`+
+  (x.text?`<p class="ptx">${linkify(x.text)}</p>`:'')+(x.image_path?`<img class="pimg" data-p="${esc(x.image_path)}" alt="Foto von ${esc(x.username)}" loading="lazy">`:'')+
+  `<div class="pact"><button data-like="${esc(x.id)}" aria-pressed="${x.liked}">♥ ${x.likes||''}</button><button data-cm="${esc(x.id)}">💬 ${x.comments||''}</button><button class="more" data-more="${esc(x.id)}" data-own="${x.user_id===me?1:0}" data-uid="${esc(x.user_id)}" aria-label="Mehr">⋯</button></div><div class="pmenu" hidden></div></article>`;
+}
+let fmode='following',postsData=[];
+async function loadPosts(more){
+  const before=more&&postsData.length?postsData[postsData.length-1].created_at:null;
+  const {data,error}=await sb.rpc('feed',{p_mode:fmode,p_user:'',p_before:before});if(error){$('posts').innerHTML='<p class="err">Feed konnte nicht geladen werden.</p>';return}
+  postsData=more?postsData.concat(data):data;
+  $('posts').innerHTML=postsData.length?postsData.map(postHtml).join(''):`<p class="note">${fmode==='following'?'Noch keine Posts von Leuten, denen du folgst. Schau unter „Alle“ oder „Entdecken“.':'Noch keine Posts. Mach den ersten!'}</p>`;
+  $('more').hidden=data.length<20;hydrate($('posts'));
+}
+$('more').onclick=()=>loadPosts(true);
+$('fMode').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;fmode=b.dataset.fm;$('fMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));loadPosts()});
+let cBlob=null;
+$('cText').addEventListener('input',()=>{$('cCount').textContent=$('cText').value.length+'/280'});
+$('cFile').addEventListener('change',async()=>{const f=$('cFile').files[0];if(!f)return;$('cErr').textContent='';
+  try{cBlob=await resize(f,1080);$('cPrev').src=URL.createObjectURL(cBlob);$('cPrev').hidden=false}catch(e){$('cErr').textContent=e.message}});
+$('compose').addEventListener('submit',async e=>{e.preventDefault();$('cErr').textContent='';const t=$('cText').value.trim();if(!t&&!cBlob)return;
+  $('cBtn').disabled=true;
+  try{let img='';if(cBlob)img=await upload(cBlob,'post');const {error}=await sb.rpc('create_post',{p_text:t,p_image:img});if(error)throw error;
+    $('cText').value='';$('cCount').textContent='0/280';cBlob=null;$('cPrev').hidden=true;$('cFile').value='';loadPosts()}
+  catch(err){$('cErr').textContent=/20 Posts/.test(err.message||'')?'Heute schon 20 Posts.':'Posten fehlgeschlagen.'}finally{$('cBtn').disabled=false}});
+
+let cmPost=null,uPosts=[];
+async function openComments(id){cmPost=id;$('cmSheet').hidden=false;$('cmList').innerHTML='<li class="note">Lädt …</li>';
+  const {data}=await sb.rpc('comments',{p_id:id});
+  $('cmList').innerHTML=(data||[]).map(c=>`<li>${avHtml(c.username,c.avatar_path)}<span class="tx"><b data-user="${esc(c.username)}">@${esc(c.username)}</b> ${linkify(c.text)}<small>${ago(c.created_at)}</small></span>${c.user_id===me?`<button type="button" class="x" data-cdel="${esc(c.id)}" aria-label="Kommentar löschen">✕</button>`:''}</li>`).join('')||'<li class="note">Noch keine Kommentare.</li>';
+  hydrate($('cmList'));}
+$('cmForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('cmText').value.trim();if(!t||!cmPost)return;
+  const {error}=await sb.rpc('add_comment',{p_id:cmPost,p_text:t});if(!error){$('cmText').value='';openComments(cmPost);bump(cmPost,1)}});
+function bump(id,d){const all=postsData.concat(uPosts);all.forEach(x=>{if(String(x.id)===String(id))x.comments+=d});const x=all.find(p=>String(p.id)===String(id));document.querySelectorAll(`[data-cm="${id}"]`).forEach(b=>{if(x)b.textContent='💬 '+(x.comments||'')})}
+document.querySelectorAll('.ovl').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.hidden=true}));
+document.addEventListener('click',async e=>{
+  const u=e.target.closest('[data-user]');if(u){$('cmSheet').hidden=true;openUser(u.dataset.user);return}
+  const lk=e.target.closest('[data-like]');
+  if(lk){const id=lk.dataset.like,x=postsData.concat(uPosts).find(p=>String(p.id)===id);if(x){x.liked=!x.liked;x.likes+=x.liked?1:-1;document.querySelectorAll(`[data-like="${id}"]`).forEach(b=>{b.setAttribute('aria-pressed',x.liked);b.textContent='♥ '+(x.likes||'')})}
+    await sb.rpc('toggle_like',{p_id:Number(id)});return}
+  const cm=e.target.closest('[data-cm]');if(cm){openComments(Number(cm.dataset.cm));return}
+  const cd=e.target.closest('[data-cdel]');if(cd){await sb.rpc('delete_comment',{p_id:Number(cd.dataset.cdel)});bump(cmPost,-1);openComments(cmPost);return}
+  const mo=e.target.closest('[data-more]');
+  if(mo){const m=mo.closest('.post').querySelector('.pmenu');m.hidden=!m.hidden;
+    m.innerHTML=mo.dataset.own==='1'?`<button data-pdel="${esc(mo.dataset.more)}">Post löschen</button>`:`<button data-rep="${esc(mo.dataset.more)}" data-uid="${esc(mo.dataset.uid)}">Melden</button><button data-blk="${esc(mo.dataset.uid)}">Person blockieren</button>`;return}
+  const pd=e.target.closest('[data-pdel]');
+  if(pd){if(!pd.dataset.sure){pd.dataset.sure=1;pd.textContent='Wirklich löschen?';return}
+    const {data}=await sb.rpc('delete_post',{p_id:Number(pd.dataset.pdel)});if(data)await sb.storage.from('media').remove([data]);pd.closest('.post').remove();return}
+  const rp=e.target.closest('[data-rep]');if(rp){await sb.rpc('report',{p_post:rp.dataset.rep?Number(rp.dataset.rep):null,p_user:rp.dataset.uid,p_reason:rp.dataset.rep?'Post':'Profil'});rp.parentElement.innerHTML='<span class="ok">Gemeldet. Danke!</span>';return}
+  const bl=e.target.closest('[data-blk]');
+  if(bl){if(!bl.dataset.sure){bl.dataset.sure=1;bl.textContent='Wirklich blockieren?';return}
+    await sb.rpc('block_user',{p_user:bl.dataset.blk});if(view==='user')setView('team');else loadPosts();return}
+  const f=e.target.closest('[data-follow]');if(f){f.disabled=true;await sb.rpc('toggle_follow',{p_username:f.dataset.follow});if(view==='user')openUser(curUser);else searchUsers();return}
+  const um=e.target.closest('[data-umore]');if(um){const m=$('umenu');m.hidden=!m.hidden;m.innerHTML=`<button data-rep="" data-uid="${esc(um.dataset.umore)}">Profil melden</button><button data-blk="${esc(um.dataset.umore)}">Blockieren</button>`;return}
+  if(e.target.closest('#editMe'))openEdit();
+});
+
+let uPrev='team',curUser=null,MYP=null;
+const GOALS={lose:'Abnehmen',gain:'Muskelaufbau',keep:'Form halten'};
+async function profileHtml(p){
+  let fit=`<span>🔥 <b>${esc(p.streak)}</b> Tage Streak</span><span>Stufe <b>${esc(LEVELS[Math.min(p.lv,7)][0])}</b></span>`;
+  if((p.show_weight==='full'||p.is_me)&&p.now_w!=null)fit+=`<span>⚖️ <b>${esc(fmt(p.now_w))} kg</b> · Ziel ${esc(fmt(p.goal_w))} kg</span>`;
+  if(p.goal)fit=`<span>🎯 <b>${esc(GOALS[p.goal]||'')}</b></span>`+fit;
+  if(p.show_weight!=='none'||p.is_me){const {data}=await sb.rpc('profile_progress',{p_user:p.user_id});const g=data&&data[0];
+    if(g&&g.delta!=null&&p.goal!=='keep'&&Math.abs(Number(g.delta))>=0.1){const up=Number(g.delta)>0;fit+=`<span>${up?'📈':'📉'} <b>${up?'+':'−'}${esc(fmt(Math.abs(g.delta)))} kg</b> · ${Math.round((g.pct||0)*100)} % zum Ziel</span>`}}
+  const btns=p.is_me?`<button class="btn ghost" id="editMe" style="background:var(--card)">Profil bearbeiten</button>`:
+    `<button class="btn ${p.i_follow?'ghost':'hot'}" data-follow="${esc(p.username)}" ${p.i_follow?'style="background:var(--card)"':''}>${p.i_follow?'Entfolgen':(p.follows_me?'Zurückfolgen':'Folgen')}</button><button class="btn ghost" style="background:var(--card);flex:0" data-umore="${esc(p.user_id)}" aria-label="Mehr">⋯</button>`;
+  return `<div class="uhead">${avHtml(p.username,p.avatar_path,'big')}<div class="ustats"><div><b>${esc(p.posts)}</b><small>Posts</small></div><div><b>${esc(p.followers)}</b><small>Follower</small></div><div><b>${esc(p.following)}</b><small>Folgt</small></div></div></div>
+  <p class="uname">${esc(p.display_name||p.username)}<small>@${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
+  <div class="ufit">${fit}</div><div class="ubtns">${btns}</div><div class="pmenu" id="umenu" hidden></div>`;
+}
+async function openUser(name){
+  name=String(name||'').toLowerCase();if(!name)return;if(name===uname){setView('profil');return}
+  if(view!=='user')uPrev=view;curUser=name;setView('user');$('uHead').innerHTML='<p class="note">Lädt …</p>';$('uPosts').innerHTML='';
+  const {data}=await sb.rpc('profile_view',{p_username:name});const p=data&&data[0];
+  if(!p){$('uHead').innerHTML='<p class="note">Profil nicht gefunden.</p>';return}
+  $('uHead').innerHTML=await profileHtml(p);hydrate($('uHead'));
+  const f=await sb.rpc('feed',{p_mode:'all',p_user:name,p_before:null});uPosts=f.data||[];
+  $('uPosts').innerHTML=uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts.</p>';hydrate($('uPosts'));
+}
+async function openMine(){
+  const {data}=await sb.rpc('profile_view',{p_username:uname});const p=data&&data[0];if(!p)return;MYP=p;
+  $('myHead').innerHTML=await profileHtml(p);hydrate($('myHead'));
+  const f=await sb.rpc('feed',{p_mode:'all',p_user:uname,p_before:null});uPosts=f.data||[];
+  $('myPosts').innerHTML=`<h3 class="h3s">Deine Posts</h3>`+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts. Poste unter Social → Feed.</p>');hydrate($('myPosts'));
+}
+$('uBack').onclick=()=>setView(uPrev||'team');
+let eShow='progress',eAvatar=null;
+function openEdit(){const p=MYP||{};eShow=p.show_weight||'progress';eAvatar=null;$('eName').value=p.display_name||'';$('eBio').value=p.bio||'';$('eErr').textContent='';
+  $('eAv').innerHTML=p.avatar_path?`<img data-p="${esc(p.avatar_path)}" alt="">`:ini(uname);hydrate($('eAv'));
+  $('eShow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===eShow));$('editSheet').hidden=false}
+$('eShow').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;eShow=b.dataset.v;$('eShow').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('eFile').addEventListener('change',async()=>{const f=$('eFile').files[0];if(!f)return;try{eAvatar=await resize(f,512);$('eAv').innerHTML=`<img src="${URL.createObjectURL(eAvatar)}" alt="">`}catch(err){$('eErr').textContent=err.message}});
+$('editForm').addEventListener('submit',async e=>{e.preventDefault();$('eErr').textContent='';
+  try{const up={display_name:$('eName').value.trim().slice(0,30),bio:$('eBio').value.trim().slice(0,160),show_weight:eShow};
+    if(eAvatar){const old=MYP&&MYP.avatar_path;up.avatar_path=await upload(eAvatar,'avatar');if(old)sb.storage.from('media').remove([old])}
+    const {error}=await sb.from('profiles').update(up).eq('id',me);if(error)throw error;$('editSheet').hidden=true;openMine()}
+  catch(err){$('eErr').textContent='Speichern fehlgeschlagen.'}});
+async function searchUsers(){const q=$('uQ').value.trim();if(!q){$('uList').innerHTML='';return}
+  const {data}=await sb.rpc('search_users',{p_q:q});
+  $('uList').innerHTML=(data||[]).map(u=>`<div class="urow">${avHtml(u.username,u.avatar_path)}<span class="who" data-user="${esc(u.username)}"><b>${esc(u.display_name||u.username)}</b><small>@${esc(u.username)}${u.city?' · '+esc(u.city):''}</small></span><button class="btn ${u.i_follow?'ghost':'hot'}" data-follow="${esc(u.username)}">${u.i_follow?'Entfolgen':'Folgen'}</button></div>`).join('')||'<p class="note">Niemand gefunden.</p>';
+  hydrate($('uList'));}
+$('uForm').addEventListener('submit',e=>{e.preventDefault();searchUsers()});
+
 /* ---------- menu ---------- */
-const VIEWS=['heute','gewicht','training','team','profil'];
+const VIEWS=['heute','gewicht','training','team','profil','user'];
 let view='heute';
 function setView(v){
   if(!VIEWS.includes(v))v='heute';view=v;
@@ -969,7 +1207,8 @@ function setView(v){
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
   scrollTo(0,0);
   if(v==='gewicht')requestAnimationFrame(drawChart);
-  if(v==='team')loadTeams();
+  if(v==='team'){loadTeams();if(!$('tFeed').hidden)loadPosts()}
+  if(v==='profil')openMine();
 }
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)setView(b.dataset.go)});
 addEventListener('hashchange',()=>{if(!$('app').hidden)setView(location.hash.slice(1))});
@@ -984,22 +1223,22 @@ function macrosFor(kcal,prot,goal){const fat=Math.round(Math.max(0.8*goal,kcal*0
 function goalPreview(){
   const c=S.cfg,g=num($('pGoal').value),k=num($('pKcal').value),w=curW(),t=tdeeOf(c);
   if(!(g>35&&k>0)){$('pInfo').textContent='';return null}
-  const per=(t-k)*7/7700,lose=g<w;
-  let date=c.goalDate,txt;
-  if(!lose)txt='Zielgewicht liegt nicht unter deinem aktuellen Gewicht.';
-  else if(per<=0.05)txt='Mit diesen Kalorien nimmst du kaum ab (Verbrauch ca. '+t.toLocaleString('de-AT')+' kcal).';
-  else{date=addDays(today(),Math.round((w-g)/per*7));txt='~'+fmt(per)+' kg pro Woche → '+fmt(g)+' kg ca. am '+fl(date)+'.'}
-  $('pInfo').textContent=txt;return {g,k,date};
+  const rate=(k-t)*7/7700;let date=c.goalDate,txt,goal;
+  if(Math.abs(g-w)<0.3){goal='keep';date=addDays(today(),91);txt=`Gewicht halten. Verbrauch ca. ${t.toLocaleString('de-AT')} kcal.`}
+  else if(g>w){goal='gain';if(rate<0.05)txt=`Für Muskelaufbau mehr als ~${t.toLocaleString('de-AT')} kcal essen.`;else{date=addDays(today(),Math.round((g-w)/rate*7));txt=`~${fmt(rate)} kg pro Woche mehr → ${fmt(g)} kg ca. am ${fl(date)}.`}}
+  else{goal='lose';if(rate>-0.05)txt=`Mit diesen Kalorien nimmst du kaum ab (Verbrauch ca. ${t.toLocaleString('de-AT')} kcal).`;else{date=addDays(today(),Math.round((w-g)/-rate*7));txt=`~${fmt(-rate)} kg pro Woche weniger → ${fmt(g)} kg ca. am ${fl(date)}.`}}
+  $('pInfo').textContent=txt;return {g,k,date,goal};
 }
 ['pGoal','pKcal','pProt'].forEach(i=>$(i).addEventListener('input',goalPreview));
-$('pCalc').onclick=()=>{const c=S.cfg,g=num($('pGoal').value)||c.goalW,t=tdeeOf(c),fl0=c.sex==='f'?1200:1500;
-  $('pKcal').value=Math.round(Math.max(t-(c.pace||0.75)*7700/7,fl0)/5)*5;$('pProt').value=Math.round(1.7*g/5)*5;goalPreview()};
+$('pCalc').onclick=()=>{const c=S.cfg,w=curW(),g=num($('pGoal').value)||c.goalW,t=tdeeOf(c),fl0=c.sex==='f'?1200:1500,G=Math.abs(g-w)<0.3?'keep':g>w?'gain':'lose';
+  const k=G==='lose'?t-(c.goal==='lose'&&c.pace||0.75)*7700/7:G==='gain'?t+(c.goal==='gain'&&c.pace||0.25)*7700/7:t;
+  $('pKcal').value=Math.round(Math.max(k,fl0)/5)*5;$('pProt').value=Math.round((G==='lose'?1.7*g:G==='gain'?2*w:1.8*w)/5)*5;goalPreview()};
 $('pSave').onclick=async()=>{
   $('pErr').textContent='';const r=goalPreview(),c=S.cfg,p=num($('pProt').value),fl0=c.sex==='f'?1200:1500;
   if(!r||!(p>=40&&p<=400)){$('pErr').textContent='Bitte Zielgewicht, Kalorien und Protein ausfüllen.';return}
   if(r.k<fl0){$('pErr').textContent='Unter '+fl0+' kcal geht nicht. Das wäre zu wenig Essen, dein Körper holt sich das zurück.';return}
   const m=macrosFor(r.k,p,r.g);
-  await put('config','main',{...c,goalW:r.g,kcal:Math.round(r.k),prot:Math.round(p),...m,goalDate:r.date,tdee:tdeeOf(c)});
+  await put('config','main',{...c,goal:r.goal,startW:r.goal!==(c.goal||'lose')?curW():c.startW,startDate:r.goal!==(c.goal||'lose')?today():c.startDate,goalW:r.g,kcal:Math.round(r.k),prot:Math.round(p),...m,goalDate:r.date,tdee:tdeeOf(c)});
   renderHero();renderChecks();renderProfile();renderWeights();$('pInfo').textContent='Gespeichert.';
 };
 function saveHabits(list){const cur=S.cfg.minChecks;put('config','main',{...S.cfg,minChecks:cur&&cur>list.length?list.length:cur,habits:list.map(x=>HLIB.some(l=>l.k===x.k)?{k:x.k,streak:!!x.streak}:{k:x.k,t:x.t,streak:!!x.streak})});renderChecks();renderHero();renderHabits()}
@@ -1055,11 +1294,11 @@ async function saveProfile(region,city){
 $('pComm').onclick=async()=>{$('pCommOk').textContent='';const ok=await saveProfile($('pRegion').value,$('pCity').value);$('pCommOk').textContent=ok?'Gespeichert ✓':'Fehler';};
 function renderProfile(){
   const c=S.cfg,act=(ACT.find(a=>a.v===c.act)||{}).t||'–';
-  const items=[[c.kcal.toLocaleString('de-AT')+' kcal','pro Tag'],[c.prot+' g','Protein'],[c.carb+' g','Kohlenhydrate'],[c.fat+' g','Fett'],[fmt(c.goalW)+' kg','Zielgewicht'],[parse(c.goalDate).toLocaleDateString('de-AT',{day:'numeric',month:'short',year:'numeric'}),'Zieldatum'],[(c.height||'–')+' cm','Größe'],[(c.age||'–')+' Jahre','Alter'],[act,'Aktivität']];
+  const items=[[GOALS[c.goal||'lose'],'Dein Ziel'],[c.kcal.toLocaleString('de-AT')+' kcal','pro Tag'],[c.prot+' g','Protein'],[c.carb+' g','Kohlenhydrate'],[c.fat+' g','Fett'],[fmt(c.goalW)+' kg','Zielgewicht'],[parse(c.goalDate).toLocaleDateString('de-AT',{day:'numeric',month:'short',year:'numeric'}),'Zieldatum'],[(c.height||'–')+' cm','Größe'],[(c.age||'–')+' Jahre','Alter'],[act,'Aktivität']];
   $('pgrid').innerHTML=items.map(i=>`<div><b>${esc(i[0])}</b><small>${esc(i[1])}</small></div>`).join('');
   $('macro').textContent='Eingeloggt als '+uname+'.';
   $('pGoal').value=c.goalW;$('pKcal').value=c.kcal;$('pProt').value=c.prot;$('pInfo').textContent='';
-  chips($('pSug'),sugg(curW(),c.height),v=>{$('pGoal').value=v;goalPreview()});
+  chips($('pSug'),sugg(curW(),c.height,c.goal||'lose').concat(c.goal==='keep'?[]:[['Form halten',Math.round(curW()*2)/2]]),v=>{$('pGoal').value=v;goalPreview()});
   $('pName').textContent=uname;$('pRegion').innerHTML=regionOpts(PROF.region);$('pCity').value=PROF.city||'';
   renderHabits();renderColors();
 }
