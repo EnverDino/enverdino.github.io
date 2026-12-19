@@ -1663,7 +1663,10 @@ function fuzzyHit(q,t){q=q.toLowerCase();t=(t||'').toLowerCase();if(t.includes(q
   let i=0,miss=0;for(const ch of t){if(ch===q[i])i++;if(i===q.length)break}return i>=q.length-1}
 function drawResults(own,ext,offState){const q=$('foodQ').value.trim().toLowerCase();
   const rec=recents().filter(x=>fuzzyHit(q,x.t)).slice(0,3).map(x=>({name:x.t,brand:'Zuletzt gegessen',k:x.k100!=null?x.k100:null,p:x.p100,serv:x.g,code:x.code||'',rk:x.k,src:'rec'}));
-  const seen=new Set();fRes=[...rec,...own,...(ext||[])].filter(x=>{const k=(x.name+'|'+(x.brand||'')).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);
+  const toks=q.split(/\s+/).filter(Boolean),norm=s=>(s||'').toLowerCase();
+  const score=x=>{const hay=norm(x.name+' '+(x.brand||'')),words=hay.split(/[^a-z0-9äöüß,]+/);let s=0;toks.forEach(t=>{if(words.some(w=>w.startsWith(t)))s+=2;else if(hay.includes(t))s+=1.5;else if(t.length>=4&&words.some(w=>fuzzyHit(t,w)))s+=1});return s+(norm(x.name).startsWith(q)?1:0)};
+  const seen=new Set();fRes=[...rec,...own,...(ext||[])].filter(x=>{const k=(x.name+'|'+(x.brand||'')).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})
+    .map((x,i)=>({x,i,s:score(x)+(x.src==='rec'?0.5:0)})).sort((a,b)=>b.s-a.s||a.i-b.i).map(o=>o.x).slice(0,30);
   $('fResults').innerHTML=(fRes.length?fRes.map((x,i)=>`<button type="button" class="fres" data-fi="${i}"><span><b>${esc(x.name)}${x.src==='cx'?' <span class="tag">Cyborg X</span>':''}</b><small>${esc(x.brand||'')}${x.k!=null?(x.brand?' · ':'')+'pro 100 g'+(x.p!=null?' · '+esc(fmt(x.p))+' g Protein':''):''}</small></span><span class="kc">${x.k!=null?esc(x.k)+' kcal':esc(x.rk)+' kcal'}</span></button>`).join(''):(offState==='loading'?'':'<p class="note">Nichts gefunden. Anders schreiben, oder trag das Produkt für alle ein.</p>'))
     +(offState==='loading'?'<p class="note fsload">Suche auch in Open Food Facts …</p>':offState==='err'?'<p class="note" style="font-size:12px">Open Food Facts gerade nicht erreichbar.</p>':offState==='wait'?'<p class="note" style="font-size:12px">Enter drücken für mehr Marken-Produkte</p>':'')}
 async function runFoodSearch(force){const q=$('foodQ').value.trim(),seq=++fsSeq;if(q.length<2){$('fResults').innerHTML='';return}
