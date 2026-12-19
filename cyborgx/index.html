@@ -293,6 +293,15 @@
 .wstats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .wstats small{display:block;color:var(--mut);font-size:12px;font-weight:600}
 .wstats b{font-family:Archivo,Inter,sans-serif;font-size:18px;white-space:nowrap}
+
+.wcheck{border:1.5px solid color-mix(in oklab,var(--hot) 60%,var(--line))!important;padding:14px!important}
+.wc-h{display:flex;gap:12px;align-items:center}
+.wc-h b{display:block;font-size:17px}.wc-h small{color:var(--mut);font-size:13px}
+.wc-ic{width:42px;height:42px;border-radius:14px;background:var(--grad);display:grid;place-items:center;flex:none}
+.wc-ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wc-f{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-top:12px}
+.wc-f input{min-height:48px;font-size:20px;font-weight:800;text-align:center}
+.wc-f span{color:var(--mut);font-weight:700}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -638,6 +647,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 
 <section id="heute" data-view="heute">
   <div class="wrap">
+    <div class="card wcheck" id="wcheck" hidden></div>
     <div id="banner"></div>
     <div id="social"></div>
     <div class="rail-h"><h2 class="sh">Heute</h2><span class="note" id="todayLbl2"></span></div>
@@ -2351,12 +2361,13 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-wview]');i
 
 /* ===== weight in hero + detail ===== */
 let fPrev='heute';
-function renderHeroW(){const el=$('heroW');if(!el||!S.cfg)return;const t=today(),has=S.weights[t],sat=new Date().getDay()===6;
-  el.innerHTML=has?`<span class="hw-ok"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg>Heute ${esc(fmt(has.kg))} kg</span><span class="hw-more">Details</span>`
-    :`<button type="button" class="hw-add${sat?' sat':''}" id="hwOpen">+ Gewicht${sat?' · Wiegetag':''}</button><span class="hw-more">Details</span>
-      <form class="hw-f2" id="hwForm" hidden><input id="hwKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="kg" aria-label="Gewicht in kg"><button class="hw-go">Eintragen</button></form>`}
-$('heroW').addEventListener('click',e=>{if(e.target.closest('#hwOpen')){e.stopPropagation();$('hwOpen').hidden=true;document.querySelector('#heroW .hw-more').hidden=true;$('hwForm').hidden=false;$('hwKg').focus();return}
-  if(e.target.closest('#hwForm'))e.stopPropagation()});
+function renderHeroW(){const el=$('heroW');if(!el||!S.cfg)return;const t=today(),has=S.weights[t],ks=Object.keys(S.weights).sort(),last=ks.filter(k=>k<t).pop();
+  const gap=last?Math.round((parse(t)-parse(last))/864e5):99,sat=new Date().getDay()===6,due=!has&&(sat||gap>=8);
+  el.innerHTML=(has?`<span class="hw-ok"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg>Heute ${esc(fmt(has.kg))} kg</span>`:'<span></span>')+`<span class="hw-more">Verlauf</span>`;
+  const bn=$('wcheck');if(!bn)return;bn.hidden=!due;
+  if(due)bn.innerHTML=`<div class="wc-h"><span class="wc-ic"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 9a4 4 0 0 1 6 0l-2 3"/></svg></span><div><b>Weight Check</b><small>${sat?'Heute ist Wiegetag. Nüchtern, nach dem Klo.':`Letztes Mal vor ${gap} Tagen. Zeit zum Wiegen.`}</small></div></div>
+   <form class="wc-f" id="hwForm"><input id="hwKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="${last?esc(fmt(S.weights[last].kg)):'kg'}" aria-label="Gewicht in kg"><span>kg</span><button class="btn hot">Eintragen</button></form>`}
+
 document.addEventListener('submit',e=>{if(e.target.id!=='hwForm')return;e.preventDefault();const kg=num($('hwKg').value);if(!(kg>30&&kg<300))return;
   put('weights',today(),{kg:Math.round(kg*10)/10});renderWeights();renderHero();toast(`${fmt(Math.round(kg*10)/10)} kg eingetragen`)});
 document.querySelector('#hero .sum').addEventListener('click',e=>{if(e.target.closest('button,input,form,[data-jump],[data-jump2]'))return;setView('gewicht')});
