@@ -120,6 +120,13 @@
 .lpct{margin:2px 0 4px;font-weight:700;font-size:14px}
 .lpct.bad{opacity:.9}
 .tiles b{font-size:clamp(18px,5.6vw,24px)!important;white-space:nowrap}
+
+#lost{font-size:clamp(40px,12vw,54px)!important;line-height:1!important}
+.lpct{margin:4px 0 10px!important;font-weight:600!important;font-size:14px!important;opacity:.8}
+#lostOf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px!important}
+.hchip{background:rgba(0,0,0,.18);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+#status{display:inline-block;background:#fff;color:#111;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;margin:0!important}
+#status[hidden]{display:none}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -1202,18 +1209,15 @@ function renderHero(){try{renderTrainCard()}catch(e){}
     $('status').textContent=Math.abs(dv)<=1.5?'Im Bereich':'Außerhalb ±1,5 kg · Kalorien prüfen';
     $('daysLeft').textContent=totalDone();$('dlLbl').textContent='Tage gesamt';
   }else{
-    const total=Math.max(Math.abs(c.goalW-c.startW),0.1),prog=G==='gain'?now-c.startW:c.startW-now,pct=Math.min(prog/total,1),bad=prog<-0.05;
+    const total=Math.max(Math.abs(c.goalW-c.startW),0.1),prog=G==='gain'?now-c.startW:c.startW-now,pct=Math.min(Math.max(prog,0)/total,1),bad=prog<-0.05;
     const bodyPct=(now-c.startW)/c.startW*100,sgn=v=>(v>0?'+':v<0?'−':'±')+fmt(Math.abs(Math.round(v*10)/10));
-    $('pRing').innerHTML=ring(Math.max(pct,0),'#ffffff','rgba(0,0,0,.2)',(bad?'−':'')+Math.round(Math.abs(pct)*100)+'%','zum Ziel','#ffffff');
-    $('lost').textContent=bad?(G==='gain'?sgn(now-c.startW)+' kg':sgn(now-c.startW)+' kg'):fmt(Math.max(prog,0))+(G==='gain'?' kg drauf':' kg runter');
-    $('lostPct').textContent=`${sgn(bodyPct)} % seit Start (${fmt(c.startW)} kg)`;
-    $('lostPct').classList.toggle('bad',bad);
+    $('pRing').innerHTML=ring(pct,'#ffffff','rgba(0,0,0,.2)',Math.round(pct*100)+'%','zum Ziel','#ffffff');
+    $('lost').textContent=sgn(now-c.startW)+' kg';
+    $('lostPct').textContent=`seit Start · ${sgn(bodyPct)} %`;$('lostPct').classList.remove('bad');
     const reached=G==='gain'?now>=c.goalW:now<=c.goalW;
-    $('lostOf').textContent=reached?'Ziel '+fmt(c.goalW)+' kg erreicht':`noch ${fmt(Math.abs(c.goalW-now))} kg bis ${fmt(c.goalW)} kg · ${n} Tage`;
-    let st;if(reached)st='Stark. Neues Ziel unter Profil setzen.';
-    else if(bad)st=G==='gain'?'Kurz runter, passiert. Etwas mehr essen und es geht wieder hoch.':'Kurz rauf, passiert jedem. Eine Woche dranbleiben und es geht wieder runter.';
-    else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Du bist im Plan':'Leicht hinter Plan · dranbleiben'}
-    $('status').textContent=st;$('status').classList.toggle('bad',bad);$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
+    $('lostOf').innerHTML=reached?`<span class="hchip">Ziel ${esc(fmt(c.goalW))} kg erreicht</span>`:`<span class="hchip">Ziel ${esc(fmt(c.goalW))} kg</span><span class="hchip">noch ${esc(fmt(Math.abs(c.goalW-now)))} kg</span>`;
+    let st='';if(!reached){if(bad)st='Dranbleiben';else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Im Plan':'Knapp hinter Plan'}}
+    $('status').textContent=st;$('status').hidden=!st;$('status').classList.remove('bad');$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
   }
   {const ks=Object.keys(S.weights).sort();$('nowW').textContent=ks.length?fmt(now)+' kg':'–';
     let wd='–';if(ks.length>1){const last=ks[ks.length-1],ref=addDays(last,-7);let base=null;for(const k of ks){if(k<=ref)base=k}if(!base)base=ks[0];
