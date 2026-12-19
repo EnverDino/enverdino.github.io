@@ -14,6 +14,61 @@
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+
+/* reels */
+#reels{position:fixed;inset:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;background:#000;padding:0!important;margin:0}
+#reels[hidden]{display:none!important}
+.rl{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.rl::-webkit-scrollbar{display:none}
+.rltop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;pointer-events:none;z-index:3}
+.rltop b{font-family:Archivo,Inter,sans-serif;font-weight:900;font-size:22px;color:#fff;text-shadow:0 1px 8px #0008}
+.rltop .ic{pointer-events:auto;background:#0006;color:#fff;border-radius:999px;width:40px;height:40px;display:grid;place-items:center}
+.rltop .ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+#rl .reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:#000!important;color:#fff;margin:0!important;border:0!important;border-radius:0!important;padding:0!important}
+.reel .rmedia{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel .rshade{position:absolute;inset:0;background:linear-gradient(180deg,#0007 0,#0000 22%,#0000 50%,#000c 100%);pointer-events:none}
+.reel .rbody{position:absolute;left:16px;right:76px;bottom:18px;z-index:2}
+.reel .rwho{display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer}
+.reel .rwho b{font-size:16px}.reel .rwho small{color:#ddd;font-size:13px}
+.reel .rtx{margin:0;font-size:15px;line-height:1.4;max-height:7.2em;overflow:hidden;text-shadow:0 1px 6px #0009}
+.reel .rrail{position:absolute;right:10px;bottom:22px;display:grid;gap:14px;z-index:2;justify-items:center}
+.reel .rrail button{background:none;color:#fff;display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:600;min-width:52px;padding:0}
+.reel .rrail svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px #0008)}
+.reel .rrail [aria-pressed=true] svg{fill:var(--hot);stroke:var(--hot)}
+.reel .pmenu{position:absolute;right:70px;bottom:40px;z-index:4}
+.reel .rcard{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:80px 84px 150px 22px}
+.reel.has-media .rcard{position:static;padding:0;margin-bottom:10px}
+.kh1{font-family:Archivo,Inter,sans-serif;font-weight:900;line-height:1;letter-spacing:-.02em;margin:0;font-size:clamp(38px,12vw,64px)}
+.klab{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#ffffff22;border-radius:999px;padding:5px 10px;margin-bottom:14px;width:max-content}
+.ksub{font-size:18px;font-weight:600;margin:10px 0 0;color:#ffffffd9}
+.klist{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.klist li{background:#ffffff14;border-radius:12px;padding:8px 12px}
+.kchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.kchips span{background:#ffffff1f;border-radius:999px;padding:7px 12px;font-weight:700;font-size:14px}
+.kbtn{margin-top:16px;width:max-content;max-width:100%}
+#rl .reel.k-checkin{background:radial-gradient(120% 80% at 20% 10%,#ff4a1c 0,#7a1408 45%,#0a0a0f 100%)!important}
+#rl .reel.k-pr{background:radial-gradient(120% 80% at 80% 0%,#ffb21c 0,#6b3c00 45%,#0a0a0f 100%)!important}
+#rl .reel.k-recipe{background:radial-gradient(120% 80% at 10% 0%,#3ddc84 0,#0d4d2a 45%,#0a0a0f 100%)!important}
+#rl .reel.k-tip{background:radial-gradient(120% 80% at 90% 10%,#4a8cff 0,#102a66 45%,#0a0a0f 100%)!important}
+#rl .reel.k-post{background:radial-gradient(120% 80% at 50% 0%,#ff2e8a 0,#4a0d2a 45%,#0a0a0f 100%)!important}
+.reel.k-post:not(.has-media) .rcard p{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(24px,7vw,34px);line-height:1.2;margin:0}
+#rl .reel.k-break,#rl .reel.k-end{background:#0a0a0f!important;display:flex;flex-direction:column;justify-content:center;padding:0 28px!important;gap:6px}
+.reel.k-break .kh1,.reel.k-end .kh1{font-size:clamp(34px,10vw,52px)}
+.reel .sound{position:absolute;top:calc(64px + env(safe-area-inset-top));right:14px;z-index:2;background:#0007;color:#fff;border-radius:999px;font-size:12px;font-weight:600;padding:6px 10px}
+.heart{position:absolute;left:50%;top:45%;width:110px;height:110px;margin:-55px;z-index:5;pointer-events:none;fill:var(--hot);animation:hb .7s ease-out forwards}
+@keyframes hb{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:0}}
+/* kind cards inside normal feed */
+.kfeed{border-radius:18px;padding:18px;margin:10px 0;color:#fff}
+.kfeed .kh1{font-size:clamp(28px,8vw,38px)}.kfeed .ksub{font-size:15px}
+.kfeed.k-checkin{background:linear-gradient(135deg,#ff4a1c,#7a1408)}.kfeed.k-pr{background:linear-gradient(135deg,#d98a00,#5a3200)}
+.kfeed.k-recipe{background:linear-gradient(135deg,#1f9d58,#0b3d22)}.kfeed.k-tip{background:linear-gradient(135deg,#2f6fe0,#0f2558)}
+.pvid{width:100%;display:block;max-height:75vh;object-fit:cover;background:#000}
+.kinds{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px;scrollbar-width:none}
+.kinds button{flex:none;background:var(--card2);color:var(--mut);border-radius:999px;padding:8px 14px;font-weight:600;min-height:40px}
+.kinds button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.kprev .kfeed{margin:0 0 10px}
+#cVid{width:100%;border-radius:14px;max-height:280px;margin:8px 0;background:#000}
+.plist{display:grid;gap:8px}.plist button{background:var(--card2);color:var(--ink);text-align:left;border-radius:14px;padding:14px;font-weight:600}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -338,7 +393,6 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 <header id="hero" data-view="heute">
   <div class="wrap">
     <div class="topbar"><span class="logo">CYBORG X</span><span id="who" hidden></span>
-      <button class="ic" data-go="team" aria-label="Teams"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg></button>
       <button class="ic" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot"></i></button>
     </div>
     <div class="stories" id="stories"></div>
@@ -401,12 +455,36 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 
 <div id="composeSheet" class="ovl" hidden>
   <form class="sheet composer" id="compose">
-    <div class="chead"><h3>Neuer Post</h3><button type="button" class="lnk" data-close>Abbrechen</button></div>
-    <textarea id="cText" maxlength="280" rows="4" placeholder="Training, Fortschritt, Motivation … (@name zum Erwähnen)" aria-label="Neuer Post"></textarea>
-    <img id="cPrev" hidden alt="Vorschau">
-    <div class="crow"><label class="btn ghost cpick"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto<input type="file" id="cFile" accept="image/*" hidden></label><span class="note" id="cCount">0/280</span><button class="btn hot" id="cBtn">Posten</button></div>
+    <div class="chead"><h3>Neuer Beitrag</h3><button type="button" class="lnk" data-close>Abbrechen</button></div>
+    <div class="kinds" id="cKinds"><button type="button" data-k="post" aria-pressed="true">Post</button><button type="button" data-k="checkin" aria-pressed="false">Check-in</button><button type="button" data-k="pr" aria-pressed="false">PR</button><button type="button" data-k="recipe" aria-pressed="false">Rezept</button><button type="button" data-k="tip" aria-pressed="false">Tipp</button></div>
+    <p class="note" id="cHint" style="margin:0 0 10px"></p>
+    <div id="cCheck" class="kprev" hidden></div>
+    <div class="form" id="cPr" hidden>
+      <label class="full">Übung<input id="prEx" list="exList" maxlength="40" placeholder="z. B. Bankdrücken"></label>
+      <label>Vorher (kg)<input id="prFrom" type="number" inputmode="decimal" step="0.5" min="0" max="600" placeholder="60"></label>
+      <label>Jetzt (kg)<input id="prTo" type="number" inputmode="decimal" step="0.5" min="0" max="600" placeholder="80"></label>
+      <label class="full">Wiederholungen<input id="prReps" type="number" inputmode="numeric" min="1" max="100" placeholder="5"></label>
+    </div>
+    <div class="form" id="cRec" hidden>
+      <label class="full">Name<input id="rcT" maxlength="50" placeholder="z. B. Protein-Bowl mit Hähnchen"></label>
+      <label>kcal pro Portion<input id="rcK" type="number" inputmode="numeric" min="0" max="3000" placeholder="520"></label>
+      <label>Protein (g)<input id="rcP" type="number" inputmode="numeric" min="0" max="300" placeholder="45"></label>
+      <label class="full">Zutaten (eine pro Zeile)<textarea id="rcI" rows="4" maxlength="600" placeholder="150 g Hähnchen&#10;80 g Reis&#10;Gemüse nach Wahl"></textarea></label>
+    </div>
+    <div class="form" id="cTip" hidden>
+      <label class="full">Überschrift<input id="tpT" maxlength="60" placeholder="z. B. Bankdrücken: Schulterblätter zusammen"></label>
+      <label>Übung (optional)<input id="tpEx" list="exList" maxlength="40" placeholder="Bankdrücken"></label>
+      <label>Muskel (optional)<input id="tpM" maxlength="30" placeholder="Brust"></label>
+    </div>
+    <datalist id="exList"></datalist>
+    <textarea id="cText" maxlength="500" rows="3" placeholder="Schreib was dazu …" aria-label="Text"></textarea>
+    <img id="cPrev" hidden alt="Vorschau"><video id="cVid" hidden muted playsinline loop></video>
+    <div class="crow"><label class="btn ghost cpick"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="cPickL">Foto / Video</span><input type="file" id="cFile" accept="image/*,video/mp4,video/quicktime,video/webm" hidden></label><span class="note" id="cCount">0/500</span><button class="btn hot" id="cBtn">Posten</button></div>
     <p class="err" id="cErr"></p>
   </form>
+</div>
+<div id="planSheet" class="ovl" hidden>
+  <div class="sheet"><div class="chead"><h3>In welchen Tag?</h3><button type="button" class="lnk" data-close>Abbrechen</button></div><div id="planDays" class="plist"></div></div>
 </div>
 <div id="fabSheet" class="ovl" hidden>
   <div class="sheet">
@@ -416,6 +494,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <button type="button" data-fab="food"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 7 0 8v10"/></svg></span>Essen</button>
       <button type="button" data-fab="weight"><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0l-2 3"/></svg></span>Gewicht</button>
       <button type="button" data-fab="train"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span>Training</button>
+      <button type="button" data-fab="checkin"><span><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>Check-in posten</button>
     </div>
   </div>
 </div>
@@ -552,7 +631,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     </div>
     <div id="tFind" hidden>
       <h3 class="h3s">Leute finden</h3>
-      <form class="row" id="uForm"><label>Benutzername<input id="uQ" placeholder="@name" autocapitalize="none" maxlength="21"></label><button class="btn">Suchen</button></form>
+      <form class="row" id="uForm"><label>Benutzername<input id="uQ" placeholder="Benutzername" autocapitalize="none" maxlength="21"></label><button class="btn">Suchen</button></form>
       <div id="uList" style="margin:12px 0 22px"></div>
       <h3 class="h3s">Teams in der Nähe</h3>
       <p class="sub">Öffentliche Teams. Teams aus deiner Stadt stehen oben.</p>
@@ -620,11 +699,12 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
   </div>
 </section>
 
+<section id="reels" data-view="reels" hidden><div class="rl" id="rl"></div><div class="rltop"><b>Reels</b><button type="button" class="ic" id="rlPost" aria-label="Posten"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></section>
 <section id="chat" data-view="chat">
   <div class="wrap">
     <div id="chatList">
       <h2>Chats</h2>
-      <form class="row" id="dmNew"><label style="flex:1">Neue Nachricht an<input id="dmTo" placeholder="@name" autocapitalize="none" maxlength="21"></label><button class="btn">Schreiben</button></form>
+      <form class="row" id="dmNew"><label style="flex:1">Neue Nachricht an<input id="dmTo" placeholder="Benutzername" autocapitalize="none" maxlength="21"></label><button class="btn">Schreiben</button></form>
       <p class="err" id="dmErr"></p>
       <div id="inbox"></div>
     </div>
@@ -794,6 +874,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 #nav button[aria-current=page]{color:var(--ink)!important}
 #nav button[aria-current=page] svg{stroke:var(--hot)}
 .fabgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.fabgrid button:last-child:nth-child(odd){grid-column:1/-1}
 .fabgrid button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:20px;min-height:96px;display:grid;place-items:center;gap:4px;font-weight:700}
 .fabgrid span{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--grad)}
 .fabgrid span .i{width:24px;height:24px;stroke:#fff}
@@ -831,9 +912,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <div id="recap" hidden><div class="rc-box"><img id="rcImg" alt="Wochen-Rückblick"><p class="note" id="rcHint">Lange drücken zum Speichern, oder:</p><div class="row"><button class="btn hot" id="rcShare">Teilen</button><a class="btn ghost" id="rcDl" download="cyborgx-woche.png" style="display:inline-grid;place-items:center;text-decoration:none">Herunterladen</a><button class="btn ghost" id="rcClose">Schließen</button></div></div></div>
 <nav id="nav" aria-label="Menü">
   <button data-go="heute"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
-  <button data-go="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg>Teams</button>
+  <button data-go="reels"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Reels</button>
   <button id="fab" aria-label="Neu"><span class="fabc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
-  <button data-go="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats</button>
+  <button data-go="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg>Teams</button>
   <button data-go="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
 </nav>
 </div>
@@ -1469,9 +1550,9 @@ document.addEventListener('click',async e=>{
 /* ---------- social ---------- */
 const urlCache={};
 async function hydrate(root){
-  const els=[...(root||document).querySelectorAll('img[data-p]')],need=[...new Set(els.map(e=>e.dataset.p).filter(p=>p&&!urlCache[p]))];
+  const els=[...(root||document).querySelectorAll('img[data-p],video[data-p]')],need=[...new Set(els.map(e=>e.dataset.p).filter(p=>p&&!urlCache[p]))];
   if(need.length){const {data}=await sb.storage.from('media').createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x.signedUrl)urlCache[x.path]=x.signedUrl})}
-  els.forEach(e=>{const u=urlCache[e.dataset.p];if(u&&e.src!==u)e.src=u});
+  els.forEach(e=>{const u=urlCache[e.dataset.p];if(u&&e.getAttribute('src')!==u)e.src=u});
 }
 const avHtml=(u,path,cls)=>`<span class="pav${cls?' '+cls:''}" data-user="${esc(u)}">${path?`<img data-p="${esc(path)}" alt="">`:ini(u)}</span>`;
 const linkify=t=>esc(t).replace(/(^|\s)@([a-z0-9_.-]{3,20})/gi,(m,s,u)=>`${s}<span class="ment" data-user="${u.toLowerCase()}">@${u}</span>`);
@@ -1484,10 +1565,12 @@ async function upload(blob,name){const path=`${me}/${name}-${Date.now()}.jpg`;co
 const IC_HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>';
 const IC_CM='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 function postHtml(x){
-  const who=`<span class="who" data-user="${esc(x.username)}"><b>${esc(x.display_name||x.username)}</b><small>@${esc(x.username)} · ${ago(x.created_at)}</small></span>`;
+  const who=`<span class="who" data-user="${esc(x.username)}"><b>${esc(x.display_name||x.username)}</b><small>${esc(x.username)} · ${ago(x.created_at)}</small></span>`;
   const act=`<div class="pact"><button data-like="${esc(x.id)}" aria-pressed="${x.liked}" aria-label="Gefällt mir">${IC_HEART}<span>${x.likes||''}</span></button><button data-cm="${esc(x.id)}" aria-label="Kommentare">${IC_CM}<span>${x.comments||''}</span></button><button class="more" data-more="${esc(x.id)}" data-own="${x.user_id===me?1:0}" data-uid="${esc(x.user_id)}" aria-label="Mehr">⋯</button></div><div class="pmenu" hidden></div>`;
-  if(x.image_path)return `<article class="post ph" data-pid="${esc(x.id)}"><div class="pimgw"><img class="pimg" data-p="${esc(x.image_path)}" data-dbl="${esc(x.id)}" alt="Foto von ${esc(x.username)}" loading="lazy"><div class="pover">${avHtml(x.username,x.avatar_path)}${who}</div></div>${x.text?`<p class="ptx">${linkify(x.text)}</p>`:''}${act}</article>`;
-  return `<article class="post" data-pid="${esc(x.id)}"><div class="phead">${avHtml(x.username,x.avatar_path)}${who}</div><p class="ptx">${linkify(x.text)}</p>${act}</article>`;
+  const kc=x.kind&&x.kind!=='post'?`<div class="kfeed k-${esc(x.kind)}">${kindCard(x)}</div>`:'';
+  const med=x.media_type==='video'?`<video class="pvid" data-p="${esc(x.image_path)}" muted playsinline loop preload="metadata" data-dbl="${esc(x.id)}"></video>`:`<img class="pimg" data-p="${esc(x.image_path)}" data-dbl="${esc(x.id)}" alt="Foto von ${esc(x.username)}" loading="lazy">`;
+  if(x.image_path)return `<article class="post ph" data-pid="${esc(x.id)}"><div class="pimgw">${med}<div class="pover">${avHtml(x.username,x.avatar_path)}${who}</div></div>${kc?'<div style="padding:0 14px">'+kc+'</div>':''}${x.text?`<p class="ptx">${linkify(x.text)}</p>`:''}${act}</article>`;
+  return `<article class="post" data-pid="${esc(x.id)}"><div class="phead">${avHtml(x.username,x.avatar_path)}${who}</div>${kc}${x.text?`<p class="ptx">${linkify(x.text)}</p>`:''}${act}</article>`;
 }
 let fmode='following',postsData=[];
 async function loadPosts(more){
@@ -1499,29 +1582,125 @@ async function loadPosts(more){
 }
 $('more').onclick=()=>loadPosts(true);
 $('fMode').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;fmode=b.dataset.fm;$('fMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));loadPosts()});
-let cBlob=null;
-$('cText').addEventListener('input',()=>{$('cCount').textContent=$('cText').value.length+'/280'});
-$('cFile').addEventListener('change',async()=>{const f=$('cFile').files[0];if(!f)return;$('cErr').textContent='';
-  try{cBlob=await resize(f,1080);$('cPrev').src=URL.createObjectURL(cBlob);$('cPrev').hidden=false}catch(e){$('cErr').textContent=e.message}});
-$('compose').addEventListener('submit',async e=>{e.preventDefault();$('cErr').textContent='';const t=$('cText').value.trim();if(!t&&!cBlob)return;
-  $('cBtn').disabled=true;
-  try{let img='';if(cBlob)img=await upload(cBlob,'post');const {error}=await sb.rpc('create_post',{p_text:t,p_image:img});if(error)throw error;
-    $('cText').value='';$('cCount').textContent='0/280';cBlob=null;$('cPrev').hidden=true;$('cFile').value='';$('composeSheet').hidden=true;loadPosts();if(view!=='heute')setView('heute')}
-  catch(err){$('cErr').textContent=/20 Posts/.test(err.message||'')?'Heute schon 20 Posts.':'Posten fehlgeschlagen.'}finally{$('cBtn').disabled=false}});
+let cBlob=null,cVidF=null,cKind='post';
+const KHINT={post:'Foto, Video oder einfach Text.',checkin:'Dein letztes Training als Karte. Kein Körperfoto nötig.',pr:'Neuer Rekord? Zeig wie weit du gekommen bist.',recipe:'Andere können dein Rezept mit einem Tipp ins Tagebuch übernehmen.',tip:'Mit Übung können andere sie direkt in ihren Plan übernehmen.'};
+function lastWorkout(){const k=Object.keys(S.workouts||{}).sort();return k.length?S.workouts[k[k.length-1]]:null}
+function checkinData(){const w=lastWorkout();if(!w)return null;const s=plan().find(x=>x.id===w.day);
+  const ex=(s?s.ex:[]).map((e,i)=>({n:e[0],s:(w.sets[i]||[]).filter(z=>z.kg||z.r).length})).filter(e=>e.s);
+  return {day:s?s.n:'Training',date:w.date,ex:ex.slice(0,6).map(e=>e.n),sets:ex.reduce((a,e)=>a+e.s,0),streak:streak()}}
+function setKind(k){cKind=k;$('cKinds').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('cHint').textContent=KHINT[k];
+  $('cPr').hidden=k!=='pr';$('cRec').hidden=k!=='recipe';$('cTip').hidden=k!=='tip';$('cCheck').hidden=k!=='checkin';
+  $('cText').placeholder=k==='recipe'?'Zubereitung (optional)':k==='tip'?'Erklär kurz worauf es ankommt':'Schreib was dazu …';
+  $('exList').innerHTML=[...new Set(plan().flatMap(s=>s.ex.map(e=>e[0])))].map(n=>`<option value="${esc(n)}">`).join('');
+  if(k==='checkin'){const d=checkinData();$('cCheck').innerHTML=d?`<div class="kfeed k-checkin">${kindCard({kind:'checkin',data:d})}</div>`:'<p class="note">Noch kein Training gespeichert. Trag zuerst ein Training ein.</p>'}}
+$('cKinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)setKind(b.dataset.k)});
+function openCompose(k){setKind(k||'post');$('cErr').textContent='';$('composeSheet').hidden=false}
+$('cText').addEventListener('input',()=>{$('cCount').textContent=$('cText').value.length+'/500'});
+function clearMedia(){cBlob=null;cVidF=null;$('cPrev').hidden=true;$('cVid').hidden=true;$('cVid').removeAttribute('src');$('cFile').value=''}
+$('cFile').addEventListener('change',async()=>{const f=$('cFile').files[0];if(!f)return;$('cErr').textContent='';clearMedia();
+  try{if(f.type.startsWith('video/')){
+      if(f.size>15*1024*1024)throw new Error('Video zu groß (max. 15 MB). Kürzer aufnehmen oder in niedriger Qualität.');
+      const u=URL.createObjectURL(f);const dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=u});
+      if(dur>61)throw new Error('Video zu lang (max. 60 Sekunden).');
+      cVidF=f;$('cVid').src=u;$('cVid').hidden=false;$('cVid').play().catch(()=>{})}
+    else{cBlob=await resize(f,1080);$('cPrev').src=URL.createObjectURL(cBlob);$('cPrev').hidden=false}}
+  catch(e){$('cErr').textContent=e.message;$('cFile').value=''}});
+async function uploadVideo(f){const ext=f.type==='video/webm'?'webm':f.type==='video/quicktime'?'mov':'mp4';const path=`${me}/vid-${Date.now()}.${ext}`;
+  const {error}=await sb.storage.from('media').upload(path,f,{contentType:f.type||'video/mp4'});if(error)throw error;return path}
+function composeData(){const n=v=>{const x=num(v);return isFinite(x)&&x>0?x:null};
+  if(cKind==='checkin'){const d=checkinData();if(!d)throw new Error('Noch kein Training gespeichert.');return d}
+  if(cKind==='pr'){const ex=$('prEx').value.trim(),to=n($('prTo').value);if(!ex||!to)throw new Error('Übung und Gewicht eintragen.');return {ex,from:n($('prFrom').value),to,reps:n($('prReps').value)}}
+  if(cKind==='recipe'){const t=$('rcT').value.trim(),k=n($('rcK').value);if(!t||!k)throw new Error('Name und Kalorien eintragen.');
+    return {title:t,kcal:Math.round(k),prot:Math.round(n($('rcP').value)||0),ing:$('rcI').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,12).map(s=>s.slice(0,60))}}
+  if(cKind==='tip'){const t=$('tpT').value.trim();if(!t)throw new Error('Überschrift eintragen.');return {title:t,ex:$('tpEx').value.trim(),mus:$('tpM').value.trim()}}
+  return {}}
+$('compose').addEventListener('submit',async e=>{e.preventDefault();$('cErr').textContent='';const t=$('cText').value.trim();
+  if(cKind==='post'&&!t&&!cBlob&&!cVidF)return;
+  let data;try{data=composeData()}catch(err){$('cErr').textContent=err.message;return}
+  $('cBtn').disabled=true;$('cBtn').textContent=cVidF?'Video lädt hoch …':'Posten';
+  try{let path='',mt='image';if(cVidF){path=await uploadVideo(cVidF);mt='video'}else if(cBlob)path=await upload(cBlob,'post');
+    const {error}=await sb.rpc('create_post2',{p_kind:cKind,p_text:t,p_media:path,p_media_type:mt,p_data:data});if(error)throw error;
+    $('cText').value='';$('cCount').textContent='0/500';clearMedia();['prEx','prFrom','prTo','prReps','rcT','rcK','rcP','rcI','tpT','tpEx','tpM'].forEach(i=>$(i).value='');
+    $('composeSheet').hidden=true;if(view==='reels')toast('Gepostet. Erscheint bei den anderen in den Reels.');else{loadPosts();if(view!=='heute')setView('heute')}}
+  catch(err){$('cErr').textContent=/20 Posts/.test(err.message||'')?'Heute schon 20 Posts.':/size|large|413/i.test(err.message||'')?'Datei zu groß.':'Posten fehlgeschlagen.'}
+  finally{$('cBtn').disabled=false;$('cBtn').textContent='Posten'}});
+function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;z-index:50;max-width:88vw;text-align:center';document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2600)}
 
+/* kind cards */
+function kindCard(x){const d=x.data||{};
+  if(x.kind==='checkin')return `<span class="klab">Check-in</span><p class="kh1">${esc(d.day||'Training')}</p><p class="ksub">${d.sets?esc(d.sets)+' Sätze':''}${d.sets&&d.streak?' · ':''}${d.streak?esc(d.streak)+' Tage Streak':''}</p>${(d.ex||[]).length?`<ul class="klist">${d.ex.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}`;
+  if(x.kind==='pr')return `<span class="klab">Neuer PR</span><p class="ksub" style="margin:0 0 6px">${esc(d.ex||'')}</p><p class="kh1">${d.from?esc(fmt(d.from))+' → ':''}${esc(fmt(d.to))} kg</p>${d.reps?`<p class="ksub">${esc(d.reps)} Wiederholungen</p>`:''}`;
+  if(x.kind==='recipe')return `<span class="klab">Rezept</span><p class="kh1" style="font-size:clamp(28px,8vw,44px)">${esc(d.title||'')}</p><div class="kchips"><span>${esc(d.kcal)} kcal</span>${d.prot?`<span>${esc(d.prot)} g Protein</span>`:''}</div>${(d.ing||[]).length?`<ul class="klist">${d.ing.slice(0,6).map(e=>`<li>${esc(e)}</li>`).join('')}${d.ing.length>6?`<li>+ ${d.ing.length-6} weitere</li>`:''}</ul>`:''}<button type="button" class="btn hot kbtn" data-rfood="${esc(x.id||'')}">Ins Tagebuch</button>`;
+  if(x.kind==='tip')return `<span class="klab">Tipp${d.mus?' · '+esc(d.mus):''}</span><p class="kh1" style="font-size:clamp(26px,7.5vw,40px)">${esc(d.title||'')}</p>${d.ex?`<button type="button" class="btn hot kbtn" data-rplan="${esc(x.id||'')}">${esc(d.ex)} in meinen Plan</button>`:''}`;
+  return ''}
+
+/* reels */
+let reelsData=[],rlCount=0,rlLoading=false,rlEnd=false,rlSeen=new Set(),rlPending=new Set(),rlObs=null;
+const IC_SHARE='<svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v13M7 8l5-5 5 5"/></svg>';
+function reelHtml(x){const hasM=!!x.image_path,k=x.kind||'post';
+  const media=hasM?(x.media_type==='video'?`<video class="rmedia" data-p="${esc(x.image_path)}" muted playsinline loop preload="metadata" data-dbl="${esc(x.id)}"></video><button type="button" class="sound" data-snd>Ton an</button>`:`<img class="rmedia" data-p="${esc(x.image_path)}" data-dbl="${esc(x.id)}" alt="Foto von ${esc(x.username)}">`):'';
+  const card=k!=='post'?`<div class="rcard"${hasM?'':` data-dbl="${esc(x.id)}"`}>${kindCard(x)}</div>`:(hasM?'':`<div class="rcard" data-dbl="${esc(x.id)}"><p>${linkify(x.text)}</p></div>`);
+  const txt=(k==='post'&&!hasM)?'':(x.text?`<p class="rtx">${linkify(x.text)}</p>`:'');
+  return `<article class="post reel k-${esc(k)}${hasM?' has-media':''}" data-pid="${esc(x.id)}">${media}${hasM?'<div class="rshade"></div>':''}${hasM?'':card}
+   <div class="rbody">${hasM?card:''}<div class="rwho" data-user="${esc(x.username)}">${avHtml(x.username,x.avatar_path)}<span><b>${esc(x.display_name||x.username)}</b><br><small>${esc(x.username)} · ${ago(x.created_at)}</small></span></div>${txt}</div>
+   <div class="rrail"><button data-like="${esc(x.id)}" aria-pressed="${x.liked}" aria-label="Gefällt mir">${IC_HEART}<span>${x.likes||''}</span></button><button data-cm="${esc(x.id)}" aria-label="Kommentare">${IC_CM}<span>${x.comments||''}</span></button><button data-share="${esc(x.username)}" aria-label="Profil teilen">${IC_SHARE}<span></span></button><button class="more" data-more="${esc(x.id)}" data-own="${x.user_id===me?1:0}" data-uid="${esc(x.user_id)}" aria-label="Mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span></span></button></div><div class="pmenu" hidden></div></article>`}
+function nextDayName(){const w=lastWorkout(),p=plan();if(!w)return p[0].n;const i=p.findIndex(s=>s.id===w.day);return p[(i+1)%p.length].n}
+function trainedToday(){return Object.values(S.workouts||{}).some(w=>w.date===today())}
+function breakHtml(){return trainedToday()?`<article class="reel k-break"><span class="klab" style="background:#ffffff14">Pause</span><p class="kh1">Training heute erledigt. Stark.</p><p class="ksub">Kurz weiterscrollen ist okay. Morgen ist ${esc(nextDayName())} dran.</p><button type="button" class="btn ghost kbtn" data-rnext>Weiter scrollen</button></article>`
+  :`<article class="reel k-break"><span class="klab" style="background:var(--hot)">Cyborg Mode</span><p class="kh1">Genug gescrollt.</p><p class="ksub">Heute ist ${esc(nextDayName())} dran. Die anderen haben schon trainiert.</p><button type="button" class="btn hot kbtn" data-rtrain>Training starten</button><button type="button" class="lnk" data-rnext style="color:#aaa;background:none;margin-top:10px">Noch kurz weiter</button></article>`}
+function endHtml(){return `<article class="reel k-end"><span class="klab" style="background:#ffffff14">Alles gesehen</span><p class="kh1">Du bist durch.</p><p class="ksub">Mach den nächsten Beitrag selbst: Check-in, PR oder Rezept.</p><button type="button" class="btn hot kbtn" data-rpost>Beitrag erstellen</button></article>`}
+async function loadReels(reset){if(rlLoading)return;if(reset){reelsData=[];rlCount=0;rlEnd=false;$('rl').innerHTML='';$('rl').scrollTop=0}if(rlEnd)return;rlLoading=true;
+  try{const {data,error}=await sb.rpc('reels',{p_limit:8});if(error)throw error;
+    const fresh=(data||[]).filter(x=>!reelsData.some(y=>y.id===x.id));
+    let html='';
+    if(!fresh.length){rlEnd=true;html=reelsData.length?endHtml():`<article class="reel k-end"><span class="klab" style="background:#ffffff14">Reels</span><p class="kh1">Noch leer hier.</p><p class="ksub">Sei der Erste: Poste einen Check-in, PR oder ein Rezept.</p><button type="button" class="btn hot kbtn" data-rpost>Beitrag erstellen</button></article>`}
+    fresh.forEach(x=>{reelsData.push(x);rlCount++;html+=reelHtml(x);if(rlCount%12===0)html+=breakHtml()});
+    $('rl').insertAdjacentHTML('beforeend',html);hydrate($('rl'));observeReels()}
+  catch(e){if(!reelsData.length)$('rl').innerHTML='<article class="reel k-end"><p class="kh1">Reels laden nicht.</p><p class="ksub">Internet prüfen und nochmal öffnen.</p></article>'}
+  finally{rlLoading=false}}
+function flushSeen(){if(!rlPending.size)return;const ids=[...rlPending];rlPending.clear();sb.rpc('mark_seen',{p_ids:ids}).then(()=>{},()=>{})}
+function observeReels(){if(!rlObs)rlObs=new IntersectionObserver(es=>es.forEach(en=>{const el=en.target,v=el.querySelector('video');
+    if(en.isIntersecting&&en.intersectionRatio>.6){if(v&&view==='reels'){v.play().catch(()=>{})}
+      const id=Number(el.dataset.pid);if(id&&!rlSeen.has(id)){rlSeen.add(id);rlPending.add(id);if(rlPending.size>=4)flushSeen()}
+      const all=[...$('rl').children];if(all.indexOf(el)>=all.length-3)loadReels()}
+    else if(v)v.pause()}),{root:$('rl'),threshold:[0,.6,1]});
+  $('rl').querySelectorAll('.reel:not([data-obs])').forEach(el=>{el.dataset.obs=1;rlObs.observe(el)})}
+function pauseReels(){$('rl').querySelectorAll('video').forEach(v=>v.pause());flushSeen()}
+$('rl').addEventListener('click',e=>{
+  const s=e.target.closest('[data-snd]');if(s){const v=s.parentElement.querySelector('video');v.muted=!v.muted;s.textContent=v.muted?'Ton an':'Ton aus';if(!v.muted)v.play().catch(()=>{});return}
+  if(e.target.closest('[data-rnext]')){const r=e.target.closest('.reel');const n=r.nextElementSibling;if(n)n.scrollIntoView({behavior:'smooth'});return}
+  if(e.target.closest('[data-rtrain]')){pauseReels();setView('training');return}
+  if(e.target.closest('[data-rpost]')){openCompose('checkin');return}
+  const sh=e.target.closest('[data-share]');if(sh){const u=location.origin+location.pathname+'#'+'user';const t=`Schau dir ${sh.dataset.share} auf Cyborg X an`;
+    if(navigator.share)navigator.share({title:'Cyborg X',text:t,url:location.origin+location.pathname}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(location.origin+location.pathname);toast('Link kopiert')}return}
+});
+$('rlPost').onclick=()=>openCompose('post');
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-rfood]');
+  if(f){const x=postsData.concat(uPosts,reelsData).find(p=>String(p.id)===f.dataset.rfood);if(!x)return;const d=x.data||{};
+    saveFood([...foodOf(today()),{t:String(d.title||'Rezept').slice(0,40),k:Math.round(d.kcal||0),p:Math.round(d.prot||0),ts:Date.now()}]);f.textContent='Im Tagebuch';f.disabled=true;toast(`${d.title} eingetragen: ${d.kcal} kcal`);return}
+  const pl=e.target.closest('[data-rplan]');
+  if(pl){const x=postsData.concat(uPosts,reelsData).find(p=>String(p.id)===pl.dataset.rplan);if(!x)return;planPick=x.data||{};
+    $('planDays').innerHTML=plan().map((s,i)=>`<button type="button" data-pday="${i}">${esc(s.n)}<br><small class="note">${s.ex.length} Übungen</small></button>`).join('');$('planSheet').hidden=false}
+},true);
+let planPick=null;
+$('planDays').addEventListener('click',async e=>{const b=e.target.closest('[data-pday]');if(!b||!planPick)return;
+  const sp=JSON.parse(JSON.stringify(plan())),day=sp[+b.dataset.pday];
+  if(!day.ex.some(z=>z[0].toLowerCase()===planPick.ex.toLowerCase()))day.ex.push([planPick.ex.slice(0,40),(planPick.mus||'').slice(0,30)]);
+  await put('config','main',{...S.cfg,split:sp});S.cfg.split=sp;$('planSheet').hidden=true;toast(`${planPick.ex} ist jetzt in ${day.n}`);if(typeof renderTraining==='function')renderTraining()});
 let cmPost=null,uPosts=[];
 async function openComments(id){cmPost=id;$('cmSheet').hidden=false;$('cmList').innerHTML='<li class="note">Lädt …</li>';
   const {data}=await sb.rpc('comments',{p_id:id});
-  $('cmList').innerHTML=(data||[]).map(c=>`<li>${avHtml(c.username,c.avatar_path)}<span class="tx"><b data-user="${esc(c.username)}">@${esc(c.username)}</b> ${linkify(c.text)}<small>${ago(c.created_at)}</small></span>${c.user_id===me?`<button type="button" class="x" data-cdel="${esc(c.id)}" aria-label="Kommentar löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</li>`).join('')||'<li class="note">Noch keine Kommentare.</li>';
+  $('cmList').innerHTML=(data||[]).map(c=>`<li>${avHtml(c.username,c.avatar_path)}<span class="tx"><b data-user="${esc(c.username)}">${esc(c.username)}</b> ${linkify(c.text)}<small>${ago(c.created_at)}</small></span>${c.user_id===me?`<button type="button" class="x" data-cdel="${esc(c.id)}" aria-label="Kommentar löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</li>`).join('')||'<li class="note">Noch keine Kommentare.</li>';
   hydrate($('cmList'));}
 $('cmForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('cmText').value.trim();if(!t||!cmPost)return;
   const {error}=await sb.rpc('add_comment',{p_id:cmPost,p_text:t});if(!error){$('cmText').value='';openComments(cmPost);bump(cmPost,1)}});
-function bump(id,d){const all=postsData.concat(uPosts);all.forEach(x=>{if(String(x.id)===String(id))x.comments+=d});const x=all.find(p=>String(p.id)===String(id));document.querySelectorAll(`[data-cm="${id}"]`).forEach(b=>{if(x)b.querySelector('span').textContent=x.comments||''})}
+function bump(id,d){const all=postsData.concat(uPosts,reelsData);all.forEach(x=>{if(String(x.id)===String(id))x.comments+=d});const x=all.find(p=>String(p.id)===String(id));document.querySelectorAll(`[data-cm="${id}"]`).forEach(b=>{if(x)b.querySelector('span').textContent=x.comments||''})}
 document.querySelectorAll('.ovl').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.hidden=true}));
 document.addEventListener('click',async e=>{
   const u=e.target.closest('[data-user]');if(u){$('cmSheet').hidden=true;openUser(u.dataset.user);return}
   const lk=e.target.closest('[data-like]');
-  if(lk){const id=lk.dataset.like,x=postsData.concat(uPosts).find(p=>String(p.id)===id);if(x){x.liked=!x.liked;x.likes+=x.liked?1:-1;document.querySelectorAll(`[data-like="${id}"]`).forEach(b=>{b.setAttribute('aria-pressed',x.liked);b.querySelector('span').textContent=x.likes||''})}
+  if(lk){const id=lk.dataset.like,x=postsData.concat(uPosts,reelsData).find(p=>String(p.id)===id);if(x){x.liked=!x.liked;x.likes+=x.liked?1:-1;document.querySelectorAll(`[data-like="${id}"]`).forEach(b=>{b.setAttribute('aria-pressed',x.liked);b.querySelector('span').textContent=x.likes||''})}
     await sb.rpc('toggle_like',{p_id:Number(id)});return}
   const cm=e.target.closest('[data-cm]');if(cm){openComments(Number(cm.dataset.cm));return}
   const cd=e.target.closest('[data-cdel]');if(cd){await sb.rpc('delete_comment',{p_id:Number(cd.dataset.cdel)});bump(cmPost,-1);openComments(cmPost);return}
@@ -1551,7 +1730,7 @@ async function profileHtml(p){
   const btns=p.is_me?`<button class="btn ghost" id="editMe" style="background:var(--card)">Profil bearbeiten</button><button class="btn ghost" data-goto="settings" style="flex:0;min-width:56px" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div><div class="ubtns" style="margin-top:-8px"><button class="btn ghost" data-goto="gewicht"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gewicht</button><button class="btn ghost" data-goto="training"><svg class="i" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>`:
     `<button class="btn ${p.i_follow||p.requested?'ghost':'hot'}" data-follow="${esc(p.username)}">${p.i_follow?'Entfolgen':p.requested?'Angefragt':(p.is_private?'Anfrage senden':(p.follows_me?'Zurückfolgen':'Folgen'))}</button><button class="btn ghost" style="background:var(--card)" data-dm="${esc(p.username)}">Nachricht</button><button class="btn ghost" style="background:var(--card);flex:0;min-width:56px" data-umore="${esc(p.user_id)}" aria-label="Mehr">⋯</button>`;
   return `<div class="uhead">${avHtml(p.username,p.avatar_path,'big')}<div class="ustats"><div><b>${esc(p.posts)}</b><small>Posts</small></div><div><b>${esc(p.followers)}</b><small>Follower</small></div><div><b>${esc(p.following)}</b><small>Folgt</small></div></div></div>
-  <p class="uname">${esc(p.display_name||p.username)}${p.is_private?' '+`<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`:''}<small>@${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
+  <p class="uname">${esc(p.display_name||p.username)}${p.is_private?' '+`<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`:''}<small>${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
   ${p.visible?`<div class="ufit">${fit}</div>`:''}<div class="ubtns">${btns}</div><div class="pmenu" id="umenu" hidden></div>`;
 }
 const DEF_EX=Object.fromEntries(SPLIT.map(s=>[s.id,{n:s.n,ex:s.ex.map(e=>e[0])}]));
@@ -1583,7 +1762,7 @@ async function openMine(){
   $('myHead').innerHTML=await profileHtml(p);hydrate($('myHead'));
   const [f,tr,rq]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:uname,p_before:null}),trainingHtml(p),sb.rpc('my_follow_requests')]);uPosts=f.data||[];
   const reqs2=rq.data||[];setProfBadge(reqs2.length);
-  const rqH=reqs2.length?`<div class="card"><div class="chead"><h3>Follower-Anfragen</h3><span class="note">${reqs2.length}</span></div>${reqs2.map(r=>`<div class="urow">${avHtml(r.username,r.avatar_path)}<span class="who" data-user="${esc(r.username)}"><b>${esc(r.display_name||r.username)}</b><small>@${esc(r.username)}</small></span><button class="btn hot" data-fa="1" data-uid="${esc(r.user_id)}">Annehmen</button><button class="btn ghost" data-fa="0" data-uid="${esc(r.user_id)}" aria-label="Ablehnen"><svg class="i" viewBox="0 0 24 24" style="margin:0"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>`:'';
+  const rqH=reqs2.length?`<div class="card"><div class="chead"><h3>Follower-Anfragen</h3><span class="note">${reqs2.length}</span></div>${reqs2.map(r=>`<div class="urow">${avHtml(r.username,r.avatar_path)}<span class="who" data-user="${esc(r.username)}"><b>${esc(r.display_name||r.username)}</b><small>${esc(r.username)}</small></span><button class="btn hot" data-fa="1" data-uid="${esc(r.user_id)}">Annehmen</button><button class="btn ghost" data-fa="0" data-uid="${esc(r.user_id)}" aria-label="Ablehnen"><svg class="i" viewBox="0 0 24 24" style="margin:0"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>`:'';
   $('myPosts').innerHTML=rqH+tr+`<h3 class="h3s" style="margin-top:18px">Deine Posts</h3>`+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts. Poste unter Social → Feed.</p>');hydrate($('myPosts'));
 }
 $('uBack').onclick=()=>setView(uPrev||'team');
@@ -1605,7 +1784,7 @@ function setProfBadge(n){const b=document.querySelector('#nav [data-go=profil]')
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-fa]');if(!b)return;b.disabled=true;await sb.rpc('answer_follow',{p_user:b.dataset.uid,p_accept:b.dataset.fa==='1'});openMine()});
 async function searchUsers(){const q=$('uQ').value.trim();if(!q){$('uList').innerHTML='';return}
   const {data}=await sb.rpc('search_users',{p_q:q});
-  $('uList').innerHTML=(data||[]).map(u=>`<div class="urow">${avHtml(u.username,u.avatar_path)}<span class="who" data-user="${esc(u.username)}"><b>${esc(u.display_name||u.username)}</b><small>@${esc(u.username)}${u.city?' · '+esc(u.city):''}</small></span><button class="btn ${u.i_follow||u.requested?'ghost':'hot'}" data-follow="${esc(u.username)}">${u.i_follow?'Entfolgen':u.requested?'Angefragt':(u.is_private?'Anfragen':'Folgen')}</button></div>`).join('')||'<p class="note">Niemand gefunden.</p>';
+  $('uList').innerHTML=(data||[]).map(u=>`<div class="urow">${avHtml(u.username,u.avatar_path)}<span class="who" data-user="${esc(u.username)}"><b>${esc(u.display_name||u.username)}</b><small>${esc(u.username)}${u.city?' · '+esc(u.city):''}</small></span><button class="btn ${u.i_follow||u.requested?'ghost':'hot'}" data-follow="${esc(u.username)}">${u.i_follow?'Entfolgen':u.requested?'Angefragt':(u.is_private?'Anfragen':'Folgen')}</button></div>`).join('')||'<p class="note">Niemand gefunden.</p>';
   hydrate($('uList'));}
 $('uForm').addEventListener('submit',e=>{e.preventDefault();searchUsers()});
 
@@ -1628,13 +1807,13 @@ $('delGo').onclick=async()=>{
 async function loadAdmin(){
   const {data:isA}=await sb.rpc('am_admin');$('adminCard').hidden=!isA;if(!isA)return;
   const {data}=await sb.rpc('admin_reports');const list=data||[];
-  $('adminList').innerHTML=list.length?list.map(r=>`<div class="post" style="background:var(--bg)"><p class="note" style="margin:0">Gemeldet von @${esc(r.reporter)} · ${ago(r.created_at)} · ${esc(r.reason||'')}</p>
-    <p style="margin:6px 0"><b data-user="${esc(r.username)}" style="cursor:pointer">@${esc(r.username)}</b> <span class="note">(${esc(r.reports_on_user)} Meldungen gesamt)</span></p>
+  $('adminList').innerHTML=list.length?list.map(r=>`<div class="post" style="background:var(--bg)"><p class="note" style="margin:0">Gemeldet von ${esc(r.reporter)} · ${ago(r.created_at)} · ${esc(r.reason||'')}</p>
+    <p style="margin:6px 0"><b data-user="${esc(r.username)}" style="cursor:pointer">${esc(r.username)}</b> <span class="note">(${esc(r.reports_on_user)} Meldungen gesamt)</span></p>
     ${r.post_id?(r.post_text?`<p class="ptx">${esc(r.post_text)}</p>`:'')+(r.post_image?`<img class="pimg" data-p="${esc(r.post_image)}" alt="Gemeldetes Foto">`:''):(r.post_id===null?'<p class="note">Profil gemeldet (oder Post schon gelöscht)</p>':'')}
     <div class="pmenu"><button data-adm="dismiss" data-rid="${esc(r.id)}">Ok, nichts tun</button>${r.post_id?`<button data-adm="delete_post" data-rid="${esc(r.id)}">Post löschen</button>`:''}<button data-adm="ban" data-rid="${esc(r.id)}" style="color:var(--bad)">Nutzer sperren</button></div></div>`).join(''):'<p class="note">Keine offenen Meldungen.</p>';
   hydrate($('adminList'));
   const fo=await sb.rpc('admin_foods');const fl=fo.data||[];
-  $('adminFoods').innerHTML=fl.length?fl.map(f=>`<div class="post" style="padding:12px!important"><b>${esc(f.name)}</b> <span class="note">${esc(f.brand)}${f.code?' · '+esc(f.code):''}</span><p class="note" style="margin:4px 0">${esc(fmt(f.kcal100))} kcal · ${esc(fmt(f.prot100))} g Protein pro 100 g · von @${esc(f.author)} · ${esc(f.reports)}× gemeldet${f.hidden?' · ausgeblendet':''}</p><div class="pmenu"><button data-fadm="ok" data-fid="${esc(f.id)}">Werte stimmen</button><button data-fadm="hide" data-fid="${esc(f.id)}" style="color:var(--bad)">Ausblenden</button></div></div>`).join(''):'<p class="note">Keine gemeldeten Lebensmittel.</p>';
+  $('adminFoods').innerHTML=fl.length?fl.map(f=>`<div class="post" style="padding:12px!important"><b>${esc(f.name)}</b> <span class="note">${esc(f.brand)}${f.code?' · '+esc(f.code):''}</span><p class="note" style="margin:4px 0">${esc(fmt(f.kcal100))} kcal · ${esc(fmt(f.prot100))} g Protein pro 100 g · von ${esc(f.author)} · ${esc(f.reports)}× gemeldet${f.hidden?' · ausgeblendet':''}</p><div class="pmenu"><button data-fadm="ok" data-fid="${esc(f.id)}">Werte stimmen</button><button data-fadm="hide" data-fid="${esc(f.id)}" style="color:var(--bad)">Ausblenden</button></div></div>`).join(''):'<p class="note">Keine gemeldeten Lebensmittel.</p>';
 }
 $('adminFoods').addEventListener('click',async e=>{const b=e.target.closest('[data-fadm]');if(!b)return;b.disabled=true;await sb.rpc('admin_food_action',{p_id:Number(b.dataset.fid),p_action:b.dataset.fadm});loadAdmin()});
 $('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;
@@ -1654,7 +1833,7 @@ async function pollBadge(){if(!me||!S.cfg)return;const [{data},fr]=await Promise
 function fmtTime(ts){const d=new Date(ts);return d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}
 function renderMsgs(){
   let last='';$('msgs').innerHTML=thMsgs.map(m=>{const day=iso(new Date(m.created_at));const sep=day!==last?`<span class="daysep">${day===today()?'Heute':esc(fd(day))}</span>`:'';last=day;
-    return sep+`<div class="msg${m.mine?' me':''}">${thr.kind==='team'&&!m.mine?`<span class="from" data-user="${esc(m.username)}">@${esc(m.username)}</span>`:''}${esc(m.text)}<small>${fmtTime(m.created_at)}${m.mine&&thr.kind==='dm'&&m.read?' · gelesen':''}</small></div>`}).join('')||'<p class="note">Schreib die erste Nachricht.</p>';
+    return sep+`<div class="msg${m.mine?' me':''}">${thr.kind==='team'&&!m.mine?`<span class="from" data-user="${esc(m.username)}">${esc(m.username)}</span>`:''}${esc(m.text)}<small>${fmtTime(m.created_at)}${m.mine&&thr.kind==='dm'&&m.read?' · gelesen':''}</small></div>`}).join('')||'<p class="note">Schreib die erste Nachricht.</p>';
 }
 async function loadThread(older){
   if(!thr)return;const before=older&&thMsgs.length?thMsgs[0].created_at:null;
@@ -1668,7 +1847,7 @@ async function loadThread(older){
 async function openThread(kind,key,title,avp){
   if(view!=='chat')setView('chat');
   thr={kind,key,title};thMsgs=[];$('chatList').hidden=true;$('thread').hidden=false;$('msgBar').hidden=false;
-  $('thAv').innerHTML=av2(title,avp,kind==='team');$('thTitle').textContent=kind==='dm'?'@'+key:title;
+  $('thAv').innerHTML=av2(title,avp,kind==='team');$('thTitle').textContent=kind==='dm'?key:title;
   if(kind==='dm')$('thTitle').dataset.user=key;else delete $('thTitle').dataset.user;
   hydrate($('thAv'));$('msgs').innerHTML='<p class="note">Lädt …</p>';await loadThread();scrollTo(0,document.body.scrollHeight);
   clearInterval(thPoll);thPoll=setInterval(()=>{if(!document.hidden&&thr)loadThread()},6000);
@@ -1705,24 +1884,25 @@ function renderStories(){
   hydrate($('stories'));
   $('cpAv').innerHTML=MYP&&MYP.avatar_path?`<img data-p="${esc(MYP.avatar_path)}" alt="">`:ini(uname);hydrate($('cpAv'));$('cpT').textContent=`Was geht, ${uname}?`;
 }
-$('openCompose').onclick=()=>{$('composeSheet').hidden=false;setTimeout(()=>$('cText').focus(),60)};
+$('openCompose').onclick=()=>openCompose('post');
 $('fab').onclick=()=>{$('fabSheet').hidden=false};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fab]');if(!f)return;$('fabSheet').hidden=true;
-  const a=f.dataset.fab;if(a==='post'){$('composeSheet').hidden=false;setTimeout(()=>$('cText').focus(),60)}
+  const a=f.dataset.fab;if(a==='post'){openCompose('post')}else if(a==='checkin'){openCompose('checkin')}
   else if(a==='food'){if(view!=='heute')setView('heute');$('addFood').click()}
   else if(a==='weight'){setView('gewicht');setTimeout(()=>$('wKg').focus(),100)}
   else if(a==='train')setView('training')});
-document.addEventListener('dblclick',async e=>{const im=e.target.closest('[data-dbl]');if(!im)return;const id=im.dataset.dbl,x=postsData.concat(uPosts).find(p=>String(p.id)===id);
+document.addEventListener('dblclick',async e=>{const im=e.target.closest('[data-dbl]');if(!im)return;const id=im.dataset.dbl,x=postsData.concat(uPosts,reelsData).find(p=>String(p.id)===id);
   const w=im.parentElement;w.insertAdjacentHTML('beforeend',`<div class="heartpop">${IC_HEART}</div>`);setTimeout(()=>{const hp=w.querySelector('.heartpop');if(hp)hp.remove()},800);
   if(x&&!x.liked){const b=document.querySelector(`[data-like="${id}"]`);if(b)b.click()}});
 /* ---------- menu ---------- */
-const VIEWS=['heute','fort','team','chat','profil','user','settings'],ORDER=['heute','team','chat','profil'];
+const VIEWS=['heute','reels','fort','team','chat','profil','user','settings'],ORDER=['heute','reels','team','profil'];
 const ALIAS={gewicht:['fort','gewicht'],training:['fort','training']};
 let view='heute',fortSub='gewicht';
 function setView(v,dir){
   if(ALIAS[v]){fortSub=ALIAS[v][1];v=ALIAS[v][0]}
   if(!VIEWS.includes(v))v='heute';
   if(view==='chat'&&v!=='chat'){clearInterval(thPoll);$('msgBar').hidden=true}
+  if(view==='reels'&&v!=='reels')pauseReels();
   view=v;
   document.querySelectorAll('#app [data-view]').forEach(el=>{const on=el.dataset.view===v&&(!el.dataset.sub||el.dataset.sub===fortSub);el.hidden=!on;if(on&&dir){el.style.setProperty('--vx',dir>0?'24px':'-24px');el.classList.remove('vin');void el.offsetWidth;el.classList.add('vin')}});
   const nv=v==='settings'||v==='fort'?'profil':v;
@@ -1732,6 +1912,7 @@ function setView(v,dir){
   scrollTo(0,0);
   if(v==='fort'&&fortSub==='gewicht')requestAnimationFrame(drawChart);
   if(v==='team')loadTeams();
+  if(v==='reels'){if(!reelsData.length&&!rlEnd)loadReels(true);else observeReels();document.querySelectorAll('#rl .reel').forEach(el=>{rlObs&&rlObs.unobserve(el);rlObs&&rlObs.observe(el)})}
   if(v==='heute'){loadPosts();renderStories()}
   if(v==='profil')openMine();
   if(v==='settings')loadAdmin();
@@ -1745,7 +1926,7 @@ addEventListener('hashchange',()=>{if(!$('app').hidden)setView(location.hash.sli
 /* swipe between main pages */
 let sw=null;
 $('app').addEventListener('touchstart',e=>{const t=e.touches[0];
-  if(e.touches.length>1||e.target.closest('input,textarea,select,.tabs,.ovl,#chart,.mchips,#recap,#msgBar,.rail,.stories')){sw=null;return}
+  if(e.touches.length>1||e.target.closest('input,textarea,select,.tabs,.ovl,.kinds,#chart,.mchips,#recap,#msgBar,.rail,.stories')){sw=null;return}
   sw={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
 $('app').addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
   if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||dt>700)return;
