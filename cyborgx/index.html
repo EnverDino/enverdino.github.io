@@ -1327,7 +1327,7 @@ function renderRecent(){const r=recents();
   $('fRecent').onclick=e=>{const b=e.target.closest('[data-ri]');if(!b)return;const x=r[+b.dataset.ri];
     if(x.k100!=null){openAmount({name:x.t,brand:'',k:x.k100,p:x.p100,serv:x.g,code:x.code||''},x.g);return}
     saveFood([...foodOf(today()),{t:x.t,k:x.k,p:x.p||0,ts:Date.now()}]);$('foodSheet').hidden=true}}
-$('addFood').onclick=()=>{if(!('BarcodeDetector' in window))loadZx().catch(()=>{});fStep('search');$('fResults').innerHTML='';renderRecent();$('foodSheet').hidden=false;setTimeout(()=>$('foodQ').focus(),60)};
+$('addFood').onclick=()=>{if(!('BarcodeDetector' in window))loadWasm().catch(()=>{});fStep('search');$('fResults').innerHTML='';renderRecent();$('foodSheet').hidden=false;setTimeout(()=>$('foodQ').focus(),60)};
 $('fClose').onclick=()=>{$('foodSheet').hidden=true};
 $('foodSheet').addEventListener('click',e=>{if(e.target.id==='foodSheet')$('foodSheet').hidden=true});
 let lastSearch=0;
@@ -1363,12 +1363,16 @@ $('foodForm').addEventListener('submit',e=>{e.preventDefault();
 /* barcode: fast path (native BarcodeDetector) or cropped ZXing decode */
 let scanStream=null,scanLoop=null,scanBusy=false,scanCanvas=null,zxR=null,lastCode='',lastHits=0;
 function loadZx(){return window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/zxing.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let wasmP=null;
+function loadWasm(){if(wasmP)return wasmP;wasmP=new Promise((ok,no)=>{if(window.BarcodeDetectionAPI)return ok();const s=document.createElement('script');s.src='lib/bd-ponyfill.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})
+  .then(()=>BarcodeDetectionAPI.prepareZXingModule({overrides:{locateFile:(path,prefix)=>path.endsWith('.wasm')?'lib/'+path:prefix+path},fireImmediately:true}))
+  .catch(e=>{wasmP=null;throw e});return wasmP}
 const NATIVE='BarcodeDetector' in window;
 function eanOk(c){if(!/^\d{8}$|^\d{12,13}$/.test(c))return false;const d=c.split('').map(Number),k=d.pop();let s=0;d.reverse().forEach((x,i)=>s+=x*(i%2?1:3));return (10-s%10)%10===k}
 function stopScan(){cancelAnimationFrame(scanLoop);clearTimeout(scanLoop);scanLoop=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}$('scanBox').hidden=true;$('scanTorch').hidden=true}
 function gotCode(c){c=String(c||'').replace(/\D/g,'');if(c.length===12)c='0'+c;if(!eanOk(c))return;
   if(c===lastCode)lastHits++;else{lastCode=c;lastHits=1}
-  if(NATIVE||lastHits>=2){try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}$('scanMsg').textContent='Erkannt: '+c;onCode(c)}}
+  if(NATIVE_HIT||lastHits>=2){NATIVE_HIT=false;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}$('scanMsg').textContent='Erkannt: '+c;onCode(c)}}
 async function onCode(code){if(scanBusy)return;scanBusy=true;stopScan();lastCode='';lastHits=0;
   $('fResults').innerHTML='<p class="note">Produkt '+esc(code)+' wird geladen …</p>';
   try{const ownP=sb.rpc('food_by_code',{p_code:code});
@@ -1388,18 +1392,25 @@ async function zxTick(){
   }
   if(scanStream)scanLoop=setTimeout(zxTick,60);
 }
-async function nativeTick(det){const v=$('scanVid');if(!scanStream)return;
-  try{if(v.readyState>=2){const c=await det.detect(v);if(c&&c[0])gotCode(c[0].rawValue)}}catch(e){}
-  if(scanStream)scanLoop=requestAnimationFrame(()=>nativeTick(det));}
+let NATIVE_HIT=false;
+async function nativeTick(det,crop){const v=$('scanVid');if(!scanStream)return;
+  try{if(v.readyState>=2&&v.videoWidth){let src=v;
+      if(crop){const W=v.videoWidth,H=v.videoHeight,cw=Math.round(W*.92),ch=Math.round(H*.6),sc=Math.min(1,1000/cw);
+        scanCanvas=scanCanvas||document.createElement('canvas');scanCanvas.width=Math.round(cw*sc);scanCanvas.height=Math.round(ch*sc);
+        scanCanvas.getContext('2d',{willReadFrequently:true}).drawImage(v,(W-cw)/2,(H-ch)/2,cw,ch,0,0,scanCanvas.width,scanCanvas.height);src=scanCanvas}
+      const c=await det.detect(src);if(c&&c[0]){NATIVE_HIT=true;gotCode(c[0].rawValue)}}}catch(e){}
+  if(scanStream)scanLoop=requestAnimationFrame(()=>nativeTick(det,crop));}
 $('fScan').onclick=async()=>{
   $('scanMsg').textContent='Barcode in den Rahmen halten';$('scanBox').hidden=false;lastCode='';lastHits=0;
   try{
-    const zxP=NATIVE?null:loadZx();
+    const wP=NATIVE?null:loadWasm().then(()=>true).catch(()=>false);
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},advanced:[{focusMode:'continuous'}]},audio:false});
     const v=$('scanVid');v.srcObject=scanStream;await v.play();
     const tr=scanStream.getVideoTracks()[0];try{const cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]});$('scanTorch').hidden=!cap.torch}catch(e){}
-    if(NATIVE){const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});nativeTick(det)}
-    else{await zxP;const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
+    const F=['ean_13','ean_8','upc_a','upc_e'];
+    if(NATIVE){nativeTick(new BarcodeDetector({formats:F}),false)}
+    else if(await wP){nativeTick(new BarcodeDetectionAPI.BarcodeDetector({formats:F}),true)}
+    else{await loadZx();const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
       zxR=new ZXing.MultiFormatReader();zxR.setHints(hints);zxTick()}
   }catch(err){$('scanMsg').textContent='Kamera nicht verfügbar. Erlaube den Kamerazugriff im Browser oder such das Produkt per Name.'}};
 let torchOn=false;
