@@ -69,6 +69,53 @@
 .kprev .kfeed{margin:0 0 10px}
 #cVid{width:100%;border-radius:14px;max-height:280px;margin:8px 0;background:#000}
 .plist{display:grid;gap:8px}.plist button{background:var(--card2);color:var(--ink);text-align:left;border-radius:14px;padding:14px;font-weight:600}
+
+/* home tracker */
+#rail{display:grid!important;gap:12px;margin:0!important;padding:0!important;overflow:visible!important}
+#rail>*{width:auto!important}
+#trainCard.trk{background:var(--grad)!important;border:0!important;color:#fff;padding:18px!important}
+.trk small,.trk .note{color:#ffffffcc!important}
+.trk .tk-lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.trk .tk-day{font-family:Archivo,Inter,sans-serif;font-weight:900;font-size:clamp(26px,8vw,34px);line-height:1.05;margin:4px 0 6px}
+.trk .tk-ex{font-size:14px;opacity:.9;margin:0 0 14px}
+.trk .tk-go{width:100%;background:#fff!important;color:#111!important;font-weight:800;min-height:52px;font-size:17px;border-radius:16px}
+.trk .tk-days{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}
+.trk .tk-days button{flex:none;background:#ffffff26;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;min-height:34px}
+.trk .tk-days button[aria-pressed=true]{background:#fff;color:#111}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.quick button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:18px;min-height:78px;display:grid;justify-items:center;align-content:center;gap:6px;font-size:13px;font-weight:600;padding:8px 4px}
+.quick svg{width:26px;height:26px;fill:none;stroke:var(--hot);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.quick span{line-height:1.15;text-align:center}
+/* guided workout */
+#wo{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#wo[hidden]{display:none}
+.wo-top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+.wo-top div{text-align:center;display:grid}.wo-top b{font-size:16px}.wo-top small{color:var(--mut);font-variant-numeric:tabular-nums}
+.wo-x{width:44px;height:44px;border-radius:999px;background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.wo-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.wo-prog{display:flex;gap:4px;padding:0 16px}.wo-prog i{flex:1;height:4px;border-radius:4px;background:var(--line)}.wo-prog i.on{background:var(--hot)}.wo-prog i.dn{background:color-mix(in oklab,var(--hot) 55%,var(--line))}
+.wo-body{flex:1;overflow-y:auto;padding:18px 16px}
+.wo-body h2{font-family:Archivo,Inter,sans-serif;font-weight:900;font-size:clamp(28px,8.5vw,38px);line-height:1.05;margin:4px 0}
+.wo-body .mus{color:var(--mut);margin:0 0 6px}
+.wo-last{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;margin:12px 0}
+.wo-set{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 56px;gap:8px;align-items:center;margin:8px 0}
+.wo-set span{font-weight:700;color:var(--mut);font-size:14px}
+.wo-set input{min-height:56px;font-size:20px;font-weight:700;text-align:center;border-radius:14px}
+.wo-set .ck{height:56px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
+.wo-set .ck svg{width:26px;height:26px;fill:none;stroke:var(--mut);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wo-set.dn .ck{background:var(--hot);border-color:var(--hot)}.wo-set.dn .ck svg{stroke:#fff}
+.wo-set.dn input{opacity:.7}
+.wo-lab{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 56px;gap:8px;font-size:12px;color:var(--mut);text-align:center;margin-top:14px}
+.wo-add{background:none;color:var(--hot);font-weight:700;padding:10px 0;min-height:44px}
+.wo-rest{margin:0 16px 10px;background:var(--card);border-radius:20px;padding:14px;display:grid;gap:8px;text-align:center}
+.wo-rest small{color:var(--mut);font-weight:600}.wo-rest b{font-family:Archivo,Inter,sans-serif;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.wo-rbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.wo-rbar i{display:block;height:100%;background:var(--hot);width:100%;transition:width 1s linear}
+.wo-rbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wo-nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:10px 16px 14px}
+.wo-nav .btn{min-height:54px;font-size:16px}
+.wo-sum{text-align:center;padding-top:20px}.wo-sum .big{font-family:Archivo,Inter,sans-serif;font-weight:900;font-size:clamp(34px,10vw,48px);line-height:1.05;margin:10px 0}
+.wo-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}.wo-stats div{background:var(--card);border-radius:16px;padding:14px}.wo-stats b{display:block;font-size:26px;font-family:Archivo,Inter,sans-serif}
+.wo-pr{background:linear-gradient(135deg,#d98a00,#5a3200);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;text-align:left;font-weight:600}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -415,7 +462,16 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
   <div class="wrap">
     <div id="banner"></div>
     <div id="social"></div>
-    <div class="rail-h"><h2 class="sh">Dein Tag</h2><span class="note">wischen →</span></div>
+    <div class="rail-h"><h2 class="sh">Heute</h2><span class="note" id="todayLbl2"></span></div>
+    <div class="card trk" id="trainCard"></div>
+    <div class="quick" id="quick">
+      <button type="button" data-act="scan"><svg viewBox="0 0 24 24"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scannen</span></button>
+      <button type="button" data-act="food"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 7 0 8v10"/></svg><span>Essen</span></button>
+      <button type="button" data-act="weight"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 9a4 4 0 0 1 6 0l-2 3"/></svg><span>Gewicht</span></button>
+      <button type="button" data-act="checkin"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><span>Check-in</span></button>
+      <button type="button" data-act="plan"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><span>Trainingsplan</span></button>
+      <button type="button" data-act="stats"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg><span>Verlauf</span></button>
+    </div>
     <div class="rail" id="rail">
     <div class="card" id="foodCard">
       <div class="chead"><h3>Kalorien heute</h3><button class="btn hot" id="addFood">+ Essen</button></div>
@@ -482,6 +538,13 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <div class="crow"><label class="btn ghost cpick"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="cPickL">Foto / Video</span><input type="file" id="cFile" accept="image/*,video/mp4,video/quicktime,video/webm" hidden></label><span class="note" id="cCount">0/500</span><button class="btn hot" id="cBtn">Posten</button></div>
     <p class="err" id="cErr"></p>
   </form>
+</div>
+<div id="wo" hidden>
+  <div class="wo-top"><button type="button" class="wo-x" id="woX" aria-label="Training abbrechen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div><b id="woDay"></b><small id="woTime">0:00</small></div><span style="width:44px"></span></div>
+  <div class="wo-prog" id="woProg"></div>
+  <div class="wo-body" id="woBody"></div>
+  <div class="wo-rest" id="woRest" hidden><small>Pause</small><b id="woRestT">1:30</b><div class="wo-rbar"><i id="woRestBar"></i></div><div class="wo-rbtn"><button type="button" class="btn ghost" id="woRest30">+30 s</button><button type="button" class="btn ghost" id="woSkip">Weiter</button></div></div>
+  <div class="wo-nav" id="woNav"><button type="button" class="btn ghost" id="woPrev">Zurück</button><button type="button" class="btn hot" id="woNext">Nächste Übung</button></div>
 </div>
 <div id="planSheet" class="ovl" hidden>
   <div class="sheet"><div class="chead"><h3>In welchen Tag?</h3><button type="button" class="lnk" data-close>Abbrechen</button></div><div id="planDays" class="plist"></div></div>
@@ -687,7 +750,8 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </style>
 <section id="training" data-view="fort" data-sub="training">
   <div class="wrap">
-    <p class="sub">4 Übungen × 3 Sätze. Hör 1–2 Wiederholungen vor dem Muskelversagen auf. Schaffst du die obere Zahl, mehr Gewicht.</p>
+    <button type="button" class="btn hot" id="tGuided" style="width:100%;min-height:54px;margin:4px 0 14px">Geführt trainieren (mit Pausen-Timer)</button>
+    <p class="sub">Oder hier direkt eintragen: 4 Übungen × 3 Sätze. Hör 1–2 Wiederholungen vor dem Muskelversagen auf.</p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="days4"></div>
     <div id="planEdit" hidden></div>
@@ -1122,7 +1186,8 @@ function ring(pct,fg,bg,label,sub,lc){
   const r=42,L=2*Math.PI*r,p=Math.min(Math.max(pct,0),1);
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${bg}" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${fg}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="${sub?50:57}" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="900" font-size="22" fill="${lc||fg}">${label}</text>${sub?`<text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="${lc||fg}" opacity=".8">${sub}</text>`:''}</svg>`;
 }
-function renderHero(){
+function renderHero(){try{renderTrainCard()}catch(e){}
+
   const c=S.cfg,G=c.goal||'lose',n=Math.max(diff(today(),c.goalDate),0),L=latestW(),now=L?L.kg:c.startW;
   $('hello').textContent='Hey '+uname;
   if(G==='keep'){
@@ -1890,7 +1955,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-fab]');if(
   const a=f.dataset.fab;if(a==='post'){openCompose('post')}else if(a==='checkin'){openCompose('checkin')}
   else if(a==='food'){if(view!=='heute')setView('heute');$('addFood').click()}
   else if(a==='weight'){setView('gewicht');setTimeout(()=>$('wKg').focus(),100)}
-  else if(a==='train')setView('training')});
+  else if(a==='train'){const r=woLoad();if(r){WO=r;woOpen()}else woStart((plan().find(x=>x.id===woPick)||nextDay()).id)}});
 document.addEventListener('dblclick',async e=>{const im=e.target.closest('[data-dbl]');if(!im)return;const id=im.dataset.dbl,x=postsData.concat(uPosts,reelsData).find(p=>String(p.id)===id);
   const w=im.parentElement;w.insertAdjacentHTML('beforeend',`<div class="heartpop">${IC_HEART}</div>`);setTimeout(()=>{const hp=w.querySelector('.heartpop');if(hp)hp.remove()},800);
   if(x&&!x.liked){const b=document.querySelector(`[data-like="${id}"]`);if(b)b.click()}});
@@ -1923,6 +1988,96 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
   if(b.dataset.go==='chat'&&view==='chat'&&thr){closeThread();return}
   const a=ORDER.indexOf(view==='settings'||view==='fort'?'profil':view),c=ORDER.indexOf(b.dataset.go);setView(b.dataset.go,a<0||c<0?0:c>a?1:-1)});
 addEventListener('hashchange',()=>{if(!$('app').hidden)setView(location.hash.slice(1))});
+
+/* ===== home tracker + guided workout ===== */
+let woPick=null;
+function nextDay(){const w=lastWorkout(),p=plan();if(!w)return p[0];const i=p.findIndex(s=>s.id===w.day);return p[(i+1)%p.length]}
+function todayWorkouts(){return Object.values(S.workouts||{}).filter(w=>w.date===today())}
+function renderTrainCard(){const el=$('trainCard');if(!el||!S.cfg)return;
+  const lb=$('todayLbl2');if(lb)lb.textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
+  const run=woLoad();
+  if(run){el.innerHTML=`<span class="tk-lbl">Training läuft</span><p class="tk-day">${esc(run.n)}</p><p class="tk-ex">Übung ${run.i+1} von ${run.ex.length}</p><button type="button" class="btn tk-go" data-act="resume">Weitermachen</button>`;return}
+  const done=todayWorkouts();
+  if(done.length&&!woPick){const w=done[done.length-1],n=w.sets.reduce((a,b)=>a+b.filter(z=>z.kg||z.r).length,0);
+    el.innerHTML=`<span class="tk-lbl">Heute erledigt</span><p class="tk-day">${esc(w.n||'Training')}</p><p class="tk-ex">${n} Sätze · Morgen: ${esc(nextDay().n)}</p><div class="wo-rbtn"><button type="button" class="btn tk-go" data-act="checkin" style="font-size:15px">Check-in posten</button><button type="button" class="btn" data-act="again" style="background:#ffffff26;color:#fff;min-height:52px;border-radius:16px">Noch eins</button></div>`;return}
+  const s=plan().find(x=>x.id===woPick)||nextDay();
+  el.innerHTML=`<span class="tk-lbl">Heute dran</span><p class="tk-day">${esc(s.n)}</p><p class="tk-ex">${s.ex.map(e=>esc(e[0])).join(' · ')}</p>
+   <div class="tk-days">${plan().map(x=>`<button type="button" data-pick="${esc(x.id)}" aria-pressed="${x.id===s.id}">${esc(x.n)}</button>`).join('')}</div>
+   <button type="button" class="btn tk-go" data-act="start" data-day="${esc(s.id)}">Training starten</button>`}
+$('tGuided').onclick=()=>woStart(tab);
+$('trainCard').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){woPick=b.dataset.pick;renderTrainCard()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='scan'){$('addFood').click();setTimeout(()=>$('fScan').click(),80)}
+  else if(a==='food')$('addFood').click();
+  else if(a==='weight'){setView('gewicht');setTimeout(()=>$('wKg').focus(),120)}
+  else if(a==='checkin')openCompose('checkin');
+  else if(a==='plan'){setView('training');setTimeout(()=>{if($('planEdit').hidden)$('editPlan').click();$('planEdit').scrollIntoView({block:'start'});scrollBy(0,-20)},150)}
+  else if(a==='stats')setView('gewicht');
+  else if(a==='start')woStart(b.dataset.day);
+  else if(a==='resume'){WO=woLoad();if(WO)woOpen()}
+  else if(a==='again'){woPick=nextDay().id;renderTrainCard()}
+});
+
+let WO=null,woTick=null,restEnd=0,restDur=90;
+function woSave(){try{localStorage.setItem('cx_wo_'+me,JSON.stringify(WO))}catch(e){}}
+function woLoad(){try{const x=JSON.parse(localStorage.getItem('cx_wo_'+me)||'null');if(x&&Date.now()-x.start<6*36e5)return x}catch(e){}return null}
+function woClear(){try{localStorage.removeItem('cx_wo_'+me)}catch(e){}}
+function woStart(id){const s=plan().find(x=>x.id===id)||plan()[0],L=lastFor(s.id);
+  WO={day:s.id,n:s.n,ex:s.ex.map(e=>[e[0],e[1]||'']),i:0,start:Date.now(),
+    sets:s.ex.map((e,i)=>{const prev=L&&L.sets[i]?L.sets[i].filter(z=>z.kg||z.r):[];const k=Math.max(3,prev.length);
+      return Array.from({length:k},(_,j)=>{const p=prev[j]||prev[prev.length-1]||{};return {kg:p.kg||'',r:p.r||'',d:false}})})};
+  woSave();woOpen()}
+function woOpen(){$('wo').hidden=false;document.body.style.overflow='hidden';woRender();clearInterval(woTick);woTick=setInterval(woClock,1000);woClock()}
+function woCloseUI(){$('wo').hidden=true;document.body.style.overflow='';clearInterval(woTick);restEnd=0;renderTrainCard()}
+function mmss(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function woClock(){if(!WO)return;$('woTime').textContent=mmss((Date.now()-WO.start)/1000);
+  if(restEnd){const left=(restEnd-Date.now())/1000;$('woRestT').textContent=mmss(left);$('woRestBar').style.width=Math.max(0,left/restDur*100)+'%';
+    if(left<=0){restEnd=0;$('woRest').hidden=true;navigator.vibrate&&navigator.vibrate([200,100,200])}}}
+function woRender(){const i=WO.i,e=WO.ex[i],st=WO.sets[i],L=lastFor(WO.day),prev=L&&L.sets[i]?L.sets[i].filter(z=>z.kg||z.r):[];
+  $('woDay').textContent=WO.n;
+  $('woProg').innerHTML=WO.ex.map((_,j)=>`<i class="${j===i?'on':WO.sets[j].some(z=>z.d)?'dn':''}"></i>`).join('');
+  $('woBody').innerHTML=`<p class="note" style="margin:0">Übung ${i+1} von ${WO.ex.length}</p><h2>${esc(e[0])}</h2>${e[1]?`<p class="mus">${esc(e[1])}</p>`:''}
+   <div class="wo-last">${prev.length?'Letztes Mal: <b>'+prev.map(z=>esc(fmt(z.kg))+' kg × '+esc(z.r)).join(', ')+'</b><br><small class="note">Versuch heute 1 Wiederholung oder 2,5 kg mehr.</small>':'Erstes Mal. Nimm ein Gewicht, mit dem du 8–12 saubere Wiederholungen schaffst.'}</div>
+   <div class="wo-lab"><span></span><span>kg</span><span>Wdh.</span><span></span></div>
+   ${st.map((z,j)=>`<div class="wo-set${z.d?' dn':''}"><span>Satz ${j+1}</span><input type="number" inputmode="decimal" step="0.5" data-wk="${j}" value="${esc(z.kg)}" placeholder="kg" aria-label="Satz ${j+1} Gewicht"><input type="number" inputmode="numeric" data-wr="${j}" value="${esc(z.r)}" placeholder="Wdh." aria-label="Satz ${j+1} Wiederholungen"><button type="button" class="ck" data-wd="${j}" aria-label="Satz ${j+1} erledigt" aria-pressed="${z.d}"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></button></div>`).join('')}
+   <button type="button" class="wo-add" id="woAdd">+ Satz hinzufügen</button>`;
+  $('woPrev').disabled=i===0;$('woNext').textContent=i===WO.ex.length-1?'Training beenden':'Nächste Übung';$('woNav').hidden=false}
+$('woBody').addEventListener('input',e=>{const t=e.target,i=WO.i;if(t.dataset.wk!=null)WO.sets[i][+t.dataset.wk].kg=num(t.value)||'';if(t.dataset.wr!=null)WO.sets[i][+t.dataset.wr].r=parseInt(t.value)||'';woSave()});
+$('woBody').addEventListener('click',e=>{
+  if(e.target.closest('#woAdd')){const st=WO.sets[WO.i],l=st[st.length-1]||{};if(st.length<8)st.push({kg:l.kg||'',r:l.r||'',d:false});woSave();woRender();return}
+  const b=e.target.closest('[data-wd]');if(!b)return;const z=WO.sets[WO.i][+b.dataset.wd];
+  if(!z.d&&!(z.kg||z.r)){const row=b.closest('.wo-set');row.querySelector('input').focus();return}
+  z.d=!z.d;woSave();woRender();
+  if(z.d){restEnd=Date.now()+restDur*1000;$('woRest').hidden=false;woClock();navigator.vibrate&&navigator.vibrate(30)}});
+$('woRest30').onclick=()=>{restEnd+=30000;restDur+=30;woClock()};
+$('woSkip').onclick=()=>{restEnd=0;$('woRest').hidden=true};
+$('woPrev').onclick=()=>{if(WO.i>0){WO.i--;woSave();woRender();$('woBody').scrollTop=0}};
+$('woNext').onclick=()=>{if(WO.i<WO.ex.length-1){WO.i++;woSave();woRender();$('woBody').scrollTop=0;return}woFinish()};
+$('woX').onclick=()=>{if(!WO){woCloseUI();return}
+  if(!$('woNav').hidden&&WO.sets.some(s=>s.some(z=>z.d))&&!confirm('Training abbrechen? Erledigte Sätze gehen verloren. (Zum Speichern: bis zum Ende und „Training beenden“.)'))return;
+  WO=null;woClear();woCloseUI()};
+function woFinish(){
+  const sets=WO.sets.map(st=>st.filter(z=>z.d||(z.kg&&z.r)).map(z=>({kg:Number(z.kg)||0,r:Number(z.r)||0})));
+  if(!sets.flat().length){toast('Hak mindestens einen Satz ab.');return}
+  const prs=[];WO.ex.forEach((e,i)=>{const mx=Math.max(0,...sets[i].map(z=>z.kg));if(!mx)return;
+    let old=0;Object.values(S.workouts||{}).forEach(w=>{const j=(w.ex||[]).indexOf(e[0]);if(j>=0&&w.sets[j])w.sets[j].forEach(z=>{if(z.kg>old)old=z.kg})});
+    if(old&&mx>old)prs.push({ex:e[0],from:old,to:mx})});
+  const d=today(),s=plan().find(x=>x.id===WO.day)||{n:WO.n,ex:WO.ex};
+  put('workouts',d+'-'+WO.day+'-'+Date.now(),{date:d,day:WO.day,n:WO.n,ex:WO.ex.map(e=>e[0]),sets});
+  if(habits().some(x=>x.k==='gym'))track(()=>{const x={...(S.checks[d]||{}),gym:true};S.checks[d]=x;put('checks',d,x)});
+  post('train',`hat ${WO.n} trainiert`);
+  const n=sets.flat().length,vol=Math.round(sets.flat().reduce((a,z)=>a+z.kg*z.r,0)),min=Math.round((Date.now()-WO.start)/6e4);
+  const fin={...WO,prs};WO=null;woClear();clearInterval(woTick);restEnd=0;$('woRest').hidden=true;$('woNav').hidden=true;$('woProg').innerHTML='';
+  $('woBody').innerHTML=`<div class="wo-sum"><span class="klab" style="background:var(--hot);color:#fff">Erledigt</span><p class="big">${esc(fin.n)}<br>geschafft.</p>
+   <div class="wo-stats"><div><b>${n}</b><small class="note">Sätze</small></div><div><b>${min} min</b><small class="note">Dauer</small></div><div><b>${vol.toLocaleString('de-AT')} kg</b><small class="note">bewegt</small></div><div><b>${streak()}</b><small class="note">Tage Streak</small></div></div>
+   ${prs.map(p=>`<div class="wo-pr">Neuer PR: ${esc(p.ex)} ${esc(fmt(p.from))} → ${esc(fmt(p.to))} kg</div>`).join('')}
+   <button type="button" class="btn hot" id="woPost" style="width:100%;min-height:54px;margin-top:12px">Als Check-in posten</button>
+   ${prs.length?`<button type="button" class="btn ghost" id="woPostPr" style="width:100%;min-height:50px;margin-top:8px">PR posten</button>`:''}
+   <button type="button" class="btn ghost" id="woDone" style="width:100%;min-height:50px;margin-top:8px">Fertig</button></div>`;
+  $('woDone').onclick=()=>{woCloseUI();renderTraining();renderChecks();renderHero();renderCyborg()};
+  $('woPost').onclick=()=>{woCloseUI();renderTraining();renderChecks();renderHero();openCompose('checkin')};
+  if(prs.length)$('woPostPr').onclick=()=>{woCloseUI();openCompose('pr');const p=prs[0];$('prEx').value=p.ex;$('prFrom').value=p.from;$('prTo').value=p.to};
+  renderTraining();renderChecks();renderCyborg()}
 /* swipe between main pages */
 let sw=null;
 $('app').addEventListener('touchstart',e=>{const t=e.touches[0];
