@@ -73,7 +73,7 @@
 /* home tracker */
 #rail{display:grid!important;gap:12px;margin:0!important;padding:0!important;overflow:visible!important}
 #rail>*{width:auto!important}
-#trainCard.trk{background:var(--grad)!important;border:0!important;color:#fff;padding:18px!important}
+#trainCard.trk,#todayTr.trk{background:var(--grad)!important;border:0!important;color:#fff;padding:18px!important}
 .trk small,.trk .note{color:#ffffffcc!important}
 .trk .tk-lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
 .trk .tk-day{font-family:Archivo,Inter,sans-serif;font-weight:900;font-size:clamp(26px,8vw,34px);line-height:1.05;margin:4px 0 6px}
@@ -230,6 +230,12 @@
 
 .wkh .lnk,.coach .wkh .lnk{background:none!important;color:var(--hot)!important;padding:4px 0!important;min-height:auto!important;font-weight:700;border:0!important;box-shadow:none!important}
 .dpick button{padding:0!important;white-space:nowrap;font-size:14px}
+
+.tk-two{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.tk-alt{background:#ffffff26!important;color:#fff!important;min-height:52px;border-radius:16px;font-weight:700}
+#todayTr{margin-top:12px}
+.trlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.trlinks .btn{min-height:44px}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -918,15 +924,15 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
   <div class="wrap">
     <div class="thd"><h2>Training</h2><span class="note" id="trStreak"></span></div>
     <div class="card wk" id="weekCard"></div>
-    <div class="card coach" id="coachCard"></div>
-    <button type="button" class="btn hot" id="tGuided" style="width:100%;min-height:54px;margin:4px 0 14px">Geführt trainieren (mit Pausen-Timer)</button>
-    <p class="sub">Oder hier direkt eintragen: 4 Übungen × 3 Sätze. Hör 1–2 Wiederholungen vor dem Muskelversagen auf.</p>
+    <div class="card coach" id="coachCard" hidden></div>
+    <div class="card trk" id="todayTr"></div>
+    <div class="trlinks"><button type="button" class="btn ghost" id="editPlan">Plan bearbeiten</button><button type="button" class="btn ghost" data-coach>Coach</button></div>
+    <div id="planEdit" hidden></div>
+    <div id="manualW" hidden><button type="button" id="tGuided" hidden></button>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="days4"></div>
-    <div id="planEdit" hidden></div>
     <button class="btn hot" id="saveW" style="width:100%">Training speichern</button>
-    <button class="btn ghost" id="editPlan" style="width:100%;margin-top:8px">Trainingsplan bearbeiten</button>
-    <p id="saveMsg"></p>
+    <p id="saveMsg"></p></div>
     <h3 style="font-size:19px;margin-top:10px">Letzte Trainings</h3>
     <ul class="hist" id="hist"></ul>
   </div>
@@ -1432,7 +1438,7 @@ $('wForm').addEventListener('submit',e=>{
 });
 $('wList').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;del('weights',b.dataset.d);renderWeights();renderHero()});
 
-function lastFor(dayId){const k=Object.keys(S.workouts).filter(i=>S.workouts[i].day===dayId).sort();return k.length?S.workouts[k[k.length-1]]:null}
+function lastFor(dayId){const k=Object.keys(S.workouts).filter(i=>S.workouts[i].day===dayId&&(S.workouts[i].sets||[]).some(s=>s.length)).sort();return k.length?S.workouts[k[k.length-1]]:null}
 const plan=()=>S.cfg&&S.cfg.split&&S.cfg.split.length?S.cfg.split:SPLIT;
 function renderTraining(){if($('trStreak'))$('trStreak').textContent=streak()+' Tage Streak';try{renderWeek();renderCoach()}catch(e){}
   if(!plan().some(s=>s.id===tab))tab=plan()[0].id;
@@ -1442,7 +1448,7 @@ function renderTraining(){if($('trStreak'))$('trStreak').textContent=streak()+' 
     return `<div class="ex"><h3>${esc(e[0])}</h3><p class="mus">${esc(e[1])}</p><p class="last">${prev.length?'Letztes Mal: <b>'+prev.map(z=>esc(fmt(z.kg))+'×'+esc(z.r)).join(', ')+'</b>':'Noch kein Eintrag'}</p>`+
     [0,1,2].map(j=>{const p=prev[j]||{};return `<div class="set"><span>Satz ${j+1}</span><input type="number" inputmode="decimal" step="0.5" id="w-${s.id}-${i}-${j}-kg" placeholder="${p.kg?esc(fmt(p.kg))+' kg':'kg'}" aria-label="${esc(e[0])} Satz ${j+1} Gewicht"><input type="number" inputmode="numeric" id="w-${s.id}-${i}-${j}-r" placeholder="${p.r?esc(p.r)+' Wdh.':'Wdh.'}" aria-label="${esc(e[0])} Satz ${j+1} Wiederholungen"></div>`}).join('')+`</div>`}).join('')+`</div>`}).join('');
   const k=Object.keys(S.workouts).sort().reverse().slice(0,6);
-  $('hist').innerHTML=k.map(i=>{const w=S.workouts[i],s=plan().find(x=>x.id===w.day),n=w.sets.reduce((a,b)=>a+b.filter(z=>z.kg||z.r).length,0);return `<li><b>${esc(fd(w.date))}</b> · ${s?esc(s.n):''} · ${n} Sätze</li>`}).join('')||'<li class="note">Noch kein Training gespeichert.</li>';
+  $('hist').innerHTML=k.map(i=>{const w=S.workouts[i],s=plan().find(x=>x.id===w.day),n=w.sets.reduce((a,b)=>a+b.filter(z=>z.kg||z.r).length,0);return `<li><b>${esc(fd(w.date))}</b> · ${s?esc(s.n):esc(w.n||'')} · ${w.quick?'erledigt':n+' Sätze'}</li>`}).join('')||'<li class="note">Noch kein Training gespeichert.</li>';
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;
   document.querySelectorAll('[data-day]').forEach(el=>el.hidden=el.dataset.day!==tab);
@@ -2240,6 +2246,11 @@ $('tEdit').addEventListener('submit',async e=>{e.preventDefault();const t=teams[
   const {error}=await sb.rpc('update_team',{p_team:t.id,p_name:$('teName').value,p_public:tePub,p_desc:$('teDesc').value,p_city:$('teCity').value});
   if(error){$('teErr').textContent=error.message;return}$('tEditSheet').hidden=true;loadTeams()});
 
+
+function quickDone(id){const s=plan().find(x=>x.id===id)||plan()[0],d=today();
+  put('workouts',d+'-'+s.id+'-'+Date.now(),{date:d,day:s.id,n:s.n,ex:s.ex.map(e=>e[0]),sets:[],quick:true});
+  if(habits().some(x=>x.k==='gym'))track(()=>{const x={...(S.checks[d]||{}),gym:true};S.checks[d]=x;put('checks',d,x)});
+  post('train',`hat ${s.n} trainiert`);woPick=null;renderTraining();renderChecks();renderHero();renderCyborg();toast(`${s.n} als erledigt markiert`)}
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const wdOf=d=>(parse(d).getDay()+6)%7;
@@ -2294,19 +2305,20 @@ $('cGen').addEventListener('click',async e=>{const b=e.target.closest('[data-gd]
 let woPick=null;
 function nextDay(){const w=lastWorkout(),p=plan();if(!w)return p[0];const i=p.findIndex(s=>s.id===w.day);return p[(i+1)%p.length]}
 function todayWorkouts(){return Object.values(S.workouts||{}).filter(w=>w.date===today())}
-function renderTrainCard(){const el=$('trainCard');if(!el||!S.cfg)return;
+function renderTrainCard(){if($('todayTr'))renderTrainInto($('todayTr'));const el=$('trainCard');if(!el||!S.cfg)return;renderTrainInto(el)}
+function renderTrainInto(el){if(!S.cfg)return;
   const lb=$('todayLbl2');if(lb)lb.textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
   const run=woLoad();
   if(run){el.innerHTML=`<span class="tk-lbl">Training läuft</span><p class="tk-day">${esc(run.n)}</p><p class="tk-ex">Übung ${run.i+1} von ${run.ex.length}</p><button type="button" class="btn tk-go" data-act="resume">Weitermachen</button>`;return}
   const done=todayWorkouts();
   if(done.length&&!woPick){const w=done[done.length-1],n=w.sets.reduce((a,b)=>a+b.filter(z=>z.kg||z.r).length,0);
-    el.innerHTML=`<span class="tk-lbl">Heute erledigt</span><p class="tk-day">${esc(w.n||'Training')}</p><p class="tk-ex">${n} Sätze · Morgen: ${esc(nextDay().n)}</p><div class="wo-rbtn"><button type="button" class="btn tk-go" data-act="checkin" style="font-size:15px">Check-in posten</button><button type="button" class="btn" data-act="again" style="background:#ffffff26;color:#fff;min-height:52px;border-radius:16px">Noch eins</button></div>`;return}
+    el.innerHTML=`<span class="tk-lbl">Heute erledigt</span><p class="tk-day">${esc(w.n||'Training')}</p><p class="tk-ex">${n?n+' Sätze · ':''}Als Nächstes: ${esc((weekStatus().open[0]||nextDay()).n)}</p><div class="wo-rbtn"><button type="button" class="btn tk-go" data-act="checkin" style="font-size:15px">Check-in posten</button><button type="button" class="btn" data-act="again" style="background:#ffffff26;color:#fff;min-height:52px;border-radius:16px">Noch eins</button></div>`;return}
   const wst=weekStatus(),s=plan().find(x=>x.id===woPick)||wst.open[0]||nextDay();
   el.innerHTML=`<span class="tk-lbl">${wst.isDay?'Heute Trainingstag':'Heute Ruhetag · freiwillig'}${wst.open.length>1?' · '+wst.open.length+' offen':''}</span><p class="tk-day">${esc(s.n)}</p><p class="tk-ex">${s.ex.length} Übungen · ca. ${s.ex.length*12} min</p>
    <div class="tk-days">${plan().map(x=>`<button type="button" data-pick="${esc(x.id)}" aria-pressed="${x.id===s.id}">${esc(x.n)}</button>`).join('')}</div>
-   <button type="button" class="btn tk-go" data-act="start" data-day="${esc(s.id)}">Training starten</button>`}
+   <div class="tk-two"><button type="button" class="btn tk-go" data-act="start" data-day="${esc(s.id)}">Training starten</button><button type="button" class="btn tk-alt" data-act="quickdone" data-day="${esc(s.id)}">Schon erledigt</button></div>`}
 $('tGuided').onclick=()=>woStart(tab);
-$('trainCard').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){woPick=b.dataset.pick;renderTrainCard()}});
+['trainCard','todayTr'].forEach(i=>$(i).addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){woPick=b.dataset.pick;renderTrainCard();renderCoach()}}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='scan'){$('addFood').click();setTimeout(()=>$('fScan').click(),80)}
   else if(a==='food'){curMeal=null;openFoodSheet()}
@@ -2316,6 +2328,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='plan'){setView('training');setTimeout(()=>{if($('planEdit').hidden)$('editPlan').click();$('planEdit').scrollIntoView({block:'start'});scrollBy(0,-20)},150)}
   else if(a==='stats')setView('gewicht');
   else if(a==='start')woStart(b.dataset.day);
+  else if(a==='quickdone')quickDone(b.dataset.day);
   else if(a==='resume'){WO=woLoad();if(WO)woOpen()}
   else if(a==='again'){woPick=nextDay().id;renderTrainCard()}
 });
