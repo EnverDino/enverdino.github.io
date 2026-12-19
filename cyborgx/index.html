@@ -7,8 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cyborg X">
 <title>Cyborg X</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Archivo;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:700;font-display:swap;src:url(fonts/archivo-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:900;font-display:swap;src:url(fonts/archivo-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
@@ -53,10 +59,12 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block}
       <label><span id="aUserLbl">E-Mail oder Benutzername</span><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label>Passwort<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
       <label class="tog" id="aAgeL" hidden style="color:var(--ink)"><input type="checkbox" id="aAge"> Ich bin mindestens 16 Jahre alt</label>
+      <label class="tog" id="aConL" hidden style="color:var(--ink);align-items:flex-start"><input type="checkbox" id="aCon" style="margin-top:2px"> <span>Ich willige ein, dass Cyborg X meine Gesundheitsdaten (Gewicht, Größe, Ernährung, Training) für die App verarbeitet. Widerruf jederzeit durch Löschen des Kontos. Mehr in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
       <button class="btn hot" type="submit" id="aBtn">Einloggen</button>
       <button class="swap" type="button" id="aSwap">Noch kein Konto? Registrieren</button>
       <p class="err" id="aErr"></p>
     </form>
+    <p style="margin-top:14px;font-size:14px"><a href="datenschutz.html" style="color:#fff">Datenschutzerklärung</a></p>
   </div>
 </main>
 
@@ -480,6 +488,23 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <div class="colors" id="colors"></div>
     </div>
     <div style="display:grid;gap:8px;margin-top:16px">
+      <div class="pcard" id="adminCard" hidden style="text-align:left">
+        <h3>Admin: Meldungen</h3>
+        <div id="adminList"></div>
+      </div>
+      <div class="pcard" style="text-align:left">
+        <h3>Konto & Daten</h3>
+        <p class="note"><a href="datenschutz.html" target="_blank" rel="noopener" style="color:var(--hot);font-weight:700">Datenschutzerklärung lesen</a></p>
+        <div style="display:grid;gap:8px">
+          <button class="btn ghost" id="exportBtn" style="background:var(--bg)">Meine Daten herunterladen</button>
+          <button class="btn ghost" id="delBtn" style="background:var(--bg);color:var(--bad)">Konto löschen</button>
+        </div>
+        <div id="delBox" hidden style="margin-top:10px">
+          <p style="margin:0 0 8px">Das löscht dein Konto mit <b>allen</b> Daten, Posts und Fotos endgültig. Das kann nicht rückgängig gemacht werden. Tippe zur Bestätigung deinen Benutzernamen ein:</p>
+          <div class="row"><label style="flex:1">Benutzername<input id="delName" autocapitalize="none"></label><button class="btn" id="delGo" style="background:var(--bad);color:#fff">Endgültig löschen</button></div>
+          <p class="err" id="delErr"></p>
+        </div>
+      </div>
       <button class="btn ghost" id="redo">Körper-Check neu machen</button>
       <button class="btn ghost" id="logout">Abmelden</button>
     </div>
@@ -573,7 +598,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 
 <main id="boot" style="min-height:100dvh;display:grid;place-items:center"><p class="note">Cyborg X lädt …</p></main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="lib/supabase.js"></script>
 <script>
 {
 const SB_URL='https://kuwypnqyksiwqwmrfppo.supabase.co';
@@ -635,7 +660,7 @@ const regionOpts=(sel,empty)=>(empty?`<option value="">${esc(empty)}</option>`:'
 
 /* ---------- auth ---------- */
 let signup=false;
-$('aSwap').onclick=()=>{signup=!signup;$('aNameL').hidden=!signup;$('aAgeL').hidden=!signup;$('aName').required=signup;$('aUserLbl').textContent=signup?'E-Mail':'E-Mail oder Benutzername';$('aUser').type=signup?'email':'text';$('aBtn').textContent=signup?'Konto erstellen':'Einloggen';$('aSwap').textContent=signup?'Schon ein Konto? Einloggen':'Noch kein Konto? Registrieren';$('aPass').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''};
+$('aSwap').onclick=()=>{signup=!signup;$('aNameL').hidden=!signup;$('aAgeL').hidden=!signup;$('aConL').hidden=!signup;$('aName').required=signup;$('aUserLbl').textContent=signup?'E-Mail':'E-Mail oder Benutzername';$('aUser').type=signup?'email':'text';$('aBtn').textContent=signup?'Konto erstellen':'Einloggen';$('aSwap').textContent=signup?'Schon ein Konto? Einloggen':'Noch kein Konto? Registrieren';$('aPass').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''};
 $('authForm').addEventListener('submit',async e=>{
   e.preventDefault();$('aErr').textContent='';
   const u=$('aUser').value.trim().toLowerCase(),name=$('aName').value.trim().toLowerCase(),password=$('aPass').value;
@@ -644,11 +669,12 @@ $('authForm').addEventListener('submit',async e=>{
     if(!/^[a-z0-9_.-]{3,20}$/.test(name)){$('aErr').textContent='Benutzername: 3–20 Zeichen, nur Buchstaben, Zahlen, _ . -';return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u)){$('aErr').textContent='Bitte eine gültige E-Mail eingeben.';return}
     if(!$('aAge').checked){$('aErr').textContent='Cyborg X ist ab 16 Jahren.';return}
+    if(!$('aCon').checked){$('aErr').textContent='Ohne Einwilligung zu den Gesundheitsdaten kann die App nicht funktionieren.';return}
   }else if(!u.includes('@'))email=u+'@'+DOMAIN;
   $('aBtn').disabled=true;
   try{
     if(signup){const {data:ok}=await sb.rpc('username_available',{p_name:name});if(ok===false)throw new Error('NAME_TAKEN')}
-    const r=signup?await sb.auth.signUp({email,password,options:{data:{username:name}}}):await sb.auth.signInWithPassword({email,password});
+    const r=signup?await sb.auth.signUp({email,password,options:{data:{username:name,consent_health:new Date().toISOString(),consent_version:'2026-12-19'}}}):await sb.auth.signInWithPassword({email,password});
     if(r.error)throw r.error;
     if(signup&&!r.data.session){const r2=await sb.auth.signInWithPassword({email,password});if(r2.error)throw r2.error}
     $('aPass').value='';
@@ -1197,6 +1223,35 @@ async function searchUsers(){const q=$('uQ').value.trim();if(!q){$('uList').inne
   hydrate($('uList'));}
 $('uForm').addEventListener('submit',e=>{e.preventDefault();searchUsers()});
 
+
+/* ---------- account, data, admin ---------- */
+$('exportBtn').onclick=async()=>{
+  $('exportBtn').disabled=true;const {data,error}=await sb.rpc('export_my_data');$('exportBtn').disabled=false;if(error){alertBox('Export fehlgeschlagen.');return}
+  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`cyborgx-daten-${uname}-${today()}.json`;document.body.appendChild(a);a.click();a.remove();
+};
+function alertBox(t){$('store').textContent=t}
+$('delBtn').onclick=()=>{$('delBox').hidden=!$('delBox').hidden};
+$('delGo').onclick=async()=>{
+  $('delErr').textContent='';if($('delName').value.trim().toLowerCase()!==uname){$('delErr').textContent='Benutzername stimmt nicht.';return}
+  $('delGo').disabled=true;
+  try{const {data:files}=await sb.storage.from('media').list(me,{limit:1000});if(files&&files.length)await sb.storage.from('media').remove(files.map(f=>me+'/'+f.name));
+    const {error}=await sb.rpc('delete_my_account');if(error)throw error;try{localStorage.clear()}catch(e){}await sb.auth.signOut();location.hash='';}
+  catch(err){$('delErr').textContent='Löschen fehlgeschlagen. Bitte nochmal versuchen.';$('delGo').disabled=false}
+};
+async function loadAdmin(){
+  const {data:isA}=await sb.rpc('am_admin');$('adminCard').hidden=!isA;if(!isA)return;
+  const {data}=await sb.rpc('admin_reports');const list=data||[];
+  $('adminList').innerHTML=list.length?list.map(r=>`<div class="post" style="background:var(--bg)"><p class="note" style="margin:0">Gemeldet von @${esc(r.reporter)} · ${ago(r.created_at)} · ${esc(r.reason||'')}</p>
+    <p style="margin:6px 0"><b data-user="${esc(r.username)}" style="cursor:pointer">@${esc(r.username)}</b> <span class="note">(${esc(r.reports_on_user)} Meldungen gesamt)</span></p>
+    ${r.post_id?(r.post_text?`<p class="ptx">${esc(r.post_text)}</p>`:'')+(r.post_image?`<img class="pimg" data-p="${esc(r.post_image)}" alt="Gemeldetes Foto">`:''):(r.post_id===null?'<p class="note">Profil gemeldet (oder Post schon gelöscht)</p>':'')}
+    <div class="pmenu"><button data-adm="dismiss" data-rid="${esc(r.id)}">Ok, nichts tun</button>${r.post_id?`<button data-adm="delete_post" data-rid="${esc(r.id)}">Post löschen</button>`:''}<button data-adm="ban" data-rid="${esc(r.id)}" style="color:var(--bad)">Nutzer sperren</button></div></div>`).join(''):'<p class="note">Keine offenen Meldungen. 👍</p>';
+  hydrate($('adminList'));
+}
+$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;
+  if(b.dataset.adm==='ban'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich sperren? (löscht alle Posts)';return}
+  b.disabled=true;const {data}=await sb.rpc('admin_resolve',{p_report:Number(b.dataset.rid),p_action:b.dataset.adm});
+  if(data)await sb.storage.from('media').remove([data]);loadAdmin()});
 /* ---------- menu ---------- */
 const VIEWS=['heute','gewicht','training','team','profil','user'];
 let view='heute';
@@ -1208,7 +1263,7 @@ function setView(v){
   scrollTo(0,0);
   if(v==='gewicht')requestAnimationFrame(drawChart);
   if(v==='team'){loadTeams();if(!$('tFeed').hidden)loadPosts()}
-  if(v==='profil')openMine();
+  if(v==='profil'){openMine();loadAdmin()}
 }
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)setView(b.dataset.go)});
 addEventListener('hashchange',()=>{if(!$('app').hidden)setView(location.hash.slice(1))});
