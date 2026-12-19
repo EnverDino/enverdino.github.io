@@ -116,6 +116,10 @@
 .wo-sum{text-align:center;padding-top:20px}.wo-sum .big{font-family:Archivo,Inter,sans-serif;font-weight:900;font-size:clamp(34px,10vw,48px);line-height:1.05;margin:10px 0}
 .wo-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}.wo-stats div{background:var(--card);border-radius:16px;padding:14px}.wo-stats b{display:block;font-size:26px;font-family:Archivo,Inter,sans-serif}
 .wo-pr{background:linear-gradient(135deg,#d98a00,#5a3200);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;text-align:left;font-weight:600}
+
+.lpct{margin:2px 0 4px;font-weight:700;font-size:14px}
+.lpct.bad,#status.bad{background:rgba(0,0,0,.35);display:inline-block;padding:4px 10px;border-radius:10px}
+.tiles b{font-size:clamp(18px,5.6vw,24px)!important;white-space:nowrap}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -447,12 +451,13 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <h1 id="hello">Hey</h1>
       <div class="prog">
         <div class="ring" id="pRing"></div>
-        <div><span class="big" id="lost">0 kg</span><p id="lostOf"></p><p id="status"></p></div>
+        <div><span class="big" id="lost">0 kg</span><p id="lostPct" class="lpct"></p><p id="lostOf"></p><p id="status"></p></div>
       </div>
       <div class="tiles">
+        <button data-jump2="gewicht"><b id="nowW">–</b><small>Aktuell</small></button>
+        <button data-jump2="gewicht"><b id="weekD">–</b><small>7 Tage</small></button>
         <button data-jump="checksCard"><b id="streak">0</b><small>Tage Streak</small></button>
-        <button data-jump="teamCard"><b id="tflame">–</b><small>Team-Flamme</small></button>
-        <button data-jump2="gewicht"><b id="daysLeft">–</b><small id="dlLbl">Tage bis Ziel</small></button>
+        <span hidden><b id="tflame"></b><b id="daysLeft"></b><small id="dlLbl"></small></span>
       </div>
     </div>
   </div>
@@ -1197,15 +1202,24 @@ function renderHero(){try{renderTrainCard()}catch(e){}
     $('status').textContent=Math.abs(dv)<=1.5?'Im Bereich':'Außerhalb ±1,5 kg · Kalorien prüfen';
     $('daysLeft').textContent=totalDone();$('dlLbl').textContent='Tage gesamt';
   }else{
-    const total=Math.max(Math.abs(c.goalW-c.startW),0.1),prog=G==='gain'?now-c.startW:c.startW-now,pct=Math.min(Math.max(prog,0)/total,1);
-    $('pRing').innerHTML=ring(pct,'#ffffff','rgba(0,0,0,.2)',Math.round(pct*100)+'%','zum Ziel','#ffffff');
-    $('lost').textContent=fmt(Math.max(prog,0))+(G==='gain'?' kg drauf':' kg runter');
+    const total=Math.max(Math.abs(c.goalW-c.startW),0.1),prog=G==='gain'?now-c.startW:c.startW-now,pct=Math.min(prog/total,1),bad=prog<-0.05;
+    const bodyPct=(now-c.startW)/c.startW*100,sgn=v=>(v>0?'+':v<0?'−':'±')+fmt(Math.abs(Math.round(v*10)/10));
+    $('pRing').innerHTML=ring(Math.max(pct,0),'#ffffff','rgba(0,0,0,.2)',(bad?'−':'')+Math.round(Math.abs(pct)*100)+'%','zum Ziel','#ffffff');
+    $('lost').textContent=bad?(G==='gain'?sgn(now-c.startW)+' kg':sgn(now-c.startW)+' kg'):fmt(Math.max(prog,0))+(G==='gain'?' kg drauf':' kg runter');
+    $('lostPct').textContent=`${sgn(bodyPct)} % seit Start (${fmt(c.startW)} kg)`;
+    $('lostPct').classList.toggle('bad',bad);
     const reached=G==='gain'?now>=c.goalW:now<=c.goalW;
-    $('lostOf').textContent=reached?'Ziel '+fmt(c.goalW)+' kg erreicht':`noch ${fmt(Math.abs(c.goalW-now))} kg bis ${fmt(c.goalW)} kg`;
+    $('lostOf').textContent=reached?'Ziel '+fmt(c.goalW)+' kg erreicht':`noch ${fmt(Math.abs(c.goalW-now))} kg bis ${fmt(c.goalW)} kg · ${n} Tage`;
     let st;if(reached)st='Stark. Neues Ziel unter Profil setzen.';
+    else if(bad)st=G==='gain'?'Falsche Richtung: mehr essen, mehr Protein':'Falsche Richtung: Kalorien prüfen';
     else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Du bist im Plan':'Leicht hinter Plan · dranbleiben'}
-    $('status').textContent=st;$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
+    $('status').textContent=st;$('status').classList.toggle('bad',bad);$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
   }
+  {const ks=Object.keys(S.weights).sort();$('nowW').textContent=ks.length?fmt(now)+' kg':'–';
+    let wd='–';if(ks.length>1){const last=ks[ks.length-1],ref=addDays(last,-7);let base=null;for(const k of ks){if(k<=ref)base=k}if(!base)base=ks[0];
+      if(base!==last){const d=Math.round((S.weights[last].kg-S.weights[base].kg)*10)/10;wd=(d>0?'+':d<0?'−':'±')+fmt(Math.abs(d))+' kg';
+        const good=G==='gain'?d>=0:G==='keep'?Math.abs(d)<=1:d<=0;$('weekD').dataset.good=good?'1':'0'}}
+    $('weekD').textContent=wd}
   $('streak').textContent=streak();
   let fl=null;teams.forEach(t=>{const f=teamFlame(t);if(f&&(fl==null||f.n>fl))fl=f.n});$('tflame').textContent=fl==null?'–':fl;
 }
