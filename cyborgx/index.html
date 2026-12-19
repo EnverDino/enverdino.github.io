@@ -276,6 +276,23 @@
 .whs span{color:var(--mut);font-weight:700;font-size:13px}
 .whs input{min-height:44px;text-align:center;font-weight:700}
 .whs .x{background:none;color:var(--mut);width:40px;height:40px}
+
+#hero .sum{cursor:pointer}
+.hwrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;position:relative;z-index:1;flex-wrap:wrap}
+.hw-add{background:#fff;color:#111;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px}
+.hw-add.sat{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.hw-ok{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.hw-ok svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;background:rgba(0,0,0,.2);border-radius:50%;padding:2px}
+.hw-more{font-size:13px;font-weight:700;opacity:.85;display:flex;align-items:center;gap:4px}
+.hw-more::after{content:'';width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+.hw-f2{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%}
+.hw-f2 input{min-height:44px;background:rgba(0,0,0,.22)!important;border:0!important;color:#fff!important;font-size:18px;font-weight:700;border-radius:14px}
+.hw-f2 input::placeholder{color:#ffffffaa}
+.hw-go{background:#fff;color:#111;border-radius:14px;padding:0 16px;font-weight:800;min-height:44px}
+.wstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wstats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.wstats small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.wstats b{font-family:Archivo,Inter,sans-serif;font-size:18px;white-space:nowrap}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -614,6 +631,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
         <button data-jump="checksCard"><b id="streak">0</b><small>Tage Streak</small></button>
         <span hidden><b id="tflame"></b><b id="daysLeft"></b><small id="dlLbl"></small></span>
       </div>
+      <div class="hwrow" id="heroW"></div>
     </div>
   </div>
 </header>
@@ -626,7 +644,6 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <div class="card trk" id="trainCard"></div>
     <div class="rail" id="rail">
     <div class="card hk" id="homeKcal"></div>
-    <div class="card hw" id="homeW"></div>
     <div class="card" id="checksCard">
       <div class="chead"><h3>Häkchen</h3><span class="note" id="todayLbl"></span></div>
       <div class="checks" id="checks"></div>
@@ -929,14 +946,15 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </style>
 <section id="forthead" data-view="fort" style="padding-bottom:0">
   <div class="wrap">
-    <button class="lnk back" data-goto="profil">← Profil</button>
+    <button class="lnk back" id="fBack">← Zurück</button>
     <h2>Gewicht</h2>
     <div id="fTabs" hidden><button type="button" data-ft="gewicht" aria-pressed="true"></button></div>
   </div>
 </section>
 <section id="gewicht" data-view="fort" data-sub="gewicht">
   <div class="wrap">
-    <p class="sub">Jeden Samstag früh, nüchtern, nach dem Klo.</p>
+    <div class="wstats" id="wStats"></div>
+    <p class="sub" style="margin-top:14px">Am besten jeden Samstag früh, nüchtern, nach dem Klo.</p>
     <form class="row" id="wForm">
       <label>Datum<input type="date" id="wDate"></label>
       <label>Gewicht (kg)<input type="number" id="wKg" step="0.1" min="30" max="300" inputmode="decimal" placeholder="z. B. 101,2"></label>
@@ -1404,7 +1422,7 @@ function ring(pct,fg,bg,label,sub,lc){
   const r=42,L=2*Math.PI*r,p=Math.min(Math.max(pct,0),1);
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${bg}" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${fg}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="${sub?50:57}" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="900" font-size="22" fill="${lc||fg}">${label}</text>${sub?`<text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="${lc||fg}" opacity=".8">${sub}</text>`:''}</svg>`;
 }
-function renderHero(){try{renderTrainCard();renderHomeW();renderNavState()}catch(e){}
+function renderHero(){try{renderTrainCard();renderHeroW();renderNavState();renderWStats()}catch(e){}
 
   const c=S.cfg,G=c.goal||'lose',n=Math.max(diff(today(),c.goalDate),0),L=latestW(),now=L?L.kg:c.startW;
   $('hello').textContent='Hey '+uname;
@@ -2203,6 +2221,7 @@ function setView(v,dir){
   if(!VIEWS.includes(v))v='heute';
   if(view==='chat'&&v!=='chat'){clearInterval(thPoll);$('msgBar').hidden=true}
   if(view==='reels'&&v!=='reels')pauseReels();
+  if(v==='fort'&&view!=='fort')fPrev=view;
   view=v;
   document.querySelectorAll('#app [data-view]').forEach(el=>{const on=el.dataset.view===v&&(!el.dataset.sub||el.dataset.sub===fortSub);el.hidden=!on;if(on&&dir){el.style.setProperty('--vx',dir>0?'24px':'-24px');el.classList.remove('vin');void el.offsetWidth;el.classList.add('vin')}});
   const nv=v==='settings'||v==='fort'?'profil':v;
@@ -2303,8 +2322,7 @@ function renderHomeW(){const el=$('homeW');if(!el||!S.cfg)return;const ks=Object
   const ago=last?Math.round((parse(t)-parse(last))/864e5):null;
   el.innerHTML=`<div class="hw-row"><span><small>${sat?'Heute ist Wiegetag':'Gewicht'}</small><b class="hw-s">${last?`${esc(fmt(S.weights[last].kg))} kg <i>vor ${ago} ${ago===1?'Tag':'Tagen'}</i>`:'Noch kein Eintrag'}</b></span><button type="button" class="btn ghost sm" data-go3="gewicht">Verlauf</button></div>
    <form class="hw-f" id="hwForm"><input id="hwKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="${last?esc(fmt(S.weights[last].kg)):'kg'}" aria-label="Gewicht in kg"><button class="btn hot">Eintragen</button></form>`}
-document.addEventListener('submit',e=>{if(e.target.id!=='hwForm')return;e.preventDefault();const kg=num($('hwKg').value);if(!(kg>30&&kg<300))return;
-  put('weights',today(),{kg:Math.round(kg*10)/10});renderWeights();renderHero();toast(`${fmt(Math.round(kg*10)/10)} kg eingetragen`)});
+
 
 function renderNavState(){if(!S.cfg)return;const t=$('navTrain');if(t){let st=null;try{st=weekStatus()}catch(e){}
     t.classList.toggle('done',!!(st&&st.trainedToday));t.classList.toggle('due',!!(st&&st.isDay&&!st.trainedToday))}
@@ -2330,6 +2348,23 @@ $('whDel').onclick=()=>{const b=$('whDel');if(!b.dataset.sure){b.dataset.sure=1;
   if(w&&w.date===today()&&!Object.values(S.workouts).some(x=>x.date===today())&&habits().some(x=>x.k==='gym'))track(()=>{const x={...(S.checks[w.date]||{}),gym:false};S.checks[w.date]=x;put('checks',w.date,x)});
   $('whSheet').hidden=true;renderTraining();renderChecks();renderHero();renderCyborg();toast('Training gelöscht')};
 document.addEventListener('click',e=>{const v=e.target.closest('[data-wview]');if(v&&v.dataset.wview)openWh(v.dataset.wview)});
+
+/* ===== weight in hero + detail ===== */
+let fPrev='heute';
+function renderHeroW(){const el=$('heroW');if(!el||!S.cfg)return;const t=today(),has=S.weights[t],sat=new Date().getDay()===6;
+  el.innerHTML=has?`<span class="hw-ok"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg>Heute ${esc(fmt(has.kg))} kg</span><span class="hw-more">Details</span>`
+    :`<button type="button" class="hw-add${sat?' sat':''}" id="hwOpen">+ Gewicht${sat?' · Wiegetag':''}</button><span class="hw-more">Details</span>
+      <form class="hw-f2" id="hwForm" hidden><input id="hwKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="kg" aria-label="Gewicht in kg"><button class="hw-go">Eintragen</button></form>`}
+$('heroW').addEventListener('click',e=>{if(e.target.closest('#hwOpen')){e.stopPropagation();$('hwOpen').hidden=true;document.querySelector('#heroW .hw-more').hidden=true;$('hwForm').hidden=false;$('hwKg').focus();return}
+  if(e.target.closest('#hwForm'))e.stopPropagation()});
+document.addEventListener('submit',e=>{if(e.target.id!=='hwForm')return;e.preventDefault();const kg=num($('hwKg').value);if(!(kg>30&&kg<300))return;
+  put('weights',today(),{kg:Math.round(kg*10)/10});renderWeights();renderHero();toast(`${fmt(Math.round(kg*10)/10)} kg eingetragen`)});
+document.querySelector('#hero .sum').addEventListener('click',e=>{if(e.target.closest('button,input,form,[data-jump],[data-jump2]'))return;setView('gewicht')});
+$('fBack').onclick=()=>setView(fPrev||'heute');
+function renderWStats(){const el=$('wStats');if(!el||!S.cfg)return;const c=S.cfg,ks=Object.keys(S.weights).sort(),vals=ks.map(k=>S.weights[k].kg),now=vals.length?vals[vals.length-1]:c.startW;
+  const low=vals.length?Math.min(...vals):null,weeks=ks.length>1?Math.max((parse(ks[ks.length-1])-parse(ks[0]))/6048e5,1):null,per=weeks?(vals[vals.length-1]-vals[0])/weeks:null;
+  const sg=v=>(v>0?'+':v<0?'−':'±')+fmt(Math.abs(Math.round(v*10)/10));
+  el.innerHTML=[['Start',fmt(c.startW)+' kg'],['Aktuell',fmt(now)+' kg'],['Ziel',fmt(c.goalW)+' kg'],['Tiefster',low!=null?fmt(low)+' kg':'–'],['Gesamt',sg(now-c.startW)+' kg'],['Pro Woche',per!=null?sg(per)+' kg':'–']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const wdOf=d=>(parse(d).getDay()+6)%7;
