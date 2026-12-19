@@ -236,6 +236,18 @@
 #todayTr{margin-top:12px}
 .trlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
 .trlinks .btn{min-height:44px}
+
+.hk{grid-template-columns:1fr 1fr!important}
+.hk-btns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn.sm{min-height:42px;padding:0 12px;font-size:14px}
+.hw{padding:16px!important}
+.hw-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hw-row small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.hw-row b{font-family:Archivo,Inter,sans-serif;font-size:22px;font-weight:900}
+.hw-row b i,.hw-row span>i{display:block;font-style:normal;font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--mut)}
+.hw-row .hw-s i{display:inline}
+.hw-f{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.hw-f input{min-height:46px;font-size:18px;font-weight:700}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -584,13 +596,9 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <div id="social"></div>
     <div class="rail-h"><h2 class="sh">Heute</h2><span class="note" id="todayLbl2"></span></div>
     <div class="card trk" id="trainCard"></div>
-    <div class="quick q3" id="quick">
-      <button type="button" data-act="scan"><svg viewBox="0 0 24 24"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scannen</span></button>
-      <button type="button" data-act="weight"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 9a4 4 0 0 1 6 0l-2 3"/></svg><span>Gewicht</span></button>
-      <button type="button" data-act="checkin"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><span>Check-in</span></button>
-    </div>
     <div class="rail" id="rail">
-    <button type="button" class="card hk" id="homeKcal" data-go3="essen"></button>
+    <div class="card hk" id="homeKcal"></div>
+    <div class="card hw" id="homeW"></div>
     <div class="card" id="checksCard">
       <div class="chead"><h3>Häkchen</h3><span class="note" id="todayLbl"></span></div>
       <div class="checks" id="checks"></div>
@@ -1361,7 +1369,7 @@ function ring(pct,fg,bg,label,sub,lc){
   const r=42,L=2*Math.PI*r,p=Math.min(Math.max(pct,0),1);
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${bg}" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${fg}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="${sub?50:57}" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="900" font-size="22" fill="${lc||fg}">${label}</text>${sub?`<text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="${lc||fg}" opacity=".8">${sub}</text>`:''}</svg>`;
 }
-function renderHero(){try{renderTrainCard()}catch(e){}
+function renderHero(){try{renderTrainCard();renderHomeW()}catch(e){}
 
   const c=S.cfg,G=c.goal||'lose',n=Math.max(diff(today(),c.goalDate),0),L=latestW(),now=L?L.kg:c.startW;
   $('hello').textContent='Hey '+uname;
@@ -2189,7 +2197,7 @@ let curMeal=null;
 function mealByTime(ts){const d=new Date(ts||Date.now()),h=d.getHours()+d.getMinutes()/60;return h<10.5?'f':h<15?'m':h>=17&&h<21.5?'a':'s'}
 const mealOf=x=>x.m||mealByTime(x.ts);
 function renderHomeKcal(){const el=$('homeKcal');if(!el||!S.cfg)return;const c=S.cfg,t=tot(today()),left=c.kcal-t.k,G=c.goal||'lose';
-  el.innerHTML=`<span class="hk-l"><small>Kalorien</small><b>${left<0&&G!=='gain'?(-left).toLocaleString('de-AT')+' drüber':Math.max(left,0).toLocaleString('de-AT')+(G==='gain'?' noch':' übrig')}</b></span><span class="hk-r"><small>Protein</small><b>${Math.round(t.p)}<i>/${c.prot} g</i></b><span class="mbar"><i style="width:${Math.min(t.p/c.prot*100,100)}%"></i></span></span><span class="hk-go">Eintragen</span>`}
+  el.innerHTML=`<span class="hk-l" data-go3="essen"><small>Kalorien</small><b>${left<0&&G!=='gain'?(-left).toLocaleString('de-AT')+' drüber':Math.max(left,0).toLocaleString('de-AT')+(G==='gain'?' noch':' übrig')}</b></span><span class="hk-r"><small>Protein</small><b>${Math.round(t.p)}<i>/${c.prot} g</i></b><span class="mbar"><i style="width:${Math.min(t.p/c.prot*100,100)}%"></i></span></span><span class="hk-btns"><button type="button" class="btn ghost sm" data-act="scan">Scannen</button><button type="button" class="btn hot sm" data-go3="essen">Essen</button></span>`}
 function renderMeals(){if(!$('meals')||!S.cfg)return;const it=foodOf(today()),y=foodOf(addDays(today(),-1));
   $('eDate').textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
   $('meals').innerHTML=MEALS.map(([k,n])=>{const xs=it.map((x,i)=>({...x,i})).filter(x=>mealOf(x)===k),sum=xs.reduce((a,x)=>a+(+x.k||0),0),ys=y.filter(x=>mealOf(x)===k);
@@ -2251,6 +2259,16 @@ function quickDone(id){const s=plan().find(x=>x.id===id)||plan()[0],d=today();
   put('workouts',d+'-'+s.id+'-'+Date.now(),{date:d,day:s.id,n:s.n,ex:s.ex.map(e=>e[0]),sets:[],quick:true});
   if(habits().some(x=>x.k==='gym'))track(()=>{const x={...(S.checks[d]||{}),gym:true};S.checks[d]=x;put('checks',d,x)});
   post('train',`hat ${s.n} trainiert`);woPick=null;renderTraining();renderChecks();renderHero();renderCyborg();toast(`${s.n} als erledigt markiert`)}
+
+function renderHomeW(){const el=$('homeW');if(!el||!S.cfg)return;const ks=Object.keys(S.weights).sort(),t=today(),has=S.weights[t],sat=new Date().getDay()===6;
+  const last=ks.filter(k=>k<t).pop();
+  if(has){const d=last?Math.round((has.kg-S.weights[last].kg)*10)/10:null;
+    el.innerHTML=`<div class="hw-row"><span><small>Gewicht heute</small><b>${esc(fmt(has.kg))} kg</b>${d!=null?`<i>${d>0?'+':d<0?'−':'±'}${esc(fmt(Math.abs(d)))} kg zum letzten Mal</i>`:''}</span><button type="button" class="btn ghost sm" data-go3="gewicht">Verlauf</button></div>`;return}
+  const ago=last?Math.round((parse(t)-parse(last))/864e5):null;
+  el.innerHTML=`<div class="hw-row"><span><small>${sat?'Heute ist Wiegetag':'Gewicht'}</small><b class="hw-s">${last?`${esc(fmt(S.weights[last].kg))} kg <i>vor ${ago} ${ago===1?'Tag':'Tagen'}</i>`:'Noch kein Eintrag'}</b></span><button type="button" class="btn ghost sm" data-go3="gewicht">Verlauf</button></div>
+   <form class="hw-f" id="hwForm"><input id="hwKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="${last?esc(fmt(S.weights[last].kg)):'kg'}" aria-label="Gewicht in kg"><button class="btn hot">Eintragen</button></form>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='hwForm')return;e.preventDefault();const kg=num($('hwKg').value);if(!(kg>30&&kg<300))return;
+  put('weights',today(),{kg:Math.round(kg*10)/10});renderWeights();renderHero();toast(`${fmt(Math.round(kg*10)/10)} kg eingetragen`)});
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const wdOf=d=>(parse(d).getDay()+6)%7;
@@ -2406,7 +2424,7 @@ $('app').addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[
   const i=ORDER.indexOf(view);if(i<0)return;const j=dx<0?i+1:i-1;if(j>=0&&j<ORDER.length)setView(ORDER[j],dx<0?1:-1)},{passive:true});
 function renderBanner(){
   const d=new Date(),sat=d.getDay()===6,has=!!S.weights[today()];
-  $('banner').innerHTML=sat&&!has?'<div class="nudge"><span>Wiegetag: nüchtern wiegen</span><button data-go2="gewicht">Eintragen</button></div>':'';
+  $('banner').innerHTML='';
 }
 $('banner').addEventListener('click',e=>{if(e.target.closest('[data-go2]'))setView('gewicht')});
 function curW(){const L=latestW();return L?L.kg:S.cfg.startW}
