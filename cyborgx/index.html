@@ -118,7 +118,7 @@
 .wo-pr{background:linear-gradient(135deg,#d98a00,#5a3200);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;text-align:left;font-weight:600}
 
 .lpct{margin:2px 0 4px;font-weight:700;font-size:14px}
-.lpct.bad,#status.bad{background:rgba(0,0,0,.35);display:inline-block;padding:4px 10px;border-radius:10px}
+.lpct.bad{opacity:.9}
 .tiles b{font-size:clamp(18px,5.6vw,24px)!important;white-space:nowrap}
 </style>
 <style>
@@ -1211,7 +1211,7 @@ function renderHero(){try{renderTrainCard()}catch(e){}
     const reached=G==='gain'?now>=c.goalW:now<=c.goalW;
     $('lostOf').textContent=reached?'Ziel '+fmt(c.goalW)+' kg erreicht':`noch ${fmt(Math.abs(c.goalW-now))} kg bis ${fmt(c.goalW)} kg · ${n} Tage`;
     let st;if(reached)st='Stark. Neues Ziel unter Profil setzen.';
-    else if(bad)st=G==='gain'?'Falsche Richtung: mehr essen, mehr Protein':'Falsche Richtung: Kalorien prüfen';
+    else if(bad)st=G==='gain'?'Kurz runter, passiert. Etwas mehr essen und es geht wieder hoch.':'Kurz rauf, passiert jedem. Eine Woche dranbleiben und es geht wieder runter.';
     else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Du bist im Plan':'Leicht hinter Plan · dranbleiben'}
     $('status').textContent=st;$('status').classList.toggle('bad',bad);$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
   }
