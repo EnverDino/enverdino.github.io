@@ -277,6 +277,13 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 @keyframes scanl{0%,100%{transform:translateY(-40px)}50%{transform:translateY(40px)}}
 #scanMsg{position:absolute;top:calc(50% + min(26vw,120px));left:0;right:0;text-align:center;color:#fff;font-weight:600;padding:0 20px}
 #scanClose{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.15)!important;color:#fff;border-color:rgba(255,255,255,.3)}
+.tcal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
+.tday{aspect-ratio:1;border-radius:5px;background:var(--card2)}
+.tday.on{background:var(--grad)}
+.trow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.trow>b{font-weight:600;color:var(--mut)}
+.trow small{display:block;color:var(--mut);margin-top:2px}
+.uname .i{width:16px;height:16px;stroke:var(--mut);vertical-align:-2px}
 #foodSheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
 .sheet h3{font-size:22px;font-weight:900}
@@ -417,6 +424,13 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <label class="full">Name<input id="eName" maxlength="30" placeholder="z. B. Enver"></label>
       <label class="full">Bio<textarea id="eBio" maxlength="160" rows="3" placeholder="Was ist dein Ziel?"></textarea></label>
     </div>
+    <label class="tog" style="margin:4px 0 12px;color:var(--ink)"><input type="checkbox" id="ePriv"> <span><b>Privates Profil</b><br><small class="note">Nur Follower, die du annimmst, und dein Team sehen Posts, Training und Fortschritt.</small></span></label>
+    <label>Training im Profil zeigen</label>
+    <div class="opts" id="eTrain" style="margin-bottom:12px">
+      <button type="button" data-v="none"><span>Nichts</span><small>Kein Trainings-Kalender im Profil</small></button>
+      <button type="button" data-v="days"><span>Nur Tage</span><small>Wann du was trainiert hast, z. B. „Mo · Brust + Trizeps“</small></button>
+      <button type="button" data-v="full"><span>Mit Gewichten</span><small>Auch deine besten Sätze, z. B. „Bankdrücken 60×8“</small></button>
+    </div>
     <label>Gewicht im Profil zeigen</label>
     <div class="opts" id="eShow">
       <button type="button" data-v="none"><span>Nichts</span><small>Niemand sieht etwas zu deinem Gewicht</small></button>
@@ -444,6 +458,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
         <button type="button" class="btn ghost" id="fScan" aria-label="Barcode scannen"><svg class="i" viewBox="0 0 24 24"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button>
       </form>
       <div id="fResults"></div>
+      <button type="button" class="lnk" id="fNewBtn" style="background:none;color:var(--hot);font-weight:700;padding:0;min-height:40px">Produkt fehlt? Für alle eintragen</button>
       <div class="mchips" id="fRecent"></div>
       <details class="fman"><summary>Eigene Werte eingeben</summary>
         <form id="foodForm">
@@ -464,7 +479,23 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <label>Menge (g oder ml)<input id="aG" type="number" inputmode="decimal" min="1" max="3000" value="100"></label>
       <div class="mchips" id="aChips"></div>
       <button class="btn hot" id="aAdd" style="width:100%;margin-top:8px">Hinzufügen</button>
+      <button type="button" class="lnk" id="aRep" hidden style="background:none;color:var(--mut);padding:0;min-height:40px;margin-top:6px">Werte falsch? Melden</button>
     </div>
+    <form id="fStepNew" hidden>
+      <button type="button" class="lnk back" id="fBackN">← Zurück</button>
+      <h3 style="font-size:20px;margin:4px 0">Neues Produkt</h3>
+      <p class="note" style="margin:0 0 10px">Werte von der Packung, pro 100 g. Danach finden es alle Cyborg-X-Nutzer.</p>
+      <div class="form">
+        <label class="full">Barcode (optional)<input id="nCode" inputmode="numeric" maxlength="14" placeholder="z. B. 9001234567890"></label>
+        <label class="full">Produktname<input id="nName" maxlength="60" required placeholder="z. B. Skyr Natur"></label>
+        <label class="full">Marke<input id="nBrand" maxlength="40" placeholder="z. B. Spar"></label>
+        <label>kcal pro 100 g<input id="nK" type="number" inputmode="decimal" min="0" max="900" step="0.1" required></label>
+        <label>Protein pro 100 g<input id="nP" type="number" inputmode="decimal" min="0" max="100" step="0.1"></label>
+        <label class="full">Portion in g (optional)<input id="nS" type="number" inputmode="decimal" min="1" max="2000"></label>
+      </div>
+      <p class="err" id="nErr"></p>
+      <button class="btn hot" style="width:100%">Für alle speichern</button>
+    </form>
   </div>
 </div>
 <div id="scanBox" hidden>
@@ -660,6 +691,8 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <div class="pcard" id="adminCard" hidden style="text-align:left">
         <h3>Admin: Meldungen</h3>
         <div id="adminList"></div>
+        <h3 style="margin-top:16px">Gemeldete Lebensmittel</h3>
+        <div id="adminFoods"></div>
       </div>
       <div class="pcard" style="text-align:left">
         <h3>Konto & Daten</h3>
@@ -1089,7 +1122,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!
 $('saveW').addEventListener('click',()=>{
   const s=plan().find(x=>x.id===tab),sets=s.ex.map((e,i)=>[0,1,2].map(j=>({kg:num($(`w-${tab}-${i}-${j}-kg`).value)||0,r:parseInt($(`w-${tab}-${i}-${j}-r`).value)||0})));
   if(!sets.flat().some(z=>z.kg||z.r)){$('saveMsg').textContent='Trag zuerst mindestens einen Satz ein.';return}
-  const d=today();put('workouts',d+'-'+tab+'-'+Date.now(),{date:d,day:tab,sets});
+  const d=today();put('workouts',d+'-'+tab+'-'+Date.now(),{date:d,day:tab,n:s.n,ex:s.ex.map(e=>e[0]),sets});
   if(habits().some(x=>x.k==='gym'))track(()=>{const x={...(S.checks[d]||{}),gym:true};S.checks[d]=x;put('checks',d,x)});
   post('train',`hat ${s.n} trainiert`);
   renderTraining();renderChecks();renderHero();renderCyborg();
@@ -1270,7 +1303,19 @@ function saveFood(items){const d=today();track(()=>{S.food[d]={items};put('food'
 /* food search (Open Food Facts) + barcode */
 const OFF='https://world.openfoodfacts.org';
 let fRes=[],fPick=null;
-function fStep(s){$('fStepSearch').hidden=s!=='search';$('fStepAmount').hidden=s!=='amount'}
+function fStep(s){$('fStepSearch').hidden=s!=='search';$('fStepAmount').hidden=s!=='amount';$('fStepNew').hidden=s!=='new'}
+const cx=f=>({name:f.name,brand:f.brand||'',k:Math.round(Number(f.kcal100)),p:Number(f.prot100),serv:f.serving?Number(f.serving):null,code:f.code||'',id:f.id,src:'cx'});
+function openNew(code){fStep('new');$('nErr').textContent='';$('nCode').value=code||'';['nName','nBrand','nK','nP','nS'].forEach(i=>$(i).value='');setTimeout(()=>$('nName').focus(),60)}
+$('fNewBtn').onclick=()=>openNew('');
+$('fBackN').onclick=()=>fStep('search');
+$('fStepNew').addEventListener('submit',async e=>{e.preventDefault();$('nErr').textContent='';
+  const k=num($('nK').value),pr=num($('nP').value)||0,sv=num($('nS').value)||null;
+  if(!(k>=0&&k<=900)){$('nErr').textContent='kcal pro 100 g zwischen 0 und 900.';return}
+  if(pr>100){$('nErr').textContent='Protein pro 100 g kann nicht über 100 sein.';return}
+  const {data,error}=await sb.rpc('add_food',{p_code:$('nCode').value,p_name:$('nName').value,p_brand:$('nBrand').value,p_kcal:k,p_prot:pr,p_serving:sv});
+  if(error){$('nErr').textContent=/existiert/.test(error.message)?'Dieses Produkt gibt es schon. Scann es nochmal.':/30 Produkte/.test(error.message)?'Heute schon 30 Produkte eingetragen.':'Speichern fehlgeschlagen.';return}
+  openAmount({name:$('nName').value.trim(),brand:$('nBrand').value.trim(),k:Math.round(k),p:pr,serv:sv,code:$('nCode').value,id:data,src:'cx'})});
+$('aRep').onclick=async()=>{if(!fPick||!fPick.id)return;await sb.rpc('report_food',{p_id:fPick.id});$('aRep').textContent='Gemeldet. Danke!';$('aRep').disabled=true};
 function nutr(pr){const n=pr.nutriments||{};let k=n['energy-kcal_100g'];if(k==null&&n['energy_100g']!=null)k=n['energy_100g']/4.184;
   return {name:(pr.product_name_de||pr.product_name||'').trim(),brand:(pr.brands||'').split(',')[0].trim(),k:k!=null?Math.round(k):null,p:n['proteins_100g']!=null?Math.round(n['proteins_100g']*10)/10:null,serv:Number(pr.serving_quantity)||null,code:pr.code||''}}
 function renderRecent(){const r=recents();
@@ -1285,13 +1330,18 @@ let lastSearch=0;
 $('fSearch').addEventListener('submit',async e=>{e.preventDefault();const q=$('foodQ').value.trim();if(q.length<2)return;
   if(Date.now()-lastSearch<2500){return}lastSearch=Date.now();
   $('fResults').innerHTML='<p class="note">Suche …</p>';
-  try{const u=`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&sort_by=unique_scans_n&fields=code,product_name,product_name_de,brands,nutriments,serving_quantity`;
-    const r=await fetch(u);if(!r.ok)throw new Error(r.status);const d=await r.json();
-    fRes=(d.products||[]).map(nutr).filter(x=>x.name&&x.k!=null);
-    $('fResults').innerHTML=fRes.length?fRes.map((x,i)=>`<button type="button" class="fres" data-fi="${i}"><span><b>${esc(x.name)}</b><small>${esc(x.brand||'')}${x.brand?' · ':''}pro 100 g${x.p!=null?' · '+esc(fmt(x.p))+' g Protein':''}</small></span><span class="kc">${esc(x.k)} kcal</span></button>`).join(''):'<p class="note">Nichts gefunden. Anders schreiben oder „Eigene Werte eingeben“.</p>';
-  }catch(err){$('fResults').innerHTML='<p class="err">Suche gerade nicht erreichbar. Kurz warten oder eigene Werte eingeben.</p>'}});
+  const own=sb.rpc('search_foods',{p_q:q}).then(r=>(r.data||[]).map(cx)).catch(()=>[]);
+  const ext=(async()=>{const u=`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=code,product_name,product_name_de,brands,nutriments,serving_quantity,countries_tags`;
+    const r=await fetch(u);if(!r.ok)throw new Error(r.status);const d=await r.json();const pref=(PROF.region&&['Deutschland'].includes(PROF.region))?['en:germany','en:austria']:['en:austria','en:germany'];
+    return (d.products||[]).map(pr=>({...nutr(pr),c:(pr.countries_tags||[])})).filter(x=>x.name&&x.k!=null)
+      .map((x,i)=>({x,s:(x.c.includes(pref[0])?2:x.c.includes(pref[1])?1:0)*100-i})).sort((a,b)=>b.s-a.s).map(o=>o.x)})().catch(()=>null);
+  const [a,b]=await Promise.all([own,ext]);
+  fRes=a.concat(b||[]).slice(0,30);
+  $('fResults').innerHTML=(fRes.length?fRes.map((x,i)=>`<button type="button" class="fres" data-fi="${i}"><span><b>${esc(x.name)}${x.src==='cx'?' <span class="tag">Cyborg X</span>':''}</b><small>${esc(x.brand||'')}${x.brand?' · ':''}pro 100 g${x.p!=null?' · '+esc(fmt(x.p))+' g Protein':''}</small></span><span class="kc">${esc(x.k)} kcal</span></button>`).join(''):'<p class="note">Nichts gefunden. Anders schreiben, oder trag das Produkt für alle ein.</p>')
+    +(b===null?'<p class="note" style="font-size:12px">Open Food Facts gerade nicht erreichbar, nur Cyborg-X-Produkte angezeigt.</p>':'');
+});
 $('fResults').addEventListener('click',e=>{const b=e.target.closest('[data-fi]');if(b)openAmount(fRes[+b.dataset.fi])});
-function openAmount(x,g){fPick=x;fStep('amount');$('prodName').textContent=x.name;$('aMeta').textContent=`${x.brand?x.brand+' · ':''}${x.k} kcal${x.p!=null?' · '+fmt(x.p)+' g Protein':''} pro 100 g`;
+function openAmount(x,g){fPick=x;fStep('amount');$('aRep').hidden=x.src!=='cx';$('aRep').disabled=false;$('aRep').textContent='Werte falsch? Melden';$('prodName').textContent=x.name;$('aMeta').textContent=`${x.src==='cx'?'Cyborg X · ':''}${x.brand?x.brand+' · ':''}${x.k} kcal${x.p!=null?' · '+fmt(x.p)+' g Protein':''} pro 100 g`;
   const opts=[...new Set([x.serv,50,100,150,200,250].filter(Boolean).map(v=>Math.round(v)))].slice(0,6);
   $('aChips').innerHTML=opts.map(v=>`<button type="button" class="kd" data-g="${v}">${v} g${v===Math.round(x.serv||0)?' (Portion)':''}</button>`).join('');
   $('aG').value=g||x.serv||100;calcAmount()}
@@ -1312,9 +1362,9 @@ function loadZx(){return window.ZXing?Promise.resolve():new Promise((ok,no)=>{co
 function stopScan(){clearInterval(scanTimer);scanTimer=null;if(zxReader){try{zxReader.reset()}catch(e){}zxReader=null}if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}$('scanBox').hidden=true}
 async function onCode(code){if(scanBusy)return;scanBusy=true;stopScan();
   $('fResults').innerHTML='<p class="note">Produkt wird geladen …</p>';
-  try{const r=await fetch(`${OFF}/api/v2/product/${encodeURIComponent(code)}?fields=code,product_name,product_name_de,brands,nutriments,serving_quantity`);const d=await r.json();
-    const x=d&&d.product?nutr({...d.product,code}):null;
-    if(x&&x.name&&x.k!=null)openAmount(x);else{$('fResults').innerHTML=`<p class="note">Produkt ${esc(code)} nicht in der Datenbank. Trag die Werte von der Packung unter „Eigene Werte eingeben“ ein.</p>`;document.querySelector('.fman').open=true}}
+  try{const own=await sb.rpc('food_by_code',{p_code:code});if(own.data&&own.data[0]){openAmount(cx(own.data[0]));return}
+    let x=null;try{const r=await fetch(`${OFF}/api/v2/product/${encodeURIComponent(code)}?fields=code,product_name,product_name_de,brands,nutriments,serving_quantity`);const d=await r.json();x=d&&d.product?nutr({...d.product,code}):null}catch(e){}
+    if(x&&x.name&&x.k!=null)openAmount(x);else{openNew(code);$('nErr').textContent='';$('fStepNew').querySelector('.note').textContent='Dieses Produkt kennt noch niemand. Trag die Werte von der Packung ein (pro 100 g), dann finden es alle Cyborg-X-Nutzer.'}}
   catch(e){$('fResults').innerHTML='<p class="err">Produkt konnte nicht geladen werden.</p>'}
   finally{scanBusy=false}}
 $('fScan').onclick=async()=>{
@@ -1425,7 +1475,7 @@ document.addEventListener('click',async e=>{
   const bl=e.target.closest('[data-blk]');
   if(bl){if(!bl.dataset.sure){bl.dataset.sure=1;bl.textContent='Wirklich blockieren?';return}
     await sb.rpc('block_user',{p_user:bl.dataset.blk});if(view==='user')setView('team');else loadPosts();return}
-  const f=e.target.closest('[data-follow]');if(f){f.disabled=true;await sb.rpc('toggle_follow',{p_username:f.dataset.follow});if(view==='user')openUser(curUser);else searchUsers();return}
+  const f=e.target.closest('[data-follow]');if(f){f.disabled=true;await sb.rpc('follow_action',{p_username:f.dataset.follow});if(view==='user')openUser(curUser);else searchUsers();return}
   const um=e.target.closest('[data-umore]');if(um){const m=$('umenu');m.hidden=!m.hidden;m.innerHTML=`<button data-rep="" data-uid="${esc(um.dataset.umore)}">Profil melden</button><button data-blk="${esc(um.dataset.umore)}">Blockieren</button>`;return}
   if(e.target.closest('#editMe'))openEdit();
 });
@@ -1439,41 +1489,63 @@ async function profileHtml(p){
   if(p.show_weight!=='none'||p.is_me){const {data}=await sb.rpc('profile_progress',{p_user:p.user_id});const g=data&&data[0];
     if(g&&g.delta!=null&&p.goal!=='keep'&&Math.abs(Number(g.delta))>=0.1){const up=Number(g.delta)>0;fit+=`<span>${up?'<svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>'}<b>${up?'+':'−'}${esc(fmt(Math.abs(g.delta)))} kg</b> · ${Math.round((g.pct||0)*100)} % zum Ziel</span>`}}
   const btns=p.is_me?`<button class="btn ghost" id="editMe" style="background:var(--card)">Profil bearbeiten</button><button class="btn ghost" data-goto="settings" style="flex:0;min-width:56px" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div><div class="ubtns" style="margin-top:-8px"><button class="btn ghost" data-goto="gewicht"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gewicht</button><button class="btn ghost" data-goto="training"><svg class="i" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>`:
-    `<button class="btn ${p.i_follow?'ghost':'hot'}" data-follow="${esc(p.username)}" ${p.i_follow?'style="background:var(--card)"':''}>${p.i_follow?'Entfolgen':(p.follows_me?'Zurückfolgen':'Folgen')}</button><button class="btn ghost" style="background:var(--card)" data-dm="${esc(p.username)}">Nachricht</button><button class="btn ghost" style="background:var(--card);flex:0;min-width:56px" data-umore="${esc(p.user_id)}" aria-label="Mehr">⋯</button>`;
+    `<button class="btn ${p.i_follow||p.requested?'ghost':'hot'}" data-follow="${esc(p.username)}">${p.i_follow?'Entfolgen':p.requested?'Angefragt':(p.is_private?'Anfrage senden':(p.follows_me?'Zurückfolgen':'Folgen'))}</button><button class="btn ghost" style="background:var(--card)" data-dm="${esc(p.username)}">Nachricht</button><button class="btn ghost" style="background:var(--card);flex:0;min-width:56px" data-umore="${esc(p.user_id)}" aria-label="Mehr">⋯</button>`;
   return `<div class="uhead">${avHtml(p.username,p.avatar_path,'big')}<div class="ustats"><div><b>${esc(p.posts)}</b><small>Posts</small></div><div><b>${esc(p.followers)}</b><small>Follower</small></div><div><b>${esc(p.following)}</b><small>Folgt</small></div></div></div>
-  <p class="uname">${esc(p.display_name||p.username)}<small>@${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
-  <div class="ufit">${fit}</div><div class="ubtns">${btns}</div><div class="pmenu" id="umenu" hidden></div>`;
+  <p class="uname">${esc(p.display_name||p.username)}${p.is_private?' '+`<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`:''}<small>@${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
+  ${p.visible?`<div class="ufit">${fit}</div>`:''}<div class="ubtns">${btns}</div><div class="pmenu" id="umenu" hidden></div>`;
 }
+const DEF_EX=Object.fromEntries(SPLIT.map(s=>[s.id,{n:s.n,ex:s.ex.map(e=>e[0])}]));
+async function trainingHtml(p){
+  if(!p.visible||(!p.is_me&&p.show_training==='none'))return '';
+  const {data}=await sb.rpc('profile_trainings_v2',{p_username:p.username});const list=data||[];
+  const set=new Set(list.map(x=>x.day));let cal='';
+  for(let i=27;i>=0;i--){const d=addDays(today(),-i);cal+=`<span class="tday${set.has(d)?' on':''}" title="${esc(fd(d))}"></span>`}
+  const wk=list.filter(x=>diff(x.day,today())<7).length;
+  const rows=list.slice(0,6).map(x=>{const def=DEF_EX[x.name]||{};const name=(def.n||x.name||'Training');
+    let top='';if(Array.isArray(x.sets)){const ex=(x.ex)||def.ex||[];top=x.sets.map((s,i)=>{const best=(s||[]).filter(z=>z&&z.kg).sort((a,b)=>b.kg-a.kg)[0];return best?`${esc(ex[i]||'Übung '+(i+1))} ${esc(fmt(best.kg))}×${esc(best.r)}`:''}).filter(Boolean).slice(0,3).join(' · ')}
+    const n=Array.isArray(x.sets)?x.sets.reduce((a,s)=>a+(s||[]).filter(z=>z&&(z.kg||z.r)).length,0):null;
+    return `<div class="trow"><b>${esc(fd(x.day))}</b><span><b>${esc(name)}</b>${n!=null?` · ${n} ${n===1?"Satz":"Sätze"}`:''}${top?`<small>${top}</small>`:''}</span></div>`}).join('');
+  return `<div class="card tcardp"><div class="chead"><h3>Training</h3><span class="note">${wk}× diese Woche</span></div><div class="tcal">${cal}</div><p class="note" style="margin:4px 0 8px;font-size:12px">Letzte 4 Wochen</p>${rows||'<p class="note">Noch keine Trainings.</p>'}</div>`;
+}
+function lockHtml(p){return `<div class="empty"><svg class="i" style="width:34px;height:34px;stroke:var(--hot)" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Privates Profil</b><p class="note" style="margin:0">${p.requested?'Anfrage gesendet. Sobald @'+esc(p.username)+' annimmt, siehst du Posts, Training und Fortschritt.':'Folge @'+esc(p.username)+', um Posts, Training und Fortschritt zu sehen.'}</p></div>`}
 async function openUser(name){
   name=String(name||'').toLowerCase();if(!name)return;if(name===uname){setView('profil');return}
   if(view!=='user')uPrev=view;curUser=name;setView('user');$('uHead').innerHTML='<p class="note">Lädt …</p>';$('uPosts').innerHTML='';
   const {data}=await sb.rpc('profile_view',{p_username:name});const p=data&&data[0];
   if(!p){$('uHead').innerHTML='<p class="note">Profil nicht gefunden.</p>';return}
   $('uHead').innerHTML=await profileHtml(p);hydrate($('uHead'));
-  const f=await sb.rpc('feed',{p_mode:'all',p_user:name,p_before:null});uPosts=f.data||[];
-  $('uPosts').innerHTML=uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts.</p>';hydrate($('uPosts'));
+  if(!p.visible){$('uPosts').innerHTML=lockHtml(p);uPosts=[];return}
+  const [f,tr]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:name,p_before:null}),trainingHtml(p)]);uPosts=f.data||[];
+  $('uPosts').innerHTML=tr+'<h3 class="h3s" style="margin-top:18px">Posts</h3>'+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts.</p>');hydrate($('uPosts'));
 }
 async function openMine(){
   const {data}=await sb.rpc('profile_view',{p_username:uname});const p=data&&data[0];if(!p)return;MYP=p;
   $('myHead').innerHTML=await profileHtml(p);hydrate($('myHead'));
-  const f=await sb.rpc('feed',{p_mode:'all',p_user:uname,p_before:null});uPosts=f.data||[];
-  $('myPosts').innerHTML=`<h3 class="h3s">Deine Posts</h3>`+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts. Poste unter Social → Feed.</p>');hydrate($('myPosts'));
+  const [f,tr,rq]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:uname,p_before:null}),trainingHtml(p),sb.rpc('my_follow_requests')]);uPosts=f.data||[];
+  const reqs2=rq.data||[];setProfBadge(reqs2.length);
+  const rqH=reqs2.length?`<div class="card"><div class="chead"><h3>Follower-Anfragen</h3><span class="note">${reqs2.length}</span></div>${reqs2.map(r=>`<div class="urow">${avHtml(r.username,r.avatar_path)}<span class="who" data-user="${esc(r.username)}"><b>${esc(r.display_name||r.username)}</b><small>@${esc(r.username)}</small></span><button class="btn hot" data-fa="1" data-uid="${esc(r.user_id)}">Annehmen</button><button class="btn ghost" data-fa="0" data-uid="${esc(r.user_id)}" aria-label="Ablehnen"><svg class="i" viewBox="0 0 24 24" style="margin:0"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>`:'';
+  $('myPosts').innerHTML=rqH+tr+`<h3 class="h3s" style="margin-top:18px">Deine Posts</h3>`+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts. Poste unter Social → Feed.</p>');hydrate($('myPosts'));
 }
 $('uBack').onclick=()=>setView(uPrev||'team');
-let eShow='progress',eAvatar=null;
+let eShow='progress',eAvatar=null,eTrain='days';
 function openEdit(){const p=MYP||{};eShow=p.show_weight||'progress';eAvatar=null;$('eName').value=p.display_name||'';$('eBio').value=p.bio||'';$('eErr').textContent='';
   $('eAv').innerHTML=p.avatar_path?`<img data-p="${esc(p.avatar_path)}" alt="">`:ini(uname);hydrate($('eAv'));
-  $('eShow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===eShow));$('editSheet').hidden=false}
+  $('eShow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===eShow));
+  eTrain=p.show_training||'days';$('eTrain').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===eTrain));$('ePriv').checked=!!p.is_private;$('editSheet').hidden=false}
+$('eTrain').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;eTrain=b.dataset.v;$('eTrain').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('eShow').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;eShow=b.dataset.v;$('eShow').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('eFile').addEventListener('change',async()=>{const f=$('eFile').files[0];if(!f)return;try{eAvatar=await resize(f,512);$('eAv').innerHTML=`<img src="${URL.createObjectURL(eAvatar)}" alt="">`}catch(err){$('eErr').textContent=err.message}});
 $('editForm').addEventListener('submit',async e=>{e.preventDefault();$('eErr').textContent='';
-  try{const up={display_name:$('eName').value.trim().slice(0,30),bio:$('eBio').value.trim().slice(0,160),show_weight:eShow};
+  try{const up={display_name:$('eName').value.trim().slice(0,30),bio:$('eBio').value.trim().slice(0,160),show_weight:eShow,show_training:eTrain};
+    if(!!(MYP&&MYP.is_private)!==$('ePriv').checked){const r=await sb.rpc('set_private',{p_private:$('ePriv').checked});if(r.error)throw r.error}
     if(eAvatar){const old=MYP&&MYP.avatar_path;up.avatar_path=await upload(eAvatar,'avatar');if(old)sb.storage.from('media').remove([old])}
     const {error}=await sb.from('profiles').update(up).eq('id',me);if(error)throw error;$('editSheet').hidden=true;openMine()}
   catch(err){$('eErr').textContent='Speichern fehlgeschlagen.'}});
+function setProfBadge(n){const b=document.querySelector('#nav [data-go=profil]');if(b)b.dataset.badge=n||''}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fa]');if(!b)return;b.disabled=true;await sb.rpc('answer_follow',{p_user:b.dataset.uid,p_accept:b.dataset.fa==='1'});openMine()});
 async function searchUsers(){const q=$('uQ').value.trim();if(!q){$('uList').innerHTML='';return}
   const {data}=await sb.rpc('search_users',{p_q:q});
-  $('uList').innerHTML=(data||[]).map(u=>`<div class="urow">${avHtml(u.username,u.avatar_path)}<span class="who" data-user="${esc(u.username)}"><b>${esc(u.display_name||u.username)}</b><small>@${esc(u.username)}${u.city?' · '+esc(u.city):''}</small></span><button class="btn ${u.i_follow?'ghost':'hot'}" data-follow="${esc(u.username)}">${u.i_follow?'Entfolgen':'Folgen'}</button></div>`).join('')||'<p class="note">Niemand gefunden.</p>';
+  $('uList').innerHTML=(data||[]).map(u=>`<div class="urow">${avHtml(u.username,u.avatar_path)}<span class="who" data-user="${esc(u.username)}"><b>${esc(u.display_name||u.username)}</b><small>@${esc(u.username)}${u.city?' · '+esc(u.city):''}</small></span><button class="btn ${u.i_follow||u.requested?'ghost':'hot'}" data-follow="${esc(u.username)}">${u.i_follow?'Entfolgen':u.requested?'Angefragt':(u.is_private?'Anfragen':'Folgen')}</button></div>`).join('')||'<p class="note">Niemand gefunden.</p>';
   hydrate($('uList'));}
 $('uForm').addEventListener('submit',e=>{e.preventDefault();searchUsers()});
 
@@ -1501,7 +1573,10 @@ async function loadAdmin(){
     ${r.post_id?(r.post_text?`<p class="ptx">${esc(r.post_text)}</p>`:'')+(r.post_image?`<img class="pimg" data-p="${esc(r.post_image)}" alt="Gemeldetes Foto">`:''):(r.post_id===null?'<p class="note">Profil gemeldet (oder Post schon gelöscht)</p>':'')}
     <div class="pmenu"><button data-adm="dismiss" data-rid="${esc(r.id)}">Ok, nichts tun</button>${r.post_id?`<button data-adm="delete_post" data-rid="${esc(r.id)}">Post löschen</button>`:''}<button data-adm="ban" data-rid="${esc(r.id)}" style="color:var(--bad)">Nutzer sperren</button></div></div>`).join(''):'<p class="note">Keine offenen Meldungen.</p>';
   hydrate($('adminList'));
+  const fo=await sb.rpc('admin_foods');const fl=fo.data||[];
+  $('adminFoods').innerHTML=fl.length?fl.map(f=>`<div class="post" style="padding:12px!important"><b>${esc(f.name)}</b> <span class="note">${esc(f.brand)}${f.code?' · '+esc(f.code):''}</span><p class="note" style="margin:4px 0">${esc(fmt(f.kcal100))} kcal · ${esc(fmt(f.prot100))} g Protein pro 100 g · von @${esc(f.author)} · ${esc(f.reports)}× gemeldet${f.hidden?' · ausgeblendet':''}</p><div class="pmenu"><button data-fadm="ok" data-fid="${esc(f.id)}">Werte stimmen</button><button data-fadm="hide" data-fid="${esc(f.id)}" style="color:var(--bad)">Ausblenden</button></div></div>`).join(''):'<p class="note">Keine gemeldeten Lebensmittel.</p>';
 }
+$('adminFoods').addEventListener('click',async e=>{const b=e.target.closest('[data-fadm]');if(!b)return;b.disabled=true;await sb.rpc('admin_food_action',{p_id:Number(b.dataset.fid),p_action:b.dataset.fadm});loadAdmin()});
 $('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;
   if(b.dataset.adm==='ban'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich sperren? (löscht alle Posts)';return}
   b.disabled=true;const {data}=await sb.rpc('admin_resolve',{p_report:Number(b.dataset.rid),p_action:b.dataset.adm});
@@ -1515,7 +1590,7 @@ async function loadInbox(){
   hydrate($('inbox'));setBadge(list.reduce((a,c)=>a+(c.unread||0),0));
 }
 function setBadge(n){const b=document.querySelector('#nav [data-go=chat]');if(b)b.dataset.badge=n||'';if($('chatDot'))$('chatDot').textContent=n||''}
-async function pollBadge(){if(!me||!S.cfg)return;const {data}=await sb.rpc('unread_total');setBadge(data||0)}
+async function pollBadge(){if(!me||!S.cfg)return;const [{data},fr]=await Promise.all([sb.rpc('unread_total'),sb.rpc('my_follow_requests')]);setBadge(data||0);setProfBadge((fr.data||[]).length)}
 function fmtTime(ts){const d=new Date(ts);return d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}
 function renderMsgs(){
   let last='';$('msgs').innerHTML=thMsgs.map(m=>{const day=iso(new Date(m.created_at));const sep=day!==last?`<span class="daysep">${day===today()?'Heute':esc(fd(day))}</span>`:'';last=day;
