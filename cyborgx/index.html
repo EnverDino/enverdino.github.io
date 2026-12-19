@@ -248,6 +248,21 @@
 .hw-row .hw-s i{display:inline}
 .hw-f{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
 .hw-f input{min-height:46px;font-size:18px;font-weight:700}
+
+/* nav center training */
+#nav .navc{color:var(--mut)}
+#nav .navc-b{width:50px;height:50px;border-radius:999px;background:var(--grad);display:grid;place-items:center;margin-top:-18px;box-shadow:0 8px 20px -6px color-mix(in oklab,var(--hot) 75%,transparent),0 0 0 4px var(--bg);position:relative}
+#nav .navc-b svg{width:26px;height:26px;stroke:#fff!important;stroke-width:2.4}
+#nav .navc-b .ok{display:none}
+#nav .navc.done .navc-b{background:#22c55e;box-shadow:0 8px 20px -6px rgba(34,197,94,.6),0 0 0 4px var(--bg)}
+#nav .navc.done .navc-b svg{display:none}#nav .navc.done .navc-b .ok{display:block}
+#nav .navc.due .navc-b::after{content:'';position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--hot);animation:navp 1.8s ease-out infinite}
+@keyframes navp{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){#nav .navc.due .navc-b::after{animation:none;opacity:.6}}
+#nav .navc[aria-current=page]{color:var(--ink)!important}
+#nav button.dot::before{content:'';position:absolute;top:6px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px var(--bg)}
+/* meal plus fix */
+.madd{width:40px!important;height:40px!important;min-height:0!important;min-width:0!important;padding:0!important;border-radius:50%!important;flex:0 0 40px}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -677,7 +692,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <div class="chead"><h3>Was möchtest du?</h3><button type="button" class="lnk" data-close>Schließen</button></div>
     <div class="fabgrid">
       <button type="button" data-fab="post"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Post</button>
-      <button type="button" data-fab="food"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 7 0 8v10"/></svg></span>Essen</button>
+      <button type="button" data-fab="food"><span><svg class="i" viewBox="0 0 24 24"><path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v6M8 12v9M18 21V3c-2.2 1.2-3.5 4-3.5 8H18"/></svg></span>Essen</button>
       <button type="button" data-fab="weight"><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0l-2 3"/></svg></span>Gewicht</button>
       <button type="button" data-fab="train"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span>Training</button>
       <button type="button" data-fab="checkin"><span><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>Check-in posten</button>
@@ -1159,8 +1174,8 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <div id="recap" hidden><div class="rc-box"><img id="rcImg" alt="Wochen-Rückblick"><p class="note" id="rcHint">Lange drücken zum Speichern, oder:</p><div class="row"><button class="btn hot" id="rcShare">Teilen</button><a class="btn ghost" id="rcDl" download="cyborgx-woche.png" style="display:inline-grid;place-items:center;text-decoration:none">Herunterladen</a><button class="btn ghost" id="rcClose">Schließen</button></div></div></div>
 <nav id="nav" aria-label="Menü">
   <button data-go="heute"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
-  <button data-go="essen"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 7 0 8v10"/></svg>Essen</button>
-  <button data-go="training"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>
+  <button data-go="essen"><svg viewBox="0 0 24 24"><path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v6M8 12v9M18 21V3c-2.2 1.2-3.5 4-3.5 8H18"/></svg>Essen</button>
+  <button data-go="training" class="navc" id="navTrain" aria-label="Training"><span class="navc-b"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><svg class="ok" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span>Training</button>
   <button data-go="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.9 6 5.5"/></svg>Team</button>
   <button data-go="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
 </nav>
@@ -1369,7 +1384,7 @@ function ring(pct,fg,bg,label,sub,lc){
   const r=42,L=2*Math.PI*r,p=Math.min(Math.max(pct,0),1);
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${bg}" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${fg}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="${sub?50:57}" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="900" font-size="22" fill="${lc||fg}">${label}</text>${sub?`<text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="${lc||fg}" opacity=".8">${sub}</text>`:''}</svg>`;
 }
-function renderHero(){try{renderTrainCard();renderHomeW()}catch(e){}
+function renderHero(){try{renderTrainCard();renderHomeW();renderNavState()}catch(e){}
 
   const c=S.cfg,G=c.goal||'lose',n=Math.max(diff(today(),c.goalDate),0),L=latestW(),now=L?L.kg:c.startW;
   $('hello').textContent='Hey '+uname;
@@ -1521,7 +1536,8 @@ function renderCyborg(){
 /* ---------- social: nudges + teammate banner ---------- */
 let nudges=[];
 async function loadNudges(){const {data}=await sb.rpc('my_nudges');nudges=data||[];renderSocial()}
-function renderSocial(){
+function renderSocial(){try{renderNavState()}catch(e){}
+
   let h=nudges.map(n=>`<div class="nudge"><span>${esc(n.from_name)}: ${esc(noEmo(n.msg))}</span><button data-seen="${esc(n.id)}">Ok</button></div>`).join('');
   $('social').innerHTML=h;
 }
@@ -2269,6 +2285,11 @@ function renderHomeW(){const el=$('homeW');if(!el||!S.cfg)return;const ks=Object
    <form class="hw-f" id="hwForm"><input id="hwKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="${last?esc(fmt(S.weights[last].kg)):'kg'}" aria-label="Gewicht in kg"><button class="btn hot">Eintragen</button></form>`}
 document.addEventListener('submit',e=>{if(e.target.id!=='hwForm')return;e.preventDefault();const kg=num($('hwKg').value);if(!(kg>30&&kg<300))return;
   put('weights',today(),{kg:Math.round(kg*10)/10});renderWeights();renderHero();toast(`${fmt(Math.round(kg*10)/10)} kg eingetragen`)});
+
+function renderNavState(){if(!S.cfg)return;const t=$('navTrain');if(t){let st=null;try{st=weekStatus()}catch(e){}
+    t.classList.toggle('done',!!(st&&st.trainedToday));t.classList.toggle('due',!!(st&&st.isDay&&!st.trainedToday))}
+  const e=document.querySelector('#nav [data-go=essen]');if(e)e.classList.toggle('dot',!foodOf(today()).length&&new Date().getHours()>=10);
+  const tb=document.querySelector('#nav [data-go=team]');if(tb){const n=(reqs||[]).length+(nudges||[]).length;tb.dataset.badge=n||''}}
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const wdOf=d=>(parse(d).getDay()+6)%7;
