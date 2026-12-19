@@ -479,7 +479,10 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <button type="button" class="lnk back" id="fBackS">← Zurück</button>
       <div class="fprod"><b id="prodName"></b><small id="aMeta"></small></div>
       <div class="kgrid2"><div><span class="big2" id="aK">0</span><small>kcal</small></div><div><span class="big2" id="aP">0</span><small>g Protein</small></div></div>
-      <label>Menge (g oder ml)<input id="aG" type="number" inputmode="decimal" min="1" max="3000" value="100"></label>
+      <div class="seg" id="aUnit" style="margin:12px 0 10px"><button type="button" data-u="st">Stück</button><button type="button" data-u="pk">Packung</button><button type="button" data-u="g">Gramm</button></div>
+      <label><span id="aLbl">Menge (g oder ml)</span><input id="aG" type="number" inputmode="decimal" min="0.25" max="3000" step="any" value="100"></label>
+      <label id="aPwRow" hidden>1 Stück wiegt (g)<input id="aPw" type="number" inputmode="decimal" min="1" max="2000" placeholder="z. B. 60"></label>
+      <p class="note" id="aInfo" style="margin:6px 0 0;font-size:13px"></p>
       <div class="mchips" id="aChips"></div>
       <button class="btn hot" id="aAdd" style="width:100%;margin-top:8px">Hinzufügen</button>
       <button type="button" class="lnk" id="aRep" hidden style="background:none;color:var(--mut);padding:0;min-height:40px;margin-top:6px">Werte falsch? Melden</button>
@@ -494,7 +497,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
         <label class="full">Marke<input id="nBrand" maxlength="40" placeholder="z. B. Spar"></label>
         <label>kcal pro 100 g<input id="nK" type="number" inputmode="decimal" min="0" max="900" step="0.1" required></label>
         <label>Protein pro 100 g<input id="nP" type="number" inputmode="decimal" min="0" max="100" step="0.1"></label>
-        <label class="full">Portion in g (optional)<input id="nS" type="number" inputmode="decimal" min="1" max="2000"></label>
+        <label class="full">Gewicht pro Stück in g (optional)<input id="nS" type="number" inputmode="decimal" min="1" max="2000"></label>
       </div>
       <p class="err" id="nErr"></p>
       <button class="btn hot" style="width:100%">Für alle speichern</button>
@@ -1321,7 +1324,7 @@ $('fStepNew').addEventListener('submit',async e=>{e.preventDefault();$('nErr').t
   openAmount({name:$('nName').value.trim(),brand:$('nBrand').value.trim(),k:Math.round(k),p:pr,serv:sv,code:$('nCode').value,id:data,src:'cx'})});
 $('aRep').onclick=async()=>{if(!fPick||!fPick.id)return;await sb.rpc('report_food',{p_id:fPick.id});$('aRep').textContent='Gemeldet. Danke!';$('aRep').disabled=true};
 function nutr(pr){const n=pr.nutriments||{};let k=n['energy-kcal_100g'];if(k==null&&n['energy_100g']!=null)k=n['energy_100g']/4.184;
-  return {name:(pr.product_name_de||pr.product_name||'').trim(),brand:(pr.brands||'').split(',')[0].trim(),k:k!=null?Math.round(k):null,p:n['proteins_100g']!=null?Math.round(n['proteins_100g']*10)/10:null,serv:Number(pr.serving_quantity)||null,code:pr.code||''}}
+  return {name:(pr.product_name_de||pr.product_name||'').trim(),brand:(pr.brands||'').split(',')[0].trim(),k:k!=null?Math.round(k):null,p:n['proteins_100g']!=null?Math.round(n['proteins_100g']*10)/10:null,serv:Number(pr.serving_quantity)||null,pack:Number(pr.product_quantity)||null,pu:/ml|l\b/i.test(pr.product_quantity_unit||pr.quantity||'')?'ml':'g',code:pr.code||''}}
 function renderRecent(){const r=recents();
   $('fRecent').innerHTML=r.length?'<span class="note" style="width:100%">Zuletzt gegessen</span>'+r.map((x,i)=>`<button type="button" class="kd" data-ri="${i}">${esc(x.t)} · ${esc(x.k)}</button>`).join(''):'';
   $('fRecent').onclick=e=>{const b=e.target.closest('[data-ri]');if(!b)return;const x=r[+b.dataset.ri];
@@ -1335,7 +1338,7 @@ $('fSearch').addEventListener('submit',async e=>{e.preventDefault();const q=$('f
   if(Date.now()-lastSearch<2500){return}lastSearch=Date.now();
   $('fResults').innerHTML='<p class="note">Suche …</p>';
   const own=sb.rpc('search_foods',{p_q:q}).then(r=>(r.data||[]).map(cx)).catch(()=>[]);
-  const ext=(async()=>{const u=`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=code,product_name,product_name_de,brands,nutriments,serving_quantity,countries_tags`;
+  const ext=(async()=>{const u=`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=code,product_name,product_name_de,brands,nutriments,serving_quantity,serving_size,product_quantity,product_quantity_unit,quantity,countries_tags`;
     const r=await fetch(u);if(!r.ok)throw new Error(r.status);const d=await r.json();const pref=(PROF.region&&['Deutschland'].includes(PROF.region))?['en:germany','en:austria']:['en:austria','en:germany'];
     return (d.products||[]).map(pr=>({...nutr(pr),c:(pr.countries_tags||[])})).filter(x=>x.name&&x.k!=null)
       .map((x,i)=>({x,s:(x.c.includes(pref[0])?2:x.c.includes(pref[1])?1:0)*100-i})).sort((a,b)=>b.s-a.s).map(o=>o.x)})().catch(()=>null);
@@ -1346,14 +1349,31 @@ $('fSearch').addEventListener('submit',async e=>{e.preventDefault();const q=$('f
 });
 $('fResults').addEventListener('click',e=>{const b=e.target.closest('[data-fi]');if(b)openAmount(fRes[+b.dataset.fi])});
 function openAmount(x,g){fPick=x;fStep('amount');$('aRep').hidden=x.src!=='cx';$('aRep').disabled=false;$('aRep').textContent='Werte falsch? Melden';$('prodName').textContent=x.name;$('aMeta').textContent=`${x.src==='cx'?'Cyborg X · ':''}${x.brand?x.brand+' · ':''}${x.k} kcal${x.p!=null?' · '+fmt(x.p)+' g Protein':''} pro 100 g`;
-  const opts=[...new Set([x.serv,50,100,150,200,250].filter(Boolean).map(v=>Math.round(v)))].slice(0,6);
-  $('aChips').innerHTML=opts.map(v=>`<button type="button" class="kd" data-g="${v}">${v} g${v===Math.round(x.serv||0)?' (Portion)':''}</button>`).join('');
-  $('aG').value=g||x.serv||100;calcAmount()}
-function calcAmount(){const g=num($('aG').value)||0;$('aK').textContent=Math.round(fPick.k*g/100);$('aP').textContent=fPick.p!=null?fmt(Math.round(fPick.p*g/10)/10):'–'}
+  aU=x.serv?'st':(x.pack&&x.pack<=750?'pk':'g');
+  if(g){aU='g'}
+  $('aPw').value='';setUnit(aU,g||null)}
+let aU='g';
+const pu=()=>fPick&&fPick.pu==='ml'?'ml':'g';
+function pieceG(){return fPick.serv||num($('aPw').value)||0}
+function setUnit(u,val){aU=u;const x=fPick;
+  [...$('aUnit').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.u===u);b.hidden=b.dataset.u==='pk'&&!x.pack});
+  $('aPwRow').hidden=!(u==='st'&&!x.serv);
+  const info=[x.serv?`1 Stück/Portion = ${fmt(x.serv)} ${pu()}`:'',x.pack?`Packung = ${fmt(x.pack)} ${pu()}`:''].filter(Boolean).join(' · ');
+  $('aInfo').textContent=info?'Laut Barcode: '+info:'';
+  let opts;
+  if(u==='g'){$('aLbl').textContent=`Menge (${pu()})`;opts=[50,100,150,200,250];$('aG').value=val||100}
+  else if(u==='st'){$('aLbl').textContent='Anzahl Stück';opts=[0.5,1,2,3,4];$('aG').value=1}
+  else{$('aLbl').textContent='Anzahl Packungen';opts=[0.25,0.5,1,2];$('aG').value=1}
+  $('aChips').innerHTML=opts.map(v=>`<button type="button" class="kd" data-g="${v}">${u==='g'?v+' '+pu():fmt(v)+'×'}</button>`).join('');
+  calcAmount()}
+$('aUnit').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)setUnit(b.dataset.u)});
+$('aPw').addEventListener('input',calcAmount);
+function gramsNow(){const v=num($('aG').value)||0;return aU==='g'?v:aU==='st'?v*pieceG():v*(fPick.pack||0)}
+function calcAmount(){const g=gramsNow();$('aK').textContent=Math.round(fPick.k*g/100);$('aP').textContent=fPick.p!=null?fmt(Math.round(fPick.p*g/10)/10):'–'}
 $('aG').addEventListener('input',calcAmount);
 $('aChips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;$('aG').value=b.dataset.g;calcAmount()});
 $('fBackS').onclick=()=>fStep('search');
-$('aAdd').onclick=()=>{const g=num($('aG').value);if(!(g>0&&g<=3000)||!fPick)return;
+$('aAdd').onclick=()=>{const g=gramsNow();if(!(g>0&&g<=3000)||!fPick)return;
   saveFood([...foodOf(today()),{t:fPick.name.slice(0,40),k:Math.round(fPick.k*g/100),p:fPick.p!=null?Math.round(fPick.p*g/100):0,g:Math.round(g),k100:fPick.k,p100:fPick.p,code:fPick.code,ts:Date.now()}]);
   $('foodSheet').hidden=true};
 $('foodForm').addEventListener('submit',e=>{e.preventDefault();
@@ -1376,7 +1396,7 @@ function gotCode(c){c=String(c||'').replace(/\D/g,'');if(c.length===12)c='0'+c;i
 async function onCode(code){if(scanBusy)return;scanBusy=true;stopScan();lastCode='';lastHits=0;
   $('fResults').innerHTML='<p class="note">Produkt '+esc(code)+' wird geladen …</p>';
   try{const ownP=sb.rpc('food_by_code',{p_code:code});
-    const offP=fetch(`${OFF}/api/v2/product/${encodeURIComponent(code)}?fields=code,product_name,product_name_de,brands,nutriments,serving_quantity`).then(r=>r.json()).catch(()=>null);
+    const offP=fetch(`${OFF}/api/v2/product/${encodeURIComponent(code)}?fields=code,product_name,product_name_de,brands,nutriments,serving_quantity,serving_size,product_quantity,product_quantity_unit,quantity`).then(r=>r.json()).catch(()=>null);
     const own=await ownP;if(own.data&&own.data[0]){openAmount(cx(own.data[0]));return}
     const d=await offP;const x=d&&d.product?nutr({...d.product,code}):null;
     if(x&&x.name&&x.k!=null)openAmount(x);else{openNew(code);$('nErr').textContent='';$('fStepNew').querySelector('.note').textContent='Dieses Produkt kennt noch niemand. Trag die Werte von der Packung ein (pro 100 g), dann finden es alle Cyborg-X-Nutzer.'}}
