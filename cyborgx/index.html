@@ -1872,10 +1872,11 @@ function didYouMean(q,own){const ql=q.toLowerCase();if(!own.length)return '';con
 async function runFoodSearch(force){const q=$('foodQ').value.trim(),seq=++fsSeq;$('fLists').hidden=q.length>=2;if(q.length<2){renderFList();return}
   const own=await sb.rpc('search_foods',{p_q:q}).then(r=>(r.data||[]).map(cx)).catch(()=>[]);if(seq!==fsSeq)return;
   const dym=didYouMean(q,own),qOff=dym||q;
-  const canOff=qOff.length>=3&&(force||Date.now()-lastOff>7000);
-  if(!canOff){drawResults(own,offCache[qOff]||null,offCache[qOff]?'':'wait',dym);return}
+  if(qOff.length<3){drawResults(own,[],'',dym);return}
+  if(offCache[qOff]){drawResults(own,offCache[qOff],'',dym);return}
   drawResults(own,null,'loading',dym);
-  clearTimeout(offT);offT=setTimeout(async()=>{if(seq!==fsSeq)return;let ext=null,st='';try{ext=await offSearch(qOff)}catch(e){st='err'}if(seq!==fsSeq)return;drawResults(own,ext,st,dym)},force?0:900)}
+  const wait=Math.max(force?0:900,6500-(Date.now()-lastOff));
+  clearTimeout(offT);offT=setTimeout(async()=>{if(seq!==fsSeq)return;let ext=null,st='';try{ext=await offSearch(qOff)}catch(e){st='err'}if(seq!==fsSeq)return;drawResults(own,ext,st,dym)},wait)}
 $('foodQ').addEventListener('input',()=>{clearTimeout(fsT);fsT=setTimeout(()=>runFoodSearch(false),220)});
 $('fSearch').addEventListener('submit',e=>{e.preventDefault();clearTimeout(fsT);runFoodSearch(true)});
 $('fResults').addEventListener('click',e=>{if(e.target.closest('#offRetry')){delete offCache[$('foodQ').value.trim()];runFoodSearch(true)}});
