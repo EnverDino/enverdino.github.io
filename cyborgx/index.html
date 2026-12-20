@@ -425,6 +425,10 @@
 .fdms .fdm{border-left:0!important;padding:0!important}
 .fdms .fdm b{color:var(--ink)!important}
 .fdm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;hyphens:none}
+
+.fback,.fstar{min-height:0!important;min-width:0!important;padding:0!important;border-radius:50%!important;flex:none}
+.fback{width:40px!important;height:40px!important}
+.fback svg{display:block;width:22px;height:22px;margin:0 auto}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -933,7 +937,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <div class="mchips" id="fRecent" hidden></div>
     </div>
     <div id="fStepAmount" hidden>
-      <div class="fdh"><button type="button" class="fback" id="fBackS" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fprod"><b id="prodName"></b><small id="aMeta"></small></div><button type="button" class="fstar" id="aFav" aria-label="Favorit" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button></div>
+      <div class="fdh"><button type="button" class="fback" id="fBackS" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5.5L8.5 12l6.5 6.5"/></svg></button><div class="fprod"><b id="prodName"></b><small id="aMeta"></small></div><button type="button" class="fstar" id="aFav" aria-label="Favorit" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button></div>
       <div class="fmac"><div class="fk"><b id="aK">0</b><small>kcal</small></div>
         <div class="fm3"><div><b id="aP">0</b><small>Eiweiß</small><i class="mb p"><span id="aPb"></span></i></div><div><b id="aC">–</b><small>Kohlenh.</small><i class="mb c"><span id="aCb"></span></i></div><div><b id="aF">–</b><small>Fett</small><i class="mb f"><span id="aFb"></span></i></div></div></div>
       <div class="seg" id="aUnit" style="margin:14px 0 10px"><button type="button" data-u="st">Stück</button><button type="button" data-u="pk">Packung</button><button type="button" data-u="g">Gramm</button></div>
