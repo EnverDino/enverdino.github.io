@@ -1827,12 +1827,19 @@ $('addFood').onclick=()=>openFoodSheet();
 $('fClose').onclick=()=>{$('foodSheet').hidden=true;document.body.style.overflow='';curMeal=null};
 $('foodSheet').addEventListener('click',e=>{if(e.target.id==='foodSheet')$('foodSheet').hidden=true});
 let lastOff=0,fsT=null,offT=null,fsSeq=0,offCache={};
-function offSearch(q){if(offCache[q])return Promise.resolve(offCache[q]);
-  const u=`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=code,product_name,product_name_de,brands,nutriments,serving_quantity,serving_size,product_quantity,product_quantity_unit,quantity,countries_tags`;
-  lastOff=Date.now();
-  return fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{const pref=(PROF.region&&['Deutschland'].includes(PROF.region))?['en:germany','en:austria']:['en:austria','en:germany'];
-    const out=(d.products||[]).map(pr=>({...nutr(pr),c:(pr.countries_tags||[])})).filter(x=>x.name&&x.k!=null)
-      .map((x,i)=>({x,s:(x.c.includes(pref[0])?2:x.c.includes(pref[1])?1:0)*100-i})).sort((a,b)=>b.s-a.s).map(o=>o.x);offCache[q]=out;return out})}
+const SAL='https://search.openfoodfacts.org/search';
+function salNorm(pr){const pick=v=>v==null?'':typeof v==='string'?v:Array.isArray(v)?v.join(', '):(v.de||v.main||v.en||Object.values(v)[0]||'');
+  return {...pr,product_name:pick(pr.product_name_de)||pick(pr.product_name),product_name_de:'',brands:pick(pr.brands)}}
+async function getJson(u,tries){for(let i=0;i<tries;i++){try{const r=await fetch(u);if(r.ok)return await r.json();if(r.status!==503&&r.status!==429)throw new Error(r.status)}catch(e){if(i===tries-1)throw e}await new Promise(r=>setTimeout(r,900*(i+1)))}throw new Error('busy')}
+async function offSearch(q){if(offCache[q])return offCache[q];lastOff=Date.now();
+  const F='code,product_name,product_name_de,brands,nutriments,serving_quantity,serving_size,product_quantity,product_quantity_unit,quantity,countries_tags';
+  let prods=null;
+  try{const d=await getJson(`${SAL}?q=${encodeURIComponent(q)}&langs=de,en&page_size=24&fields=${F}`,1);prods=(d.hits||[]).map(salNorm)}catch(e){prods=null}
+  if(!prods||!prods.length){const d=await getJson(`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=${F}`,2);prods=d.products||[]}
+  const pref=(PROF.region&&['Deutschland'].includes(PROF.region))?['en:germany','en:austria']:['en:austria','en:germany'];
+  const out=prods.map(pr=>({...nutr(pr),ctry:(pr.countries_tags||[])})).filter(x=>x.name&&x.k!=null)
+    .map((x,i)=>({x,s:(x.ctry.includes(pref[0])?2:x.ctry.includes(pref[1])?1:0)*100-i})).sort((a,b)=>b.s-a.s).map(o=>o.x);
+  offCache[q]=out;return out}
 function fuzzyHit(q,t){q=q.toLowerCase();t=(t||'').toLowerCase();if(t.includes(q))return true;if(q.length<4)return false;
   let i=0,miss=0;for(const ch of t){if(ch===q[i])i++;if(i===q.length)break}return i>=q.length-1}
 function drawResults(own,ext,offState,dym){const q=(dym||$('foodQ').value.trim()).toLowerCase();
@@ -1842,7 +1849,7 @@ function drawResults(own,ext,offState,dym){const q=(dym||$('foodQ').value.trim()
   const seen=new Set();fRes=[...rec,...own,...(ext||[])].filter(x=>{const k=(x.name+'|'+(x.brand||'')).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})
     .map((x,i)=>({x,i,s:score(x)+(x.src==='rec'?0.5:0)})).sort((a,b)=>b.s-a.s||a.i-b.i).map(o=>o.x).slice(0,30);
   $('fResults').innerHTML=(dym?`<p class="fdym">Ergebnisse für <b>${esc(dym)}</b></p>`:'')+(fRes.length?fRes.map((x,i)=>`<button type="button" class="fres" data-fi="${i}"><span><b>${esc(x.name)}${x.src==='cx'?' <span class="tag">Cyborg X</span>':''}</b><small>${esc(x.brand||'')}${x.k!=null?(x.brand?' · ':'')+'pro 100 g'+(x.p!=null?' · '+esc(fmt(x.p))+' g Protein':''):''}</small></span><span class="kc">${x.k!=null?esc(x.k)+' kcal':esc(x.rk)+' kcal'}</span></button>`).join(''):(offState==='loading'?'':'<p class="note">Nichts gefunden. Anders schreiben, oder trag das Produkt für alle ein.</p>'))
-    +(offState==='loading'?'<p class="note fsload">Suche auch in Open Food Facts …</p>':offState==='err'?'<p class="note" style="font-size:12px">Open Food Facts gerade nicht erreichbar.</p>':offState==='wait'?'<p class="note" style="font-size:12px">Enter drücken für mehr Marken-Produkte</p>':'')}
+    +(offState==='loading'?'<p class="note fsload">Suche auch in Open Food Facts …</p>':offState==='err'?'<p class="note" style="font-size:12px">Marken-Produkte gerade überlastet (Open Food Facts). <button type="button" class="lnk" id="offRetry" style="background:none;color:var(--hot);padding:0;min-height:auto;font-weight:700">Nochmal versuchen</button></p>':offState==='wait'?'<p class="note" style="font-size:12px">Enter drücken für mehr Marken-Produkte</p>':'')}
 function didYouMean(q,own){const ql=q.toLowerCase();if(!own.length)return '';const ws=ql.split(/\s+/);
   const top=own[0].name.toLowerCase(),tw=top.split(/[^a-zäöüß]+/).filter(Boolean);
   if(ws.every(w=>tw.some(t=>t.startsWith(w))))return '';
@@ -1856,6 +1863,7 @@ async function runFoodSearch(force){const q=$('foodQ').value.trim(),seq=++fsSeq;
   clearTimeout(offT);offT=setTimeout(async()=>{if(seq!==fsSeq)return;let ext=null,st='';try{ext=await offSearch(qOff)}catch(e){st='err'}if(seq!==fsSeq)return;drawResults(own,ext,st,dym)},force?0:900)}
 $('foodQ').addEventListener('input',()=>{clearTimeout(fsT);fsT=setTimeout(()=>runFoodSearch(false),220)});
 $('fSearch').addEventListener('submit',e=>{e.preventDefault();clearTimeout(fsT);runFoodSearch(true)});
+$('fResults').addEventListener('click',e=>{if(e.target.closest('#offRetry')){delete offCache[$('foodQ').value.trim()];runFoodSearch(true)}});
 $('fResults').addEventListener('click',e=>{const b=e.target.closest('[data-fi]');if(!b)return;const x=fRes[+b.dataset.fi];
   if(x.src==='rec'&&x.k==null){saveFood([...foodOf(today()),{t:x.name,k:x.rk,p:0,ts:Date.now()}]);toast(`${x.name} hinzugefügt`);renderFDay();return}openAmount(x)});
 function openAmount(x,g){fPick=x;fStep('amount');$('aRep').hidden=x.src!=='cx';$('aRep').disabled=false;$('aRep').textContent='Werte falsch? Melden';$('prodName').textContent=x.name;$('aMeta').textContent=`${x.brand?x.brand+' · ':''}${x.k} kcal pro 100 ${x.pu==='ml'?'ml':'g'}`;$('aFav').setAttribute('aria-pressed',isFav(x));$('foodBox').scrollTop=0;
