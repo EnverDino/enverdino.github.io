@@ -401,6 +401,11 @@
 .fmiss-i svg{width:18px;height:18px;fill:none;stroke:var(--hot);stroke-width:2.6;stroke-linecap:round}
 .fmiss b{display:block;font-size:15px}.fmiss small{color:var(--mut);font-size:13px}
 .fscan svg{stroke-width:2.4}
+
+.fsearch2{grid-template-columns:1fr!important}
+.fscanbig{display:flex;align-items:center;gap:14px;width:100%;background:var(--grad);color:#fff;border-radius:18px;padding:14px 16px;margin:0 0 10px;text-align:left;min-height:68px;box-shadow:0 10px 24px -12px color-mix(in oklab,var(--hot) 80%,transparent)}
+.fscanbig svg{width:34px;height:34px;flex:none;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;background:rgba(0,0,0,.18);border-radius:12px;padding:6px;box-sizing:content-box}
+.fscanbig b{display:block;font-size:17px}.fscanbig small{display:block;font-size:13px;opacity:.85}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -899,9 +904,9 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <div class="fhead"><h3 id="fTitle">Essen eintragen</h3><button type="button" class="fdone" id="fClose">Fertig</button></div>
     <div class="fday" id="fDay"></div>
     <div id="fStepSearch">
+      <button type="button" class="fscanbig" id="fScan"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M9 9v6M12 9v6M15 9v6"/></svg><span><b>Barcode scannen</b><small>Schnellster Weg: Packung vor die Kamera</small></span></button>
       <form class="fsearch2" id="fSearch">
-        <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="foodQ" type="search" placeholder="Lebensmittel suchen" aria-label="Lebensmittel suchen" autocomplete="off"></div>
-        <button type="button" class="fscan" id="fScan" aria-label="Barcode scannen"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M13 9v6M16 9v6"/></svg></button>
+        <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="foodQ" type="search" placeholder="Oder suchen, z. B. Skyr" aria-label="Lebensmittel suchen" autocomplete="off"></div>
       </form>
       <div class="ftabs" id="fLists"><button type="button" data-ft2="freq" aria-pressed="true">Häufig</button><button type="button" data-ft2="rec" aria-pressed="false">Zuletzt</button><button type="button" data-ft2="fav" aria-pressed="false">Favoriten</button></div>
       <div id="fResults"></div>
