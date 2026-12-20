@@ -410,6 +410,21 @@
 .srch input,.srch input:focus,.srch input:focus-visible{outline:none!important;box-shadow:none!important;border:0!important;background:none!important}
 .srch{border:1.5px solid transparent;transition:border-color .15s}
 .srch:focus-within{border-color:color-mix(in oklab,var(--hot) 55%,var(--line))}
+
+.fday{display:grid!important;grid-template-columns:auto 1fr!important;gap:14px!important;align-items:center;padding:12px 14px!important}
+.fday>div{border:0!important;padding:0!important}
+.fdk{min-width:96px}
+.fdk b{display:block;font-family:Archivo,Inter,sans-serif;font-size:26px;line-height:1;color:var(--hot)}
+.fdk small{display:block;color:var(--mut);font-size:12px;font-weight:600;margin:3px 0 6px}
+.fdms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-left:1px solid var(--line)!important;padding-left:14px!important}
+.fdm small{display:block;color:var(--mut);font-size:11px;font-weight:600}
+.fdm b{display:block;font-size:15px;white-space:nowrap;margin:1px 0 4px}.fdm b i{font-style:normal;font-size:11px;color:var(--mut);font-weight:600}
+.mb.k span{background:var(--hot)}
+.fday .mb{margin-top:0}
+
+.fdms .fdm{border-left:0!important;padding:0!important}
+.fdms .fdm b{color:var(--ink)!important}
+.fdm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;hyphens:none}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -2574,7 +2589,9 @@ function renderFList(){let L;
     :`<p class="note fempty">${fTab==='fav'?'Noch keine Favoriten. Tipp bei einem Lebensmittel auf den Stern.':fTab==='rec'?'Noch nichts gegessen. Such oben oder scanne einen Barcode.':'Hier erscheint, was du oft isst.'}</p>`}
 $('fLists').addEventListener('click',e=>{const b=e.target.closest('[data-ft2]');if(!b)return;fTab=b.dataset.ft2;renderFList()});
 function renderFDay(){const el=$('fDay');if(!el||!S.cfg)return;const c=S.cfg,it=foodOf(today()),t=it.reduce((a,x)=>({k:a.k+(+x.k||0),p:a.p+(+x.p||0),c:a.c+(+x.c||0),f:a.f+(+x.f||0)}),{k:0,p:0,c:0,f:0}),left=c.kcal-t.k;
-  el.innerHTML=`<div><b>${left<0?'+'+(-left).toLocaleString('de-AT'):left.toLocaleString('de-AT')}</b><small>${left<0?'kcal drüber':'kcal übrig'}</small></div><div><b>${Math.round(t.p)}<i>/${c.prot}</i></b><small>Eiweiß g</small></div><div><b>${Math.round(t.c)}</b><small>KH g</small></div><div><b>${Math.round(t.f)}</b><small>Fett g</small></div>`}
+  const fT=Math.round(c.kcal*0.27/9),cT=Math.max(Math.round((c.kcal-c.prot*4-fT*9)/4),0),pct=(v,T)=>Math.min(T?v/T*100:0,100);
+  const m=(l,v,T,cls)=>`<div class="fdm"><small>${l}</small><b>${Math.round(v)}<i>/${T} g</i></b><span class="mb ${cls}"><span style="width:${pct(v,T)}%"></span></span></div>`;
+  el.innerHTML=`<div class="fdk"><b>${Math.abs(left).toLocaleString('de-AT')}</b><small>${left<0?'kcal drüber':'kcal übrig'}</small><span class="mb k"><span style="width:${pct(t.k,c.kcal)}%"></span></span></div><div class="fdms">${m('Eiweiß',t.p,c.prot,'p')}${m('Kohlenhydr.',t.c,cT,'c')}${m('Fett',t.f,fT,'f')}</div>`}
 function backToSearch(){fStep('search');$('foodQ').value='';$('fLists').hidden=false;renderFList();renderFDay();$('foodBox').scrollTop=0}
 
 $('fResults').addEventListener('click',e=>{const b=e.target.closest('[data-fq]');if(!b)return;e.stopPropagation();const x=fList[+b.dataset.fq];if(!x)return;
