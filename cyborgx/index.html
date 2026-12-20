@@ -1828,6 +1828,8 @@ $('fClose').onclick=()=>{$('foodSheet').hidden=true;document.body.style.overflow
 $('foodSheet').addEventListener('click',e=>{if(e.target.id==='foodSheet')$('foodSheet').hidden=true});
 let lastOff=0,fsT=null,offT=null,fsSeq=0,offCache={};
 const SAL='https://search.openfoodfacts.org/search';
+function cacheOff(list){const items=(list||[]).filter(x=>x.code&&x.k!=null).slice(0,30).map(x=>({code:x.code,name:x.name,brand:x.brand||'',k:x.k,p:x.p,c:x.c,f:x.f,sug:x.nut&&x.nut.sug,sat:x.nut&&x.nut.sat,fib:x.nut&&x.nut.fib,salt:x.nut&&x.nut.salt,serv:x.serv}));
+  if(items.length)sb.rpc('cache_off',{p_items:items}).then(()=>{},()=>{})}
 function salNorm(pr){const pick=v=>v==null?'':typeof v==='string'?v:Array.isArray(v)?v.join(', '):(v.de||v.main||v.en||Object.values(v)[0]||'');
   return {...pr,product_name:pick(pr.product_name_de)||pick(pr.product_name),product_name_de:'',brands:pick(pr.brands)}}
 async function getJson(u,tries){for(let i=0;i<tries;i++){try{const r=await fetch(u);if(r.ok)return await r.json();if(r.status!==503&&r.status!==429)throw new Error(r.status)}catch(e){if(i===tries-1)throw e}await new Promise(r=>setTimeout(r,900*(i+1)))}throw new Error('busy')}
@@ -1839,7 +1841,7 @@ async function offSearch(q){if(offCache[q])return offCache[q];lastOff=Date.now()
   const pref=(PROF.region&&['Deutschland'].includes(PROF.region))?['en:germany','en:austria']:['en:austria','en:germany'];
   const out=prods.map(pr=>({...nutr(pr),ctry:(pr.countries_tags||[])})).filter(x=>x.name&&x.k!=null)
     .map((x,i)=>({x,s:(x.ctry.includes(pref[0])?2:x.ctry.includes(pref[1])?1:0)*100-i})).sort((a,b)=>b.s-a.s).map(o=>o.x);
-  offCache[q]=out;return out}
+  offCache[q]=out;cacheOff(out);return out}
 function fuzzyHit(q,t){q=q.toLowerCase();t=(t||'').toLowerCase();if(t.includes(q))return true;if(q.length<4)return false;
   let i=0,miss=0;for(const ch of t){if(ch===q[i])i++;if(i===q.length)break}return i>=q.length-1}
 function drawResults(own,ext,offState,dym){const q=(dym||$('foodQ').value.trim()).toLowerCase();
@@ -1848,7 +1850,7 @@ function drawResults(own,ext,offState,dym){const q=(dym||$('foodQ').value.trim()
   const score=x=>{const hay=norm(x.name+' '+(x.brand||'')),words=hay.split(/[^a-z0-9äöüß,]+/);let s=0;toks.forEach(t=>{if(words.some(w=>w.startsWith(t)))s+=2;else if(hay.includes(t))s+=1.5;else if(t.length>=4&&words.some(w=>fuzzyHit(t,w)))s+=1});return s+(norm(x.name).startsWith(q)?1:0)};
   const seen=new Set();fRes=[...rec,...own,...(ext||[])].filter(x=>{const k=(x.name+'|'+(x.brand||'')).toLowerCase();if(seen.has(k))return false;seen.add(k);return true})
     .map((x,i)=>({x,i,s:score(x)+(x.src==='rec'?0.5:0)})).sort((a,b)=>b.s-a.s||a.i-b.i).map(o=>o.x).slice(0,30);
-  $('fResults').innerHTML=(dym?`<p class="fdym">Ergebnisse für <b>${esc(dym)}</b></p>`:'')+(fRes.length?fRes.map((x,i)=>`<button type="button" class="fres" data-fi="${i}"><span><b>${esc(x.name)}${x.src==='cx'?' <span class="tag">Cyborg X</span>':''}</b><small>${esc(x.brand||'')}${x.k!=null?(x.brand?' · ':'')+'pro 100 g'+(x.p!=null?' · '+esc(fmt(x.p))+' g Protein':''):''}</small></span><span class="kc">${x.k!=null?esc(x.k)+' kcal':esc(x.rk)+' kcal'}</span></button>`).join(''):(offState==='loading'?'':'<p class="note">Nichts gefunden. Anders schreiben, oder trag das Produkt für alle ein.</p>'))
+  $('fResults').innerHTML=(dym?`<p class="fdym">Ergebnisse für <b>${esc(dym)}</b></p>`:'')+(fRes.length?fRes.map((x,i)=>`<button type="button" class="fres" data-fi="${i}"><span><b>${esc(x.name)}</b><small>${esc(x.brand||'')}${x.k!=null?(x.brand?' · ':'')+'pro 100 g'+(x.p!=null?' · '+esc(fmt(x.p))+' g Protein':''):''}</small></span><span class="kc">${x.k!=null?esc(x.k)+' kcal':esc(x.rk)+' kcal'}</span></button>`).join(''):(offState==='loading'?'':'<p class="note">Nichts gefunden. Anders schreiben, oder trag das Produkt für alle ein.</p>'))
     +(offState==='loading'?'<p class="note fsload">Suche auch in Open Food Facts …</p>':offState==='err'?'<p class="note" style="font-size:12px">Marken-Produkte gerade überlastet (Open Food Facts). <button type="button" class="lnk" id="offRetry" style="background:none;color:var(--hot);padding:0;min-height:auto;font-weight:700">Nochmal versuchen</button></p>':offState==='wait'?'<p class="note" style="font-size:12px">Enter drücken für mehr Marken-Produkte</p>':'')}
 function didYouMean(q,own){const ql=q.toLowerCase();if(!own.length)return '';const ws=ql.split(/\s+/);
   const top=own[0].name.toLowerCase(),tw=top.split(/[^a-zäöüß]+/).filter(Boolean);
@@ -1922,7 +1924,7 @@ async function onCode(code){if(scanBusy)return;scanBusy=true;stopScan();lastCode
   try{const ownP=sb.rpc('food_by_code',{p_code:code});
     const offP=fetch(`${OFF}/api/v2/product/${encodeURIComponent(code)}?fields=code,product_name,product_name_de,brands,nutriments,serving_quantity,serving_size,product_quantity,product_quantity_unit,quantity`).then(r=>r.json()).catch(()=>null);
     const own=await ownP;if(own.data&&own.data[0]){openAmount(cx(own.data[0]));return}
-    const d=await offP;const x=d&&d.product?nutr({...d.product,code}):null;
+    const d=await offP;const x=d&&d.product?nutr({...d.product,code}):null;if(x&&x.k!=null)cacheOff([x]);
     if(x&&x.name&&x.k!=null)openAmount(x);else{openNew(code);$('nErr').textContent='';$('fStepNew').querySelector('.note').textContent='Dieses Produkt kennt noch niemand. Trag die Werte von der Packung ein (pro 100 g), dann finden es alle Cyborg-X-Nutzer.'}}
   catch(e){$('fResults').innerHTML='<p class="err">Produkt konnte nicht geladen werden.</p>'}
   finally{scanBusy=false}}
