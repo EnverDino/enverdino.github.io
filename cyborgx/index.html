@@ -458,6 +458,20 @@
 .fdm b{margin:1px 0 8px!important}
 .fday .mb{height:5px;margin:0!important;width:100%}
 #chatDot:empty{display:none!important}
+
+.tiles button{min-width:0;overflow:hidden}
+.tiles b{font-size:clamp(16px,5vw,22px)!important;letter-spacing:-.01em}
+.tiles b small.u,.u{font-size:.6em;font-weight:700;margin-left:2px;opacity:.85}
+#lost{font-size:clamp(34px,11vw,54px)!important;white-space:nowrap}
+.thd-r{display:flex;gap:8px}.thd-r .ic{position:relative}
+.mfood{margin-top:10px;background:var(--card2);border-radius:12px;padding:8px 12px;font-size:14px}
+.mfood summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+.mfood summary::-webkit-details-marker{display:none}
+.mfood summary span{color:var(--mut);font-weight:600}.mfood summary b{white-space:nowrap}
+.mfood.off{display:flex;justify-content:space-between;align-items:center;color:var(--mut)}
+.mfood.off .lnk{background:none;color:var(--hot);font-weight:700;padding:0;min-height:auto}
+.mfm{margin-top:8px}.mfm small{color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.mfm div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -1068,7 +1082,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </div>
 <section id="teams" data-view="team">
   <div class="wrap">
-    <div class="thd"><h2>Team</h2><button type="button" class="ic lupe" id="tSearchBtn" aria-label="Teams und Leute suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button></div>
+    <div class="thd"><h2>Team</h2><div class="thd-r"><button type="button" class="ic lupe" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot2"></i></button><button type="button" class="ic lupe" id="tSearchBtn" aria-label="Teams und Leute suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button></div></div>
     <div class="stories" id="stories"></div>
     <div id="tReq"></div>
     <div id="teamList"></div>
@@ -1215,6 +1229,11 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <p class="sub" id="macro"></p>
     <div class="pgrid" id="pgrid"></div>
 
+    <div class="pcard">
+      <h3>Essen im Team</h3>
+      <p class="note">Wenn an, sieht dein Team, was du heute gegessen hast (Name und kcal). Sonst niemand.</p>
+      <label class="tog" style="margin-top:8px"><input type="checkbox" id="shareFood"> Mein Essen fürs Team sichtbar machen</label>
+    </div>
     <div class="pcard">
       <h3>Community-Profil</h3>
       <p class="note">Benutzername <b id="pName"></b>. Andere sehen nur Benutzername, Stadt und Region.</p>
@@ -1521,7 +1540,7 @@ let sumT=null;
 function pushSummary(){
   clearTimeout(sumT);sumT=setTimeout(async()=>{
     if(!S.cfg)return;const c=S.cfg,L=latestW(),now=L?L.kg:c.startW;
-    await sb.from('summaries').upsert({user_id:me,username:uname,data:{goal:c.goal||'lose',startW:c.startW,goalW:c.goalW,now,hasW:!!L,streak:streak(),today:done(today())?today():'',days:doneList(30),lv:level().i},updated_at:new Date().toISOString()});
+    await sb.from('summaries').upsert({user_id:me,username:uname,data:{goal:c.goal||'lose',startW:c.startW,goalW:c.goalW,now,hasW:!!L,streak:streak(),today:done(today())?today():'',days:doneList(30),lv:level().i,food:c.shareFood?foodSummary():null},updated_at:new Date().toISOString()});
     loadTeams();
   },500);
 }
@@ -1619,11 +1638,11 @@ function renderHero(){try{renderTrainCard();renderHeroW();renderNavState();rende
     let st='';if(!reached){if(bad)st='Dranbleiben';else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Im Plan':'Knapp hinter Plan'}}
     $('status').textContent=st;$('status').hidden=!st;$('status').classList.remove('bad');$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
   }
-  {const ks=Object.keys(S.weights).sort();$('nowW').textContent=ks.length?fmt(now)+' kg':'–';
+  {const ks=Object.keys(S.weights).sort();$('nowW').innerHTML=ks.length?esc(fmt(now))+'<small class="u">kg</small>':'–';
     let wd='–';if(ks.length>1){const last=ks[ks.length-1],ref=addDays(last,-7);let base=null;for(const k of ks){if(k<=ref)base=k}if(!base)base=ks[0];
       if(base!==last){const d=Math.round((S.weights[last].kg-S.weights[base].kg)*10)/10;wd=(d>0?'+':d<0?'−':'±')+fmt(Math.abs(d))+' kg';
         const good=G==='gain'?d>=0:G==='keep'?Math.abs(d)<=1:d<=0;$('weekD').dataset.good=good?'1':'0'}}
-    $('weekD').textContent=wd}
+    $('weekD').innerHTML=wd==='–'?wd:esc(wd.replace(' kg',''))+'<small class="u">kg</small>'}
   $('streak').textContent=streak();
   let fl=null;teams.forEach(t=>{const f=teamFlame(t);if(f&&(fl==null||f.n>fl))fl=f.n});$('tflame').textContent=fl==null?'–':fl;
 }
@@ -1817,7 +1836,7 @@ function renderTeams(){
       if(!p)return `<div class="mate"><div class="mrow"><span>${esc(r.username||'Neues Mitglied')}</span><small>noch nicht gestartet</small></div></div>`;
       const g=p.goal||'lose',lost=g==='gain'?Math.max(p.now-p.startW,0):Math.max(p.startW-p.now,0),pct=g==='keep'?0:Math.min(Math.max(lost/(Math.abs(p.goalW-p.startW)||1),0),1),td=p.today===today(),lv=LEVELS[Math.min(Number(p.lv)||0,LEVELS.length-1)][0];
       const poke=r.user_id!==me&&!td?`<div class="poke" data-to="${esc(r.user_id)}">${POKES.map(m=>`<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}</div>`:'';
-      return `<div class="mate"><div class="mrow"><span data-user="${esc(r.username)}" style="cursor:pointer">${r.user_id===me?'Du':esc(r.username)}<span class="lvl">${esc(lv)}</span></span><small>${g==='keep'?'Form halten':esc(fmt(lost))+(g==='gain'?' kg drauf':' kg runter')}</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span>${g==='keep'?'':`<span>noch <b>${esc(fmt(Math.abs(p.goalW-p.now)))}</b> kg</span>`}<span class="${td?'ok':'note'}">${td?'heute durchgezogen':'heute offen'}</span></div>${poke?'<p class="note" style="margin:8px 0 0">Anstupsen:</p>'+poke:''}</div>`}).join('')+
+      return `<div class="mate"><div class="mrow"><span data-user="${esc(r.username)}" style="cursor:pointer">${r.user_id===me?'Du':esc(r.username)}<span class="lvl">${esc(lv)}</span></span><small>${g==='keep'?'Form halten':esc(fmt(lost))+(g==='gain'?' kg drauf':' kg runter')}</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span>${g==='keep'?'':`<span>noch <b>${esc(fmt(Math.abs(p.goalW-p.now)))}</b> kg</span>`}<span class="${td?'ok':'note'}">${td?'heute durchgezogen':'heute offen'}</span></div>${poke?'<p class="note" style="margin:8px 0 0">Anstupsen:</p>'+poke:''}${mateFood(r,p)}</div>`}).join('')+
     `<p class="note" style="margin:12px 0 0">Einladungs-Code: <b>${esc(t.code)}</b></p><button class="leave" data-leave="${esc(t.id)}">Team verlassen</button></div>`}).join(''):'';
   renderSocial();
 }
@@ -2346,7 +2365,7 @@ async function loadInbox(){
   $('inbox').innerHTML=list.length?list.map(c=>`<button type="button" class="ibx" data-open="${c.kind}" data-key="${esc(c.key)}" data-title="${esc(c.title)}" data-av="${esc(c.avatar_path||'')}">${av2(c.title,c.avatar_path,c.kind==='team')}<span class="tx"><b>${esc(c.title)}${c.kind==='team'?' <span class="tag">Team</span>':''}</b><small>${c.last_text?esc(c.last_from)+': '+esc(c.last_text):'Noch keine Nachrichten'}</small></span><span class="meta">${c.last_at?ago(c.last_at):''}${c.unread?`<br><span class="dot2">${c.unread}</span>`:''}</span></button>`).join(''):'<p class="note">Noch keine Chats. Schreib jemandem, der dir folgt, oder deinem Team.</p>';
   hydrate($('inbox'));setBadge(list.reduce((a,c)=>a+(c.unread||0),0));
 }
-function setBadge(n){const b=document.querySelector('#nav [data-go=chat]');if(b)b.dataset.badge=n||'';if($('chatDot'))$('chatDot').textContent=n||''}
+function setBadge(n){const b=document.querySelector('#nav [data-go=chat]');if(b)b.dataset.badge=n||'';if($('chatDot'))$('chatDot').textContent=n||'';if($('chatDot2'))$('chatDot2').textContent=n||''}
 async function pollBadge(){if(!me||!S.cfg)return;const [{data},fr]=await Promise.all([sb.rpc('unread_total'),sb.rpc('my_follow_requests')]);setBadge(data||0);setProfBadge((fr.data||[]).length)}
 function fmtTime(ts){const d=new Date(ts);return d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}
 function renderMsgs(){
@@ -2432,6 +2451,7 @@ function setView(v,dir){
   scrollTo(0,0);
   if(v==='fort'&&fortSub==='gewicht')requestAnimationFrame(drawChart);
   if(v==='team'){loadTeams();loadPosts()}
+  if(v==='settings'&&$('shareFood'))$('shareFood').checked=!!(S.cfg&&S.cfg.shareFood);
   if(v==='essen')renderFood();
   if(v==='training')renderTraining();
   if(v==='reels'){if(!reelsData.length&&!rlEnd)loadReels(true);else observeReels();document.querySelectorAll('#rl .reel').forEach(el=>{rlObs&&rlObs.unobserve(el);rlObs&&rlObs.observe(el)})}
@@ -2659,6 +2679,16 @@ $('meals').addEventListener('click',e=>{const f=e.target.closest('[data-fedit]')
   $('meals').addEventListener('touchmove',e=>{if(!row)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;if(!drag&&Math.abs(x)>10&&Math.abs(x)>Math.abs(y))drag=true;if(!drag)return;
     dx=Math.max(Math.min(x+(row.classList.contains('open')?-92:0),0),-120);row.querySelector('.swfront').style.transform=`translateX(${dx}px)`;row.classList.add('dragging')},{passive:true});
   $('meals').addEventListener('touchend',()=>{if(!row)return;const fr=row.querySelector('.swfront');fr.style.transform='';row.classList.remove('dragging');if(drag)row.classList.toggle('open',dx<-46);row=null})})();
+
+/* ===== team food sharing ===== */
+function foodSummary(){const it=foodOf(today());return {d:today(),k:it.reduce((a,x)=>a+(+x.k||0),0),p:Math.round(it.reduce((a,x)=>a+(+x.p||0),0)),items:it.slice(-25).map(x=>({t:String(x.t||'Essen').slice(0,40),k:+x.k||0,m:mealOf(x)}))}}
+function mateFood(r,p){const f=p&&p.food;
+  if(r.user_id===me&&!(S.cfg&&S.cfg.shareFood))return `<div class="mfood off"><span>Dein Essen ist fürs Team nicht sichtbar</span><button type="button" class="lnk" data-sharefood>Teilen</button></div>`;
+  if(!f)return '';if(f.d!==today())return `<div class="mfood off"><span>Heute noch nichts eingetragen</span></div>`;
+  const by=MEALS.map(([k,n])=>[n,f.items.filter(x=>x.m===k)]).filter(([,l])=>l.length);
+  return `<details class="mfood"><summary><span>Heute gegessen</span><b>${f.k.toLocaleString('de-AT')} kcal${f.p?' · '+f.p+' g Eiweiß':''}</b></summary>${by.map(([n,l])=>`<div class="mfm"><small>${n}</small>${l.map(x=>`<div><span>${esc(x.t)}</span><span>${esc(x.k)} kcal</span></div>`).join('')}</div>`).join('')}</details>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-sharefood]')){put('config','main',{...S.cfg,shareFood:true});if($('shareFood'))$('shareFood').checked=true;toast('Dein Team sieht jetzt dein Essen');setTimeout(loadTeams,900)}});
+$('shareFood').addEventListener('change',e=>{put('config','main',{...S.cfg,shareFood:e.target.checked});setTimeout(loadTeams,900)});
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const wdOf=d=>(parse(d).getDay()+6)%7;
