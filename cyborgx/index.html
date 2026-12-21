@@ -1231,7 +1231,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 
     <div class="pcard">
       <h3>Essen im Team</h3>
-      <p class="note">Wenn an, sieht dein Team, was du heute gegessen hast (Name und kcal). Sonst niemand.</p>
+      <p class="note">Dein Team sieht, was du heute gegessen hast (Name und kcal). Sonst niemand. Du kannst es hier ausschalten.</p>
       <label class="tog" style="margin-top:8px"><input type="checkbox" id="shareFood"> Mein Essen fürs Team sichtbar machen</label>
     </div>
     <div class="pcard">
@@ -1540,7 +1540,7 @@ let sumT=null;
 function pushSummary(){
   clearTimeout(sumT);sumT=setTimeout(async()=>{
     if(!S.cfg)return;const c=S.cfg,L=latestW(),now=L?L.kg:c.startW;
-    await sb.from('summaries').upsert({user_id:me,username:uname,data:{goal:c.goal||'lose',startW:c.startW,goalW:c.goalW,now,hasW:!!L,streak:streak(),today:done(today())?today():'',days:doneList(30),lv:level().i,food:c.shareFood?foodSummary():null},updated_at:new Date().toISOString()});
+    await sb.from('summaries').upsert({user_id:me,username:uname,data:{goal:c.goal||'lose',startW:c.startW,goalW:c.goalW,now,hasW:!!L,streak:streak(),today:done(today())?today():'',days:doneList(30),lv:level().i,food:c.shareFood!==false?foodSummary():null},updated_at:new Date().toISOString()});
     loadTeams();
   },500);
 }
@@ -2451,7 +2451,7 @@ function setView(v,dir){
   scrollTo(0,0);
   if(v==='fort'&&fortSub==='gewicht')requestAnimationFrame(drawChart);
   if(v==='team'){loadTeams();loadPosts()}
-  if(v==='settings'&&$('shareFood'))$('shareFood').checked=!!(S.cfg&&S.cfg.shareFood);
+  if(v==='settings'&&$('shareFood'))$('shareFood').checked=!(S.cfg&&S.cfg.shareFood===false);
   if(v==='essen')renderFood();
   if(v==='training')renderTraining();
   if(v==='reels'){if(!reelsData.length&&!rlEnd)loadReels(true);else observeReels();document.querySelectorAll('#rl .reel').forEach(el=>{rlObs&&rlObs.unobserve(el);rlObs&&rlObs.observe(el)})}
@@ -2683,11 +2683,11 @@ $('meals').addEventListener('click',e=>{const f=e.target.closest('[data-fedit]')
 /* ===== team food sharing ===== */
 function foodSummary(){const it=foodOf(today());return {d:today(),k:it.reduce((a,x)=>a+(+x.k||0),0),p:Math.round(it.reduce((a,x)=>a+(+x.p||0),0)),items:it.slice(-25).map(x=>({t:String(x.t||'Essen').slice(0,40),k:+x.k||0,m:mealOf(x)}))}}
 function mateFood(r,p){const f=p&&p.food;
-  if(r.user_id===me&&!(S.cfg&&S.cfg.shareFood))return `<div class="mfood off"><span>Dein Essen ist fürs Team nicht sichtbar</span><button type="button" class="lnk" data-sharefood>Teilen</button></div>`;
+  if(r.user_id===me&&S.cfg&&S.cfg.shareFood===false)return `<div class="mfood off"><span>Dein Essen ist fürs Team ausgeblendet</span><button type="button" class="lnk" data-sharefood>Einblenden</button></div>`;
   if(!f)return '';if(f.d!==today())return `<div class="mfood off"><span>Heute noch nichts eingetragen</span></div>`;
   const by=MEALS.map(([k,n])=>[n,f.items.filter(x=>x.m===k)]).filter(([,l])=>l.length);
   return `<details class="mfood"><summary><span>Heute gegessen</span><b>${f.k.toLocaleString('de-AT')} kcal${f.p?' · '+f.p+' g Eiweiß':''}</b></summary>${by.map(([n,l])=>`<div class="mfm"><small>${n}</small>${l.map(x=>`<div><span>${esc(x.t)}</span><span>${esc(x.k)} kcal</span></div>`).join('')}</div>`).join('')}</details>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-sharefood]')){put('config','main',{...S.cfg,shareFood:true});if($('shareFood'))$('shareFood').checked=true;toast('Dein Team sieht jetzt dein Essen');setTimeout(loadTeams,900)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-sharefood]')){put('config','main',{...S.cfg,shareFood:true});if($('shareFood'))$('shareFood').checked=true;toast('Dein Team sieht dein Essen wieder');setTimeout(loadTeams,900)}});
 $('shareFood').addEventListener('change',e=>{put('config','main',{...S.cfg,shareFood:e.target.checked});setTimeout(loadTeams,900)});
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
