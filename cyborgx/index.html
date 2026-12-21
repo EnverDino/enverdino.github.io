@@ -2439,6 +2439,7 @@ function setView(v,dir){
   if(v==='chat'){if(thr){$('msgBar').hidden=false;loadThread();clearInterval(thPoll);thPoll=setInterval(()=>{if(!document.hidden&&thr)loadThread()},6000)}else loadInbox()}
 }
 $('fTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(b)setView(b.dataset.ft)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||b.closest('#nav'))return;if(b.dataset.go==='chat'&&view==='chat'&&thr){closeThread();return}setView(b.dataset.go)});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
   if(b.dataset.go==='chat'&&view==='chat'&&thr){closeThread();return}
   const a=ORDER.indexOf(view==='settings'||view==='fort'?'profil':view),c=ORDER.indexOf(b.dataset.go);setView(b.dataset.go,a<0||c<0?0:c>a?1:-1)});
