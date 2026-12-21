@@ -472,6 +472,7 @@
 .mfood.off .lnk{background:none;color:var(--hot);font-weight:700;padding:0;min-height:auto}
 .mfm{margin-top:8px}.mfm small{color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .mfm div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.pfood{margin-top:14px}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -1230,9 +1231,9 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <div class="pgrid" id="pgrid"></div>
 
     <div class="pcard">
-      <h3>Essen im Team</h3>
-      <p class="note">Dein Team sieht, was du heute gegessen hast (Name und kcal). Sonst niemand. Du kannst es hier ausschalten.</p>
-      <label class="tog" style="margin-top:8px"><input type="checkbox" id="shareFood"> Mein Essen fürs Team sichtbar machen</label>
+      <h3>Essen zeigen</h3>
+      <p class="note">Andere sehen in deinem Profil und im Team, was du heute gegessen hast (Name und kcal). Ist dein Profil privat, sehen es nur Follower und dein Team.</p>
+      <label class="tog" style="margin-top:8px"><input type="checkbox" id="shareFood"> Mein Essen anderen zeigen</label>
     </div>
     <div class="pcard">
       <h3>Community-Profil</h3>
@@ -2270,6 +2271,10 @@ async function profileHtml(p){
   <p class="uname">${esc(p.display_name||p.username)}${p.is_private?' '+`<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`:''}<small>${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
   ${p.visible?`<div class="ufit">${fit}</div>`:''}<div class="ubtns">${btns}</div><div class="pmenu" id="umenu" hidden></div>`;
 }
+async function foodHtml(p){if(!p.visible)return '';const {data}=await sb.rpc('profile_food',{p_user:p.user_id});const f=data;
+  if(!f||f.d!==today())return p.is_me?'':'';
+  const by=MEALS.map(([k,n])=>[n,(f.items||[]).filter(x=>x.m===k)]).filter(([,l])=>l.length);
+  return `<div class="card pfood"><div class="chead"><h3>Heute gegessen</h3><span class="note">${Number(f.k).toLocaleString('de-AT')} kcal${f.p?' · '+f.p+' g Eiweiß':''}</span></div>${by.map(([n,l])=>`<div class="mfm"><small>${n}</small>${l.map(x=>`<div><span>${esc(x.t)}</span><span>${esc(x.k)} kcal</span></div>`).join('')}</div>`).join('')}</div>`}
 const DEF_EX=Object.fromEntries(SPLIT.map(s=>[s.id,{n:s.n,ex:s.ex.map(e=>e[0])}]));
 async function trainingHtml(p){
   if(!p.visible||(!p.is_me&&p.show_training==='none'))return '';
@@ -2291,16 +2296,16 @@ async function openUser(name){
   if(!p){$('uHead').innerHTML='<p class="note">Profil nicht gefunden.</p>';return}
   $('uHead').innerHTML=await profileHtml(p);hydrate($('uHead'));
   if(!p.visible){$('uPosts').innerHTML=lockHtml(p);uPosts=[];return}
-  const [f,tr]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:name,p_before:null}),trainingHtml(p)]);uPosts=f.data||[];
-  $('uPosts').innerHTML=tr+'<h3 class="h3s" style="margin-top:18px">Posts</h3>'+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts.</p>');hydrate($('uPosts'));
+  const [f,tr,fo]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:name,p_before:null}),trainingHtml(p),foodHtml(p).catch(()=>'')]);uPosts=f.data||[];
+  $('uPosts').innerHTML=fo+tr+'<h3 class="h3s" style="margin-top:18px">Posts</h3>'+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts.</p>');hydrate($('uPosts'));
 }
 async function openMine(){
   const {data}=await sb.rpc('profile_view',{p_username:uname});const p=data&&data[0];if(!p)return;MYP=p;
   $('myHead').innerHTML=await profileHtml(p);hydrate($('myHead'));
-  const [f,tr,rq]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:uname,p_before:null}),trainingHtml(p),sb.rpc('my_follow_requests')]);uPosts=f.data||[];
+  const [f,tr,rq,fo]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:uname,p_before:null}),trainingHtml(p),sb.rpc('my_follow_requests'),foodHtml(p).catch(()=>'')]);uPosts=f.data||[];
   const reqs2=rq.data||[];setProfBadge(reqs2.length);
   const rqH=reqs2.length?`<div class="card"><div class="chead"><h3>Follower-Anfragen</h3><span class="note">${reqs2.length}</span></div>${reqs2.map(r=>`<div class="urow">${avHtml(r.username,r.avatar_path)}<span class="who" data-user="${esc(r.username)}"><b>${esc(r.display_name||r.username)}</b><small>${esc(r.username)}</small></span><button class="btn hot" data-fa="1" data-uid="${esc(r.user_id)}">Annehmen</button><button class="btn ghost" data-fa="0" data-uid="${esc(r.user_id)}" aria-label="Ablehnen"><svg class="i" viewBox="0 0 24 24" style="margin:0"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>`:'';
-  $('myPosts').innerHTML=rqH+tr+`<h3 class="h3s" style="margin-top:18px">Deine Posts</h3>`+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts. Poste unter Social → Feed.</p>');hydrate($('myPosts'));
+  $('myPosts').innerHTML=rqH+fo+tr+`<h3 class="h3s" style="margin-top:18px">Deine Posts</h3>`+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts. Poste unter Social → Feed.</p>');hydrate($('myPosts'));
 }
 $('uBack').onclick=()=>setView(uPrev||'team');
 let eShow='progress',eAvatar=null,eTrain='days';
@@ -2683,7 +2688,7 @@ $('meals').addEventListener('click',e=>{const f=e.target.closest('[data-fedit]')
 /* ===== team food sharing ===== */
 function foodSummary(){const it=foodOf(today());return {d:today(),k:it.reduce((a,x)=>a+(+x.k||0),0),p:Math.round(it.reduce((a,x)=>a+(+x.p||0),0)),items:it.slice(-25).map(x=>({t:String(x.t||'Essen').slice(0,40),k:+x.k||0,m:mealOf(x)}))}}
 function mateFood(r,p){const f=p&&p.food;
-  if(r.user_id===me&&S.cfg&&S.cfg.shareFood===false)return `<div class="mfood off"><span>Dein Essen ist fürs Team ausgeblendet</span><button type="button" class="lnk" data-sharefood>Einblenden</button></div>`;
+  if(r.user_id===me&&S.cfg&&S.cfg.shareFood===false)return `<div class="mfood off"><span>Dein Essen ist ausgeblendet</span><button type="button" class="lnk" data-sharefood>Einblenden</button></div>`;
   if(!f)return '';if(f.d!==today())return `<div class="mfood off"><span>Heute noch nichts eingetragen</span></div>`;
   const by=MEALS.map(([k,n])=>[n,f.items.filter(x=>x.m===k)]).filter(([,l])=>l.length);
   return `<details class="mfood"><summary><span>Heute gegessen</span><b>${f.k.toLocaleString('de-AT')} kcal${f.p?' · '+f.p+' g Eiweiß':''}</b></summary>${by.map(([n,l])=>`<div class="mfm"><small>${n}</small>${l.map(x=>`<div><span>${esc(x.t)}</span><span>${esc(x.k)} kcal</span></div>`).join('')}</div>`).join('')}</details>`}
