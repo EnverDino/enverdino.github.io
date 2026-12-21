@@ -501,6 +501,8 @@
 .tcard2 .poke{padding:8px 0;border-bottom:1px solid var(--line)}
 .tbtn2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.tbtn2 .btn{min-height:46px}
 .disc{margin:0 0 24px}
+.dsrch{display:flex;align-items:center;gap:10px}.dsrch input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px;padding:0;min-width:0}.dsrch input::-webkit-search-cancel-button{display:none}.dsrch .dx{background:none;border:0;color:var(--mut);font-size:14px;padding:4px 2px}
+#discRes{padding-top:10px}#discRes .dlab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}#discRes .urow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}#discRes .urow .who{flex:1;display:grid;min-width:0}#discRes .urow small{color:var(--mut)}
 .dsrch{width:100%;min-height:48px;color:var(--mut);font-size:15px;justify-content:flex-start;gap:10px;text-align:left}
 .psug{display:flex;gap:10px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}.psug::-webkit-scrollbar{display:none}
 .pcardS{flex:none;width:140px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;display:grid;gap:10px;justify-items:center;text-align:center}
@@ -1132,7 +1134,8 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <p class="err" id="tErr"></p>
     <div class="disc">
       <h3 class="h3s">Leute finden</h3>
-      <button type="button" class="srch dsrch" id="discSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Leute oder Teams suchen</span></button>
+      <label class="srch dsrch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="discQ" type="search" placeholder="Leute oder Teams suchen" autocomplete="off" enterkeyhint="search"><button type="button" class="dx" id="discX" hidden aria-label="Leeren">✕</button></label>
+      <div id="discRes" hidden></div>
       <div class="psug" id="peopleSug"></div>
     </div>
     <div id="tSocial">
@@ -2774,7 +2777,22 @@ document.addEventListener('click',async e=>{
 });
 
 $('tMenuBtn').onclick=()=>{const m=$('tMenu');if(m)m.hidden=false};
-$('discSearch').onclick=()=>{tsMode='people';openTeamSearch()};
+
+let discT=null,discN=0;
+async function runDisc(){const q=$('discQ').value.trim();$('discX').hidden=!q;
+  if(q.length<2){$('discRes').hidden=true;$('peopleSug').hidden=false;return}
+  const n=++discN;$('discRes').hidden=false;$('peopleSug').hidden=true;$('discRes').innerHTML='<p class="note">Suche …</p>';
+  const [u,t]=await Promise.all([sb.rpc('search_users',{p_q:q}),sb.rpc('search_teams',{p_region:'',p_q:q})]);if(n!==discN)return;
+  const U=(u.data||[]).slice(0,8),T=(t.data||[]).slice(0,4);
+  let html='';
+  if(U.length)html+='<div class="dlab">Leute</div>'+U.map(x=>`<div class="urow">${avHtml(x.username,x.avatar_path)}<span class="who" data-user="${esc(x.username)}"><b>${esc(x.display_name||x.username)}</b><small>${esc(x.username)}${x.city?' · '+esc(x.city):''}</small></span>${x.is_me?'':`<button class="btn sm ${x.i_follow||x.requested?'ghost':'hot'}" data-follow="${esc(x.username)}">${x.i_follow?'Folgst du':x.requested?'Angefragt':(x.is_private?'Anfragen':'Folgen')}</button>`}</div>`).join('');
+  if(T.length)html+='<div class="dlab">Teams</div>'+T.map(teamCardHtml).join('');
+  $('discRes').innerHTML=html||'<p class="note">Niemanden gefunden.</p>';hydrate($('discRes'));}
+$('discQ').addEventListener('input',()=>{clearTimeout(discT);discT=setTimeout(runDisc,250)});
+$('discX').onclick=()=>{$('discQ').value='';runDisc();$('discQ').focus()};
+$('discRes').addEventListener('click',async e=>{const f=e.target.closest('[data-follow]');if(f){e.stopPropagation();f.disabled=true;await sb.rpc('follow_action',{p_username:f.dataset.follow});runDisc();return}
+  const b=e.target.closest('[data-st]');if(b){e.stopPropagation();b.disabled=true;const fn=b.dataset.st==='requested'?'cancel_request':'request_join';const {error}=await sb.rpc(fn,{p_team:b.dataset.id});if(error){b.textContent=error.message.includes('team')||error.message.length>40?'Du bist schon in einem Team':error.message;return}runDisc()}});
+
 $('peopleSug').addEventListener('click',async e=>{const f=e.target.closest('[data-follow]');if(!f)return;e.stopPropagation();f.disabled=true;const {data,error}=await sb.rpc('follow_action',{p_username:f.dataset.follow});
   if(error){f.textContent='Fehler';return}f.textContent=(data==='requested'||f.textContent==='Anfragen')?'Angefragt':'Folgst du';f.classList.remove('hot');f.classList.add('ghost')},true);
 /* ===== week schedule + coach ===== */
