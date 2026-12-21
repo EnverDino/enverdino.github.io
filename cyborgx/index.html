@@ -2272,8 +2272,8 @@ async function profileHtml(p){
   ${p.visible?`<div class="ufit">${fit}</div>`:''}<div class="ubtns">${btns}</div><div class="pmenu" id="umenu" hidden></div>`;
 }
 async function foodHtml(p){if(!p.visible)return '';const {data}=await sb.rpc('profile_food',{p_user:p.user_id});const f=data;
-  if(!f||f.d!==today())return p.is_me?'':'';
-  const by=MEALS.map(([k,n])=>[n,(f.items||[]).filter(x=>x.m===k)]).filter(([,l])=>l.length);
+  if(!f||f.d!==today()||!(f.items||[]).length)return '';
+  const by=MEALS.map(([k,n])=>[n,(f.items||[]).filter(x=>mealOf(x)===k)]).filter(([,l])=>l.length);
   return `<div class="card pfood"><div class="chead"><h3>Heute gegessen</h3><span class="note">${Number(f.k).toLocaleString('de-AT')} kcal${f.p?' · '+f.p+' g Eiweiß':''}</span></div>${by.map(([n,l])=>`<div class="mfm"><small>${n}</small>${l.map(x=>`<div><span>${esc(x.t)}</span><span>${esc(x.k)} kcal</span></div>`).join('')}</div>`).join('')}</div>`}
 const DEF_EX=Object.fromEntries(SPLIT.map(s=>[s.id,{n:s.n,ex:s.ex.map(e=>e[0])}]));
 async function trainingHtml(p){
@@ -2455,7 +2455,7 @@ function setView(v,dir){
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
   scrollTo(0,0);
   if(v==='fort'&&fortSub==='gewicht')requestAnimationFrame(drawChart);
-  if(v==='team'){loadTeams();loadPosts()}
+  if(v==='team'){loadTeams();loadPosts();loadTeamFood()}
   if(v==='settings'&&$('shareFood'))$('shareFood').checked=!(S.cfg&&S.cfg.shareFood===false);
   if(v==='essen')renderFood();
   if(v==='training')renderTraining();
@@ -2687,10 +2687,12 @@ $('meals').addEventListener('click',e=>{const f=e.target.closest('[data-fedit]')
 
 /* ===== team food sharing ===== */
 function foodSummary(){const it=foodOf(today());return {d:today(),k:it.reduce((a,x)=>a+(+x.k||0),0),p:Math.round(it.reduce((a,x)=>a+(+x.p||0),0)),items:it.slice(-25).map(x=>({t:String(x.t||'Essen').slice(0,40),k:+x.k||0,m:mealOf(x)}))}}
-function mateFood(r,p){const f=p&&p.food;
+let TFOOD={};
+async function loadTeamFood(){try{const {data}=await sb.rpc('team_food');const m={};(data||[]).forEach(x=>{m[x.user_id]=x.food});TFOOD=m;if(teams.length)renderTeams()}catch(e){}}
+function mateFood(r,p){const f=TFOOD[r.user_id]!==undefined?TFOOD[r.user_id]:(p&&p.food);
   if(r.user_id===me&&S.cfg&&S.cfg.shareFood===false)return `<div class="mfood off"><span>Dein Essen ist ausgeblendet</span><button type="button" class="lnk" data-sharefood>Einblenden</button></div>`;
-  if(!f)return '';if(f.d!==today())return `<div class="mfood off"><span>Heute noch nichts eingetragen</span></div>`;
-  const by=MEALS.map(([k,n])=>[n,f.items.filter(x=>x.m===k)]).filter(([,l])=>l.length);
+  if(!f)return '';if(f.d!==today()||!(f.items||[]).length)return `<div class="mfood off"><span>Heute noch nichts eingetragen</span></div>`;
+  const by=MEALS.map(([k,n])=>[n,f.items.filter(x=>mealOf(x)===k)]).filter(([,l])=>l.length);
   return `<details class="mfood"><summary><span>Heute gegessen</span><b>${f.k.toLocaleString('de-AT')} kcal${f.p?' · '+f.p+' g Eiweiß':''}</b></summary>${by.map(([n,l])=>`<div class="mfm"><small>${n}</small>${l.map(x=>`<div><span>${esc(x.t)}</span><span>${esc(x.k)} kcal</span></div>`).join('')}</div>`).join('')}</details>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-sharefood]')){put('config','main',{...S.cfg,shareFood:true});if($('shareFood'))$('shareFood').checked=true;toast('Dein Team sieht dein Essen wieder');setTimeout(loadTeams,900)}});
 $('shareFood').addEventListener('change',e=>{put('config','main',{...S.cfg,shareFood:e.target.checked});setTimeout(loadTeams,900)});
