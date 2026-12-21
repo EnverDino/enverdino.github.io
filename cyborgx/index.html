@@ -481,6 +481,32 @@
 .actb{flex:1;min-width:0}.actb p{margin:0;font-size:15px;line-height:1.35}.actb small{color:var(--mut);font-size:12px}
 .actb b{cursor:pointer}.actq{color:var(--mut)}
 .acta{display:flex;gap:8px;margin-top:8px}
+
+/* team v2 */
+.thd2{align-items:flex-start}.thd2 h2{font-size:clamp(26px,7vw,32px)}
+.tsub{margin:2px 0 0;color:var(--mut);font-size:13px}.tsub:empty{display:none}
+#tMenuBtn svg{fill:currentColor;stroke:none}
+.tcard2{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:22px}
+.tflame2{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:4px}
+.tflame2 svg{width:20px;height:20px;fill:none;stroke:var(--hot);stroke-width:2;stroke-linejoin:round}
+.tfr{margin-left:auto;color:var(--mut);font-weight:500;font-size:13px}
+.tmrow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.trm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;color:var(--ink);padding:12px 0;text-align:left;min-height:64px}
+.tav2{width:42px;height:42px;border-radius:50%;background:var(--card2);color:var(--mut);display:grid;place-items:center;font-weight:800;flex:none;font-size:16px}
+.tav2.on{background:color-mix(in oklab,#22c55e 22%,transparent);color:#4ade80;box-shadow:0 0 0 2px #22c55e}
+.trt{flex:1;min-width:0;display:grid}.trt b{font-size:16px}.trt small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk{font-weight:800;font-size:15px;white-space:nowrap}
+.tpoke{width:40px;height:40px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;min-height:0;padding:0}
+.tpoke svg{width:20px;height:20px;fill:none;stroke:var(--hot);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tcard2 .poke{padding:8px 0;border-bottom:1px solid var(--line)}
+.tbtn2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.tbtn2 .btn{min-height:46px}
+.disc{margin:0 0 24px}
+.dsrch{width:100%;min-height:48px;color:var(--mut);font-size:15px;justify-content:flex-start;gap:10px;text-align:left}
+.psug{display:flex;gap:10px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}.psug::-webkit-scrollbar{display:none}
+.pcardS{flex:none;width:140px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;display:grid;gap:10px;justify-items:center;text-align:center}
+.pcs{background:none;color:var(--ink);display:grid;justify-items:center;gap:4px;padding:0;min-width:0;width:100%}
+.pcs b{font-size:14px;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcs small{color:var(--mut);font-size:12px;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcardS .btn{width:100%}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -1093,8 +1119,8 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </div>
 <section id="teams" data-view="team">
   <div class="wrap">
-    <div class="thd"><h2>Team</h2><div class="thd-r"><button type="button" class="ic lupe" data-act2="notif" aria-label="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="nDot"></i></button><button type="button" class="ic lupe" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot2"></i></button><button type="button" class="ic lupe" id="tSearchBtn" aria-label="Teams und Leute suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button></div></div>
-    <div class="stories" id="stories"></div>
+    <div class="thd thd2"><div><h2 id="tTitle">Team</h2><p class="tsub" id="tSub"></p></div><div class="thd-r"><button type="button" class="ic lupe" data-act2="notif" aria-label="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="nDot"></i></button><button type="button" class="ic lupe" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot2"></i></button><button type="button" class="ic lupe" id="tMenuBtn" aria-label="Mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button><button type="button" id="tSearchBtn" hidden></button></div></div>
+    <div class="stories" id="stories" hidden></div>
     <div id="tReq"></div>
     <div id="teamList"></div>
     <div id="tNone" hidden>
@@ -1104,13 +1130,18 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <div id="tSug"></div>
     </div>
     <p class="err" id="tErr"></p>
+    <div class="disc">
+      <h3 class="h3s">Leute finden</h3>
+      <button type="button" class="srch dsrch" id="discSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Leute oder Teams suchen</span></button>
+      <div class="psug" id="peopleSug"></div>
+    </div>
     <div id="tSocial">
     <div class="rail-h"><h2 class="sh">Feed</h2></div>
     <div class="seg fmode" id="fMode"><button type="button" data-fm="following" aria-pressed="true">Folge ich & Team</button><button type="button" data-fm="all" aria-pressed="false">Entdecken</button></div>
     <button type="button" class="cpill" id="openCompose"><span class="pav" id="cpAv"></span><span class="t" id="cpT">Was geht?</span><span class="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
     <div id="posts"></div>
     <button class="btn ghost" id="more" hidden style="width:100%">Mehr laden</button>
-      <div class="card" style="background:var(--card);margin-top:18px"><div class="chead"><h3>Team-Aktivität</h3></div><div id="feedFull"></div></div>
+      <div id="feedFull" hidden></div>
     </div>
   </div>
 </section>
@@ -1837,21 +1868,38 @@ function teamFlame(t){
   return {n,todayAll:all(today()),missing:ms.filter(r=>r.data.today!==today()).map(r=>r.user_id===me?'du':r.username)};
 }
 function renderTeams(){
-  $('tNone').hidden=!!teams.length;if(!teams.length)loadSug();
-  $('teamList').innerHTML=teams.length?teams.slice(0,1).map(t=>{
-    const f=teamFlame(t);
-    return `<div class="tcard"><div class="thead2"><span class="tav big">${esc(t.name.slice(0,1).toUpperCase())}</span><div><h3>${esc(t.name)}</h3><div class="meta"><span class="tag">${t.pub?'Öffentlich':'Privat'}</span>${t.admin?'<span class="tag">Admin</span>':''}<span>${t.m.length} ${t.m.length===1?'Mitglied':'Mitglieder'}</span></div></div></div>${t.desc?`<p class="tdesc">${esc(t.desc)}</p>`:''}
-      <div class="tacts"><button class="btn hot" data-tchat="${esc(t.id)}" data-tname="${esc(t.name)}">Team-Chat</button><button class="btn ghost" data-invite="${esc(t.code)}" data-tn="${esc(t.name)}">Einladen</button>${t.admin?`<button class="btn ghost" data-tedit="1">Bearbeiten</button>`:''}</div>`+
-    (f?`<div class="flame">${FLAME}<span><b>${f.n}</b> ${f.n===1?'Tag':'Tage'} Team-Flamme</span></div><p class="note" style="margin:0 0 6px">${f.todayAll?'Heute haben alle durchgezogen.':'Heute fehlt noch: '+esc(f.missing.join(', '))+'. Sonst geht die Flamme aus.'}</p>`:'')+
-    t.m.slice().sort((a,b)=>(b.user_id===me)-(a.user_id===me)).map(r=>{const p=r.data;
-      if(!p)return `<div class="mate"><div class="mrow"><span>${esc(r.username||'Neues Mitglied')}</span><small>noch nicht gestartet</small></div></div>`;
-      const g=p.goal||'lose',lost=g==='gain'?Math.max(p.now-p.startW,0):Math.max(p.startW-p.now,0),pct=g==='keep'?0:Math.min(Math.max(lost/(Math.abs(p.goalW-p.startW)||1),0),1),td=p.today===today(),lv=LEVELS[Math.min(Number(p.lv)||0,LEVELS.length-1)][0];
-      const poke=r.user_id!==me&&!td?`<div class="poke" data-to="${esc(r.user_id)}">${POKES.map(m=>`<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}</div>`:'';
-      return `<div class="mate"><div class="mrow"><span data-user="${esc(r.username)}" style="cursor:pointer">${r.user_id===me?'Du':esc(r.username)}<span class="lvl">${esc(lv)}</span></span><small>${g==='keep'?'Form halten':esc(fmt(lost))+(g==='gain'?' kg drauf':' kg runter')}</small></div><div class="mbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="mstats"><span>Streak <b>${esc(Number(p.streak)||0)}</b></span>${g==='keep'?'':`<span>noch <b>${esc(fmt(Math.abs(p.goalW-p.now)))}</b> kg</span>`}<span class="${td?'ok':'note'}">${td?'heute durchgezogen':'heute offen'}</span></div>${poke?'<p class="note" style="margin:8px 0 0">Anstupsen:</p>'+poke:''}${mateFood(r,p)}</div>`}).join('')+
-    `<p class="note" style="margin:12px 0 0">Einladungs-Code: <b>${esc(t.code)}</b></p><button class="leave" data-leave="${esc(t.id)}">Team verlassen</button></div>`}).join(''):'';
+  $('tNone').hidden=!!teams.length;if(!teams.length){loadSug();$('tTitle').textContent='Team';$('tSub').textContent='';$('tMenuBtn').hidden=true}
+  loadPSug();
+  if(!teams.length){$('teamList').innerHTML='';renderSocial();return}
+  const t=teams[0],f=teamFlame(t),done=t.m.filter(r=>r.data&&r.data.today===today()).length;
+  $('tTitle').textContent=t.name;$('tSub').textContent=`${t.m.length} ${t.m.length===1?'Mitglied':'Mitglieder'} · ${t.pub?'öffentlich':'privat'}`;$('tMenuBtn').hidden=false;
+  const rows=t.m.slice().sort((a,b)=>(b.user_id===me)-(a.user_id===me)).map(r=>{const p=r.data||{},td=p.today===today(),fo=TFOOD[r.user_id];
+    const kc=fo&&fo.d===today()&&(fo.items||[]).length?` · ${Number(fo.k).toLocaleString('de-AT')} kcal`:'';
+    const d=p.startW!=null&&p.now!=null?Math.round((p.now-p.startW)*10)/10:null,ds=d==null||!p.hasW?'':(d>0?'+':d<0?'−':'±')+fmt(Math.abs(d))+' kg';
+    const nm=r.user_id===me?'Du':(r.username||'Neues Mitglied');
+    const poke=r.user_id!==me&&!td?`<button type="button" class="tpoke" data-pk="${esc(r.user_id)}" aria-label="${esc(nm)} anstupsen"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.5-5.5-3.5L4 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg></button>`:'';
+    return `<div class="tmrow"><button type="button" class="trm" data-user="${esc(r.user_id===me?uname:r.username)}"><span class="tav2${td?' on':''}">${esc((r.username||'?').slice(0,1).toUpperCase())}</span><span class="trt"><b>${esc(nm)}</b><small>${!r.data?'noch nicht gestartet':td?'Heute durchgezogen':'Noch offen'}${kc}</small></span><span class="trk">${ds}</span></button>${poke}</div>
+      ${poke?`<div class="poke" data-to="${esc(r.user_id)}" hidden>${POKES.map(m=>`<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}</div>`:''}`}).join('');
+  $('teamList').innerHTML=`<div class="tcard2">
+    <div class="tflame2"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5-2 5-2 8a3 3 0 0 0 6 0c0-1.5-.6-2.6-1.3-3.6C17.5 9 19 11.5 19 14a7 7 0 1 1-14 0c0-4.5 4-6.5 7-11z"/></svg><span>${f?f.n:0} ${f&&f.n===1?'Tag':'Tage'} Flamme</span><span class="tfr">${done} von ${t.m.length} heute</span></div>
+    ${rows}
+    <div class="tbtn2"><button class="btn hot" data-tchat="${esc(t.id)}" data-tname="${esc(t.name)}">Team-Chat</button><button class="btn ghost" data-invite="${esc(t.code)}" data-tn="${esc(t.name)}">Einladen</button></div>
+  </div>
+  <div id="tMenu" class="ovl" hidden><div class="sheet"><div class="chead"><h3>${esc(t.name)}</h3><button type="button" class="lnk" data-close>Schließen</button></div><div class="plist">
+    <button type="button" data-tsearch><b>Teams und Leute suchen</b></button>
+    <button type="button" data-invite="${esc(t.code)}" data-tn="${esc(t.name)}"><b>Einladen</b><small>Code ${esc(t.code)}</small></button>
+    ${t.admin?`<button type="button" data-tedit="1"><b>Team bearbeiten</b><small>Name, Beschreibung, öffentlich oder privat</small></button>`:''}
+    <button type="button" data-leave="${esc(t.id)}" style="color:var(--bad)"><b>Team verlassen</b></button></div></div></div>`;
   renderSocial();
 }
+async function loadPSug(){if(loadPSug.busy)return;loadPSug.busy=true;try{const {data}=await sb.rpc('suggest_people');const L=data||[];
+  $('peopleSug').innerHTML=L.length?L.map(u=>`<div class="pcardS"><button type="button" class="pcs" data-user="${esc(u.username)}">${avHtml(u.username,u.avatar_path,'big')}<b>${esc(u.display_name||u.username)}</b><small>${esc(u.city||u.username)}</small></button><button class="btn ${u.requested?'ghost':'hot'} sm" data-follow="${esc(u.username)}">${u.requested?'Angefragt':u.is_private?'Anfragen':'Folgen'}</button></div>`).join('')
+    :'<p class="note">Noch keine Vorschläge. Lade Freunde ein!</p>'}catch(e){}finally{loadPSug.busy=false}}
+
 $('teamList').addEventListener('click',async e=>{
+  const pk=e.target.closest('[data-pk]');if(pk){const box=$('teamList').querySelector(`.poke[data-to="${pk.dataset.pk}"]`);if(box)box.hidden=!box.hidden;return}
+  if(e.target.closest('[data-tsearch]')){$('tMenu').hidden=true;openTeamSearch();return}
+  if(e.target.closest('#tMenu [data-invite],#tMenu [data-tedit],#tMenu [data-leave]')&&!e.target.closest('[data-leave]'))$('tMenu').hidden=true;
   const iv=e.target.closest('[data-invite]');if(iv){const t=`Komm in mein Team „${iv.dataset.tn}“ auf Cyborg X. Code: ${iv.dataset.invite}`,u=location.origin+location.pathname;
     if(navigator.share){navigator.share({title:'Cyborg X',text:t,url:u}).catch(()=>{})}else{try{await navigator.clipboard.writeText(t+' '+u);toast('Einladung kopiert')}catch(_){toast('Code: '+iv.dataset.invite)}}return}
   const te=e.target.closest('[data-tedit]');if(te){const t=teams[0];$('teName').value=t.name;$('teDesc').value=t.desc||'';$('teCity').value=t.city||'';tePub=!!t.pub;setPub('tePubSel',tePub);$('teErr').textContent='';$('tEditSheet').hidden=false;return}
@@ -2724,6 +2772,11 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-atr]');if(t){t.disabled=true;const {error}=await sb.rpc('answer_request',{p_team:t.dataset.t,p_user:t.dataset.u,p_accept:t.dataset.atr==='1'});t.closest('.acta').innerHTML=`<small class="note">${error?esc(error.message):(t.dataset.atr==='1'?'Aufgenommen':'Abgelehnt')}</small>`;loadTeams();return}
   if(e.target.closest('#actList [data-user]'))$('actSheet').hidden=true;
 });
+
+$('tMenuBtn').onclick=()=>{const m=$('tMenu');if(m)m.hidden=false};
+$('discSearch').onclick=()=>{tsMode='people';openTeamSearch()};
+$('peopleSug').addEventListener('click',async e=>{const f=e.target.closest('[data-follow]');if(!f)return;e.stopPropagation();f.disabled=true;const {data,error}=await sb.rpc('follow_action',{p_username:f.dataset.follow});
+  if(error){f.textContent='Fehler';return}f.textContent=(data==='requested'||f.textContent==='Anfragen')?'Angefragt':'Folgst du';f.classList.remove('hot');f.classList.add('ghost')},true);
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const wdOf=d=>(parse(d).getDay()+6)%7;
