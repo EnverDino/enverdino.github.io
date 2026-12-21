@@ -473,6 +473,14 @@
 .mfm{margin-top:8px}.mfm small{color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .mfm div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
 .pfood{margin-top:14px}
+
+.nDot{position:absolute;top:6px;right:5px;min-width:17px;height:17px;border-radius:9px;background:var(--grad);color:#fff;font:800 10px/17px Inter,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+.nDot:empty{display:none}
+.topbar .ic svg,.thd-r .ic svg{fill:none}
+.act{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.actb{flex:1;min-width:0}.actb p{margin:0;font-size:15px;line-height:1.35}.actb small{color:var(--mut);font-size:12px}
+.actb b{cursor:pointer}.actq{color:var(--mut)}
+.acta{display:flex;gap:8px;margin-top:8px}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -797,6 +805,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 <header id="hero" data-view="heute">
   <div class="wrap">
     <div class="topbar"><span class="logo">CYBORG X</span><span id="who" hidden></span>
+      <button class="ic" data-act2="notif" aria-label="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="nDot"></i></button>
       <button class="ic" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot"></i></button>
     </div>
     <div class="sum">
@@ -890,6 +899,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <button type="button" class="btn hot" id="whSave" style="width:100%;min-height:50px;margin-top:12px">Speichern</button>
     <button type="button" class="btn ghost" id="whDel" style="width:100%;min-height:46px;margin-top:8px;color:var(--bad)">Training löschen</button></div>
 </div>
+<div id="actSheet" class="ovl" hidden><div class="sheet tall"><div class="chead"><h3>Benachrichtigungen</h3><button type="button" class="lnk" data-close>Schließen</button></div><div id="actList"></div></div></div>
 <div id="chSheet" class="ovl" hidden><div class="sheet"><div class="chead"><h3>Welches Training?</h3><button type="button" class="lnk" data-close>Abbrechen</button></div><div class="plist" id="chList"></div></div></div>
 <div id="peSheet" class="ovl" hidden>
   <div class="sheet tall pe"><div class="chead"><h3>Plan bearbeiten</h3><button type="button" class="lnk" id="peCancel">Abbrechen</button></div>
@@ -1083,7 +1093,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </div>
 <section id="teams" data-view="team">
   <div class="wrap">
-    <div class="thd"><h2>Team</h2><div class="thd-r"><button type="button" class="ic lupe" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot2"></i></button><button type="button" class="ic lupe" id="tSearchBtn" aria-label="Teams und Leute suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button></div></div>
+    <div class="thd"><h2>Team</h2><div class="thd-r"><button type="button" class="ic lupe" data-act2="notif" aria-label="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="nDot"></i></button><button type="button" class="ic lupe" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot2"></i></button><button type="button" class="ic lupe" id="tSearchBtn" aria-label="Teams und Leute suchen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button></div></div>
     <div class="stories" id="stories"></div>
     <div id="tReq"></div>
     <div id="teamList"></div>
@@ -2371,7 +2381,7 @@ async function loadInbox(){
   hydrate($('inbox'));setBadge(list.reduce((a,c)=>a+(c.unread||0),0));
 }
 function setBadge(n){const b=document.querySelector('#nav [data-go=chat]');if(b)b.dataset.badge=n||'';if($('chatDot'))$('chatDot').textContent=n||'';if($('chatDot2'))$('chatDot2').textContent=n||''}
-async function pollBadge(){if(!me||!S.cfg)return;const [{data},fr]=await Promise.all([sb.rpc('unread_total'),sb.rpc('my_follow_requests')]);setBadge(data||0);setProfBadge((fr.data||[]).length)}
+async function pollBadge(){if(!me||!S.cfg)return;pollNotif();const [{data},fr]=await Promise.all([sb.rpc('unread_total'),sb.rpc('my_follow_requests')]);setBadge(data||0);setProfBadge((fr.data||[]).length)}
 function fmtTime(ts){const d=new Date(ts);return d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}
 function renderMsgs(){
   let last='';$('msgs').innerHTML=thMsgs.map(m=>{const day=iso(new Date(m.created_at));const sep=day!==last?`<span class="daysep">${day===today()?'Heute':esc(fd(day))}</span>`:'';last=day;
@@ -2696,6 +2706,24 @@ function mateFood(r,p){const f=TFOOD[r.user_id]!==undefined?TFOOD[r.user_id]:(p&
   return `<details class="mfood"><summary><span>Heute gegessen</span><b>${f.k.toLocaleString('de-AT')} kcal${f.p?' · '+f.p+' g Eiweiß':''}</b></summary>${by.map(([n,l])=>`<div class="mfm"><small>${n}</small>${l.map(x=>`<div><span>${esc(x.t)}</span><span>${esc(x.k)} kcal</span></div>`).join('')}</div>`).join('')}</details>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-sharefood]')){put('config','main',{...S.cfg,shareFood:true});if($('shareFood'))$('shareFood').checked=true;toast('Dein Team sieht dein Essen wieder');setTimeout(loadTeams,900)}});
 $('shareFood').addEventListener('change',e=>{put('config','main',{...S.cfg,shareFood:e.target.checked});setTimeout(loadTeams,900)});
+
+/* ===== activity / notifications ===== */
+function setNotif(n){document.querySelectorAll('.nDot').forEach(i=>i.textContent=n?(n>9?'9+':n):'')}
+async function pollNotif(){if(!me)return;try{const {data}=await sb.rpc('activity_unread');setNotif(data||0)}catch(e){}}
+const ACTT={follow:u=>'folgt dir jetzt',request:u=>'möchte dir folgen',like:u=>'gefällt dein Post',comment:u=>'hat kommentiert',nudge:u=>'hat dich angestupst',teamreq:u=>'möchte in dein Team'};
+async function openAct(){$('actSheet').hidden=false;$('actList').innerHTML='<p class="note">Lädt …</p>';
+  const {data}=await sb.rpc('my_activity');const L=data||[];sb.rpc('activity_seen').then(()=>setNotif(0),()=>{});
+  $('actList').innerHTML=L.length?L.map(a=>{let extra='';
+    if(a.kind==='request')extra=`<div class="acta"><button class="btn hot sm" data-afa="1" data-uid="${esc(a.ref)}">Annehmen</button><button class="btn ghost sm" data-afa="0" data-uid="${esc(a.ref)}">Ablehnen</button></div>`;
+    if(a.kind==='teamreq'){const[t,u]=String(a.ref).split(':');extra=`<div class="acta"><button class="btn hot sm" data-atr="1" data-t="${esc(t)}" data-u="${esc(u)}">Aufnehmen</button><button class="btn ghost sm" data-atr="0" data-t="${esc(t)}" data-u="${esc(u)}">Ablehnen</button></div>`}
+    return `<div class="act"><span data-user="${esc(a.username)}">${avHtml(a.username,a.avatar_path)}</span><div class="actb"><p><b data-user="${esc(a.username)}">${esc(a.display_name||a.username)}</b> ${ACTT[a.kind]?ACTT[a.kind]():''}${a.kind==='teamreq'&&a.txt?' „'+esc(a.txt)+'“':''}${(a.kind==='comment'||a.kind==='nudge')&&a.txt?`: <span class="actq">${esc(noEmo?noEmo(a.txt):a.txt)}</span>`:''}</p><small>${ago(a.at)}</small>${extra}</div></div>`}).join('')
+    :'<p class="note fempty">Noch nichts Neues. Hier siehst du neue Follower, Likes, Kommentare und Anfragen.</p>'}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-act2="notif"]')){openAct();return}
+  const f=e.target.closest('[data-afa]');if(f){f.disabled=true;await sb.rpc('answer_follow',{p_user:f.dataset.uid,p_accept:f.dataset.afa==='1'});f.closest('.acta').innerHTML=`<small class="note">${f.dataset.afa==='1'?'Angenommen':'Abgelehnt'}</small>`;return}
+  const t=e.target.closest('[data-atr]');if(t){t.disabled=true;const {error}=await sb.rpc('answer_request',{p_team:t.dataset.t,p_user:t.dataset.u,p_accept:t.dataset.atr==='1'});t.closest('.acta').innerHTML=`<small class="note">${error?esc(error.message):(t.dataset.atr==='1'?'Aufgenommen':'Abgelehnt')}</small>`;loadTeams();return}
+  if(e.target.closest('#actList [data-user]'))$('actSheet').hidden=true;
+});
 /* ===== week schedule + coach ===== */
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const wdOf=d=>(parse(d).getDay()+6)%7;
