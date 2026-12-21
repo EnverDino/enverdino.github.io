@@ -607,20 +607,21 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 </style>
 <main id="onboard" hidden>
   <div class="wrap">
-    <h1>Dein Körper-Check</h1>
-    <p class="sub">Daraus berechnen wir deine Kalorien und Makros. Du kannst das später jederzeit ändern.</p>
+    <h1>Dein Start</h1>
+    <p class="sub">Ziel, Training, Körperdaten. Daraus bauen wir deinen Trainingsplan und deine Kalorien. Alles später änderbar.</p>
     <div class="form">
-      <div class="full"><label>Dein Ziel</label><div class="seg" id="oGoalT"><button type="button" data-v="lose">Abnehmen</button><button type="button" data-v="gain">Muskelaufbau</button><button type="button" data-v="keep">Form halten</button></div></div>
+      <div class="full"><label>Was ist dein Ziel?</label><div class="opts" id="oGoalT"></div></div>
+      <div class="full"><label>Wie oft willst du trainieren?</label><div class="seg" id="oTd"><button type="button" data-v="2">2×</button><button type="button" data-v="3">3×</button><button type="button" data-v="4">4×</button><button type="button" data-v="5">5×</button></div><p class="note" id="oTdInfo" style="margin:6px 0 0"></p></div>
       <div class="full"><label>Geschlecht</label><div class="seg" id="oSex"><button type="button" data-v="m">Männlich</button><button type="button" data-v="f">Weiblich</button></div></div>
       <label>Alter<input id="oAge" type="number" inputmode="numeric" min="14" max="90" placeholder="19"></label>
       <label>Größe (cm)<input id="oHeight" type="number" inputmode="numeric" min="130" max="230" placeholder="168"></label>
-      <label>Gewicht jetzt (kg)<input id="oWeight" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="102"></label>
-      <label id="oGoalL">Zielgewicht (kg)<input id="oGoal" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="90"></label>
+      <label>Gewicht jetzt (kg)<input id="oWeight" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="80"></label>
+      <label id="oGoalL">Zielgewicht (kg)<input id="oGoal" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="z. B. 75"></label>
       <div class="full chips" id="oSug"></div>
       <label>Region<select id="oRegion"></select></label>
       <label>Stadt (optional)<input id="oCity" maxlength="40" placeholder="z. B. Dornbirn"></label>
       <p class="note full" style="margin:-4px 0 0">Damit findest du Teams in deiner Nähe. Andere sehen nur Benutzername, Stadt und Region.</p>
-      <div class="full"><label>Wie aktiv bist du?</label><div class="opts" id="oAct"></div></div>
+      <div class="full"><label>Wie aktiv bist du insgesamt?</label><div class="opts" id="oAct"></div></div>
       <div class="full" id="oPaceW"><label id="oPaceL">Wie schnell willst du abnehmen?</label><div class="opts" id="oPace"></div></div>
     </div>
     <div class="result" id="oRes" hidden>
@@ -633,7 +634,7 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
       </div>
       <p id="rInfo"></p>
     </div>
-    <p class="note">Schätzung nach der Mifflin-St-Jeor-Formel. Kein Ersatz für ärztlichen Rat. Wenn das Gewicht 3 Wochen lang nicht sinkt, passen wir an.</p>
+    <p class="note">Schätzung nach der Mifflin-St-Jeor-Formel. Kein Ersatz für ärztlichen Rat. <span id="oNote"></span></p>
     <p class="err" id="oErr"></p>
     <button class="btn hot" id="oSave" style="width:100%" disabled>Los geht's</button>
     <button class="btn ghost" id="oCancel" style="width:100%;margin-top:8px" hidden>Abbrechen</button>
@@ -1591,12 +1592,14 @@ function pushSummary(){
 }
 
 /* ---------- onboarding / calculator ---------- */
-const O={sex:'m',act:1.375,pace:0.75,goal:'lose'};
+const O={sex:'m',act:1.375,pace:0.75,goal:'lose',td:3};
+const OGOALS=[{v:'lose',t:'Abnehmen',s:'Fett verlieren, Muskeln behalten'},{v:'gain',t:'Zunehmen',s:'Muskeln aufbauen mit leichtem Überschuss'},{v:'keep',t:'Gewicht halten',s:'Fit bleiben und stärker werden'}];
+const TD_INFO={2:'Ganzkörper A und B',3:'Push, Pull, Beine',4:'Oberkörper und Unterkörper im Wechsel',5:'Brust, Rücken, Beine, Schultern, Arme'};
 const PACE_GAIN=[{v:0.25,t:'Lean Bulk',s:'+0,25 kg pro Woche · wenig Fett · empfohlen'},{v:0.5,t:'Schneller',s:'+0,5 kg pro Woche · mehr Fett dabei'}];
 function seg(el,key,list){
   if(list)el.innerHTML=list.map(o=>`<button type="button" data-v="${o.v}"><span>${o.t}</span><small>${o.s}</small></button>`).join('');
   const mark=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(O[key])));
-  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list?Number(b.dataset.v):b.dataset.v;mark();calc()};mark();
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list&&key!=='goal'?Number(b.dataset.v):b.dataset.v;mark();calc()};mark();
 }
 function compute(){
   const G=O.goal,a=num($('oAge').value),h=num($('oHeight').value),w=num($('oWeight').value);let g=G==='keep'?w:num($('oGoal').value);
@@ -1626,6 +1629,7 @@ function calc(){
   if(!pl.some(x=>x.v===O.pace))O.pace=O.goal==='gain'?0.25:0.75;
   if($('oPace').dataset.g!==O.goal){$('oPace').dataset.g=O.goal;seg($('oPace'),'pace',pl)}
   $('oPaceW').hidden=O.goal==='keep';$('oGoalL').hidden=O.goal==='keep';$('oSug').hidden=O.goal==='keep';
+  $('oTdInfo').textContent=TD_INFO[O.td]||'';$('oNote').textContent=O.goal==='lose'?'Wenn das Gewicht 3 Wochen nicht sinkt, passen wir an.':O.goal==='gain'?'Wenn das Gewicht 3 Wochen nicht steigt, legen wir etwas drauf.':'Bleibt das Gewicht nicht im Bereich, passen wir an.';
   $('oPaceL').textContent=O.goal==='gain'?'Wie schnell willst du zunehmen?':'Wie schnell willst du abnehmen?';
   chips($('oSug'),sugg(num($('oWeight').value),num($('oHeight').value),O.goal),v=>{$('oGoal').value=v;calc()});
   const r=compute();$('oErr').textContent=r&&r.bad?r.bad:'';const ok=r&&!r.bad;$('oRes').hidden=!ok;$('oSave').disabled=!ok;if(!ok)return;
@@ -1633,13 +1637,14 @@ function calc(){
   const v=`Verbrauch ca. ${r.tdee.toLocaleString('de-AT')} kcal. `;
   $('rInfo').textContent=r.goal==='lose'?v+`Damit ~${fmt(r.perWeek)} kg pro Woche weniger, Ziel ${fmt(r.goalW)} kg ca. am ${fl(r.goalDate)}.`+(r.clamped?' Tiefer gehen wir nicht, das wäre zu wenig Essen.':'')
     :r.goal==='gain'?v+`Mit dem Überschuss ~${fmt(r.perWeek)} kg pro Woche mehr, Ziel ${fmt(r.goalW)} kg ca. am ${fl(r.goalDate)}. Wichtig: schwer trainieren und genug Protein.`
-    :v+'Damit hältst du dein Gewicht. Fokus: Training, Protein und Gewohnheiten.';
+    :v+'Damit hältst du dein Gewicht. Fokus: stärker werden, genug Protein, dranbleiben.';
 }
 function openOnboard(cancel){
   const c=S.cfg;
   if(c){O.sex=c.sex||'m';O.act=c.act||1.375;O.goal=c.goal||'lose';O.pace=c.pace||(O.goal==='gain'?0.25:0.75);$('oAge').value=c.age||'';$('oHeight').value=c.height||'';const L=latestW();$('oWeight').value=L?L.kg:c.startW;$('oGoal').value=c.goalW}
   $('oRegion').innerHTML=regionOpts(PROF.region);$('oCity').value=PROF.city||'';
-  $('oPace').dataset.g='';seg($('oGoalT'),'goal');seg($('oSex'),'sex');seg($('oAct'),'act',ACT);
+  O.td=(c&&Array.isArray(c.days)&&c.days.length>=2&&c.days.length<=5)?c.days.length:3;
+  $('oPace').dataset.g='';seg($('oGoalT'),'goal',OGOALS);seg($('oTd'),'td');seg($('oSex'),'sex');seg($('oAct'),'act',ACT);
   $('oCancel').hidden=!cancel;calc();show('onboard');scrollTo(0,0);
 }
 ['oAge','oHeight','oWeight','oGoal'].forEach(i=>$(i).addEventListener('input',calc));
@@ -1647,7 +1652,9 @@ $('oCancel').onclick=()=>{show('app')};
 $('oSave').onclick=async()=>{
   const r=compute();if(!r)return;$('oSave').disabled=true;
   const {clamped,lose,perWeek,...cfg}=r;
-  const old=S.cfg||{};if(old.habits)cfg.habits=old.habits;if(old.split)cfg.split=old.split;if(old.accent)cfg.accent=old.accent;
+  const old=S.cfg||{};for(const k of ['habits','split','sched','days','accent','coach','favs','meals','shareFood'])if(old[k]!==undefined)cfg[k]=old[k];
+  const td=+O.td;if(!Array.isArray(old.sched)||!Array.isArray(old.days)||old.days.length!==td){const split=GEN[td].map(([id,nm,ex])=>({id,n:nm,ex:ex.map(x=>[x[0],x[1]])})),days=td===2?[0,3]:td===3?[0,2,4]:td===4?[0,1,3,4]:[0,1,2,3,4];
+    const sc=Array(7).fill('');days.forEach((d,i)=>{sc[d]=split[i%split.length].id});Object.assign(cfg,{split,days,sched:sc})}
   await put('config','main',cfg);
   await saveProfile($('oRegion').value,$('oCity').value);
   if(!S.weights[today()])await put('weights',today(),{kg:r.startW});
