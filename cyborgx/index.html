@@ -457,6 +457,7 @@
 .fdk small{margin:3px 0 8px!important}
 .fdm b{margin:1px 0 8px!important}
 .fday .mb{height:5px;margin:0!important;width:100%}
+#chatDot:empty{display:none!important}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111111,#f3f3f3);--mut:light-dark(#5d5d63,#a2a2aa);--line:light-dark(#e4e4e8,#2a2a2e);--card:light-dark(#f5f5f7,#18181b);--hot:#ff4a1c;--hotink:#ffffff;--ok:light-dark(#0b7a3b,#4ad07f);--bad:light-dark(#b3261e,#ff8a80)}
@@ -2359,7 +2360,7 @@ async function loadThread(older){
   const changed=older||got.length!==thMsgs.length||JSON.stringify(got.map(x=>[x.id,x.read]))!==JSON.stringify(thMsgs.slice(-got.length).map(x=>[x.id,x.read]));
   thMsgs=older?got.concat(thMsgs):got;$('thOlder').hidden=(data||[]).length<50;
   if(changed){renderMsgs();if(!older&&atBottom)scrollTo(0,document.body.scrollHeight)}
-  if(thr.kind==='dm')sb.rpc('mark_dm_read',{p_username:thr.key});else sb.rpc('mark_team_read',{p_team:thr.key});
+  (thr.kind==='dm'?sb.rpc('mark_dm_read',{p_username:thr.key}):sb.rpc('mark_team_read',{p_team:thr.key})).then(()=>pollBadge(),()=>{});
 }
 async function openThread(kind,key,title,avp){
   if(view!=='chat')setView('chat');
@@ -2369,7 +2370,7 @@ async function openThread(kind,key,title,avp){
   hydrate($('thAv'));$('msgs').innerHTML='<p class="note">Lädt …</p>';await loadThread();scrollTo(0,document.body.scrollHeight);
   clearInterval(thPoll);thPoll=setInterval(()=>{if(!document.hidden&&thr)loadThread()},6000);
 }
-function closeThread(){thr=null;clearInterval(thPoll);$('thread').hidden=true;$('chatList').hidden=false;$('msgBar').hidden=true;loadInbox()}
+function closeThread(){thr=null;clearInterval(thPoll);$('thread').hidden=true;$('chatList').hidden=false;$('msgBar').hidden=true;loadInbox();pollBadge()}
 $('thBack').onclick=closeThread;
 $('thOlder').onclick=()=>loadThread(true);
 $('inbox').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openThread(b.dataset.open,b.dataset.key,b.dataset.title,b.dataset.av)});
@@ -2420,6 +2421,7 @@ function setView(v,dir){
   if(!VIEWS.includes(v))v='heute';
   if(view==='chat'&&v!=='chat'){clearInterval(thPoll);$('msgBar').hidden=true}
   if(view==='reels'&&v!=='reels')pauseReels();
+  if(view==='chat'&&v!=='chat')setTimeout(pollBadge,300);
   if(v==='fort'&&view!=='fort')fPrev=view;
   view=v;
   document.querySelectorAll('#app [data-view]').forEach(el=>{const on=el.dataset.view===v&&(!el.dataset.sub||el.dataset.sub===fortSub);el.hidden=!on;if(on&&dir){el.style.setProperty('--vx',dir>0?'24px':'-24px');el.classList.remove('vin');void el.offsetWidth;el.classList.add('vin')}});
