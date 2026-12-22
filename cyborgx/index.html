@@ -917,12 +917,12 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <p id="lostOf"></p>
       <div class="hspark" id="hSpark" data-jump2="gewicht"></div>
       <div class="tiles">
-        <button data-jump2="gewicht"><b id="nowW">–</b><small>Aktuell</small></button>
+        <button data-jump2="gewicht" hidden><b id="nowW">–</b><small>Aktuell</small></button>
         <button data-jump2="gewicht"><b id="weekD">–</b><small>7 Tage</small></button>
         <button data-jump="checksCard"><b id="streak">0</b><small>Tage Streak</small></button>
         <span hidden><b id="tflame"></b><b id="daysLeft"></b><small id="dlLbl"></small></span>
       </div>
-      <div class="hwrow" id="heroW"></div>
+      <div class="hwrow" id="heroW" hidden></div>
     </div>
   </div>
 </header>
@@ -1865,12 +1865,17 @@ function ring(pct,fg,bg,label,sub,lc){
   const r=42,L=2*Math.PI*r,p=Math.min(Math.max(pct,0),1);
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${bg}" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${fg}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="${sub?50:57}" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="900" font-size="22" fill="${lc||fg}">${label}</text>${sub?`<text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="${lc||fg}" opacity=".8">${sub}</text>`:''}</svg>`;
 }
-function renderSpark(){const el=$('hSpark');if(!el||!S.cfg)return;const c=S.cfg,from=addDays(today(),-60),ks=Object.keys(S.weights).sort().filter(k=>k>=from);
-  if(ks.length<2){el.innerHTML=`<div class="spk-e"><span>Gewichtsverlauf</span><small>Ab dem zweiten Wiegen siehst du hier deine Kurve</small></div>`;return}
-  const v=ks.map(k=>+S.weights[k].kg),g=+c.goalW,lo=Math.min(...v,c.goal==='keep'?Infinity:g)-0.5,hi=Math.max(...v)+0.5,W=300,H=60,t0=parse(ks[0]).getTime(),t1=Math.max(parse(ks[ks.length-1]).getTime(),t0+864e5);
-  const X=k=>((parse(k).getTime()-t0)/(t1-t0))*W,Y=x=>H-4-((x-lo)/(hi-lo))*(H-8);
-  const pts=ks.map((k,i)=>`${X(k).toFixed(1)},${Y(v[i]).toFixed(1)}`).join(' '),last=ks[ks.length-1];
-  el.innerHTML=`<div class="spk-h"><span>Gewichtsverlauf · ${Math.round((parse(last)-parse(ks[0]))/864e5)+1} Tage</span></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Gewichtsverlauf">${c.goal!=='keep'?`<line x1="0" x2="${W}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" class="spk-g"/>`:''}<polyline points="${pts}" class="spk-l"/><circle cx="${X(last).toFixed(1)}" cy="${Y(v[v.length-1]).toFixed(1)}" r="3.5" class="spk-d"/></svg><div class="spk-f"><span>${fmt(v[0])} kg</span>${c.goal!=='keep'?`<span class="spk-gl">Ziel ${fmt(g)}</span>`:''}<span>${fmt(v[v.length-1])} kg</span></div>`}
+function renderSpark(){const el=$('hSpark');if(!el||!S.cfg)return;const c=S.cfg,t=today(),from=addDays(t,-60),all=Object.keys(S.weights).sort(),ks=all.filter(k=>k>=from);
+  const lastK=all[all.length-1],nowV=lastK?+S.weights[lastK].kg:null,dlab=k=>k===t?'heute':k===addDays(t,-1)?'gestern':parse(k).toLocaleDateString('de-AT',{day:'numeric',month:'short'});
+  const head=`<div class="spk-h"><div><b>${nowV!=null?fmt(nowV)+' kg':'–'}</b><small>${lastK?(lastK===t?'heute gewogen':'zuletzt '+dlab(lastK)):'noch nicht gewogen'}</small></div><span class="spk-go">Verlauf ›</span></div>`;
+  if(ks.length<2){el.innerHTML=head+`<p class="spk-e">Ab dem zweiten Wiegen siehst du hier deine Kurve.</p>`;return}
+  const v=ks.map(k=>+S.weights[k].kg),g=+c.goalW;let lo=Math.min(...v),hi=Math.max(...v);const pad=Math.max(0.4,(hi-lo)*0.25);lo-=pad;hi+=pad;
+  const W=300,H=70,t0=parse(ks[0]).getTime(),t1=Math.max(parse(ks[ks.length-1]).getTime(),t0+864e5);
+  const X=k=>((parse(k).getTime()-t0)/(t1-t0))*W,Y=x=>H-6-((x-lo)/(hi-lo))*(H-12);
+  const P=ks.map((k,i)=>[X(k),Y(v[i])]),pts=P.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+  const area=`M${P[0][0].toFixed(1)},${H} L`+pts.replace(/ /g,' L')+` L${P[P.length-1][0].toFixed(1)},${H} Z`;
+  const gIn=c.goal!=='keep'&&g>=lo&&g<=hi;
+  el.innerHTML=head+`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Gewichtsverlauf"><path d="${area}" class="spk-a"/>${gIn?`<line x1="0" x2="${W}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" class="spk-g"/>`:''}<polyline points="${pts}" class="spk-l"/><circle cx="${P[P.length-1][0].toFixed(1)}" cy="${P[P.length-1][1].toFixed(1)}" r="3.5" class="spk-d"/></svg><div class="spk-f"><span>${dlab(ks[0])} · ${fmt(v[0])} kg</span><span>${hi-pad>lo+pad?`${fmt(Math.round((lo+pad)*10)/10)}–${fmt(Math.round((hi-pad)*10)/10)} kg`:''}</span><span>${dlab(ks[ks.length-1])}</span></div>`}
 function renderHero(){try{renderTrainCard();renderHeroW();renderNavState();renderWStats()}catch(e){}
 
   const c=S.cfg,G=c.goal||'lose',n=Math.max(diff(today(),c.goalDate),0),L=latestW(),now=L?L.kg:c.startW;
@@ -3429,6 +3434,15 @@ body{background:var(--bg)}
 .flfb{background:none;color:var(--hot);font-weight:700;font-size:13px;padding:0 4px;min-height:0}
 .ustb{background:none;color:var(--ink);padding:0;min-height:0;display:block;cursor:pointer}.ustb:disabled{cursor:default;opacity:1}
 .ustb b{display:block;font-family:Archivo,sans-serif;font-size:22px;font-weight:900}.ustb small{color:var(--mut);font-size:13px}
+#heroW{display:none!important}
+.sum .tiles{grid-template-columns:1fr 1fr!important;margin-top:10px}
+.sum .tiles button[hidden]{display:none!important}
+.hspark{padding:12px 12px 10px!important}
+.spk-h{align-items:flex-start!important}.spk-h div{display:grid;gap:1px}.spk-h b{font-family:Archivo,sans-serif;font-size:20px;font-weight:900;color:var(--ink)}.spk-h small{font-size:12px;color:var(--mut);font-weight:500}
+.spk-go{color:var(--hot);font-size:12px;font-weight:700}
+.hspark svg{height:70px!important;margin:8px 0 6px!important}
+.spk-a{fill:var(--hot);opacity:.08}
+p.spk-e{margin:8px 0 0;font-size:13px;color:var(--mut)}
 </style>
 </body>
 </html>
