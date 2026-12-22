@@ -500,6 +500,14 @@
 .tpoke svg{width:20px;height:20px;fill:none;stroke:var(--hot);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tcard2 .poke{padding:8px 0;border-bottom:1px solid var(--line)}
 .tbtn2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.tbtn2 .btn{min-height:46px}
+.pplan .pnow{margin:-2px 0 10px;font-size:15px;color:var(--mut)}.pplan .pnow b{color:var(--ink)}
+.pweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pwd{background:var(--bg);border-radius:10px;padding:7px 2px;text-align:center;display:grid;gap:3px;border:1px solid transparent}
+.pwd small{font-size:11px;color:var(--mut);font-weight:600}.pwd span{font-size:11px;font-weight:700;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pwd.on span{color:var(--ink)}.pwd.now{border-color:var(--hot)}.pwd.now small{color:var(--hot)}
+.pdet{margin-top:12px}.pdet summary{cursor:pointer;color:var(--hot);font-weight:700;font-size:14px;list-style:none}.pdet summary::-webkit-details-marker{display:none}
+.pex{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:2px}.pex:first-of-type{margin-top:8px}.pex b{font-size:14px}.pex small{color:var(--mut);font-size:13px}
+.pcopy{width:100%;margin-top:12px;background:var(--bg)}
 .disc{margin:0 0 24px}
 .dsrch{display:flex;align-items:center;gap:10px}.dsrch input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px;padding:0;min-width:0}.dsrch input::-webkit-search-cancel-button{display:none}.dsrch .dx{background:none;border:0;color:var(--mut);font-size:14px;padding:4px 2px}
 #discRes{padding-top:10px}#discRes .dlab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}#discRes .urow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}#discRes .urow .who{flex:1;display:grid;min-width:0}#discRes .urow small{color:var(--mut)}
@@ -1886,9 +1894,9 @@ function renderTeams(){
   const rows=t.m.slice().sort((a,b)=>(b.user_id===me)-(a.user_id===me)).map(r=>{const p=r.data||{},td=p.today===today(),fo=TFOOD[r.user_id];
     const kc=fo&&fo.d===today()&&(fo.items||[]).length?` · ${Number(fo.k).toLocaleString('de-AT')} kcal`:'';
     const d=p.startW!=null&&p.now!=null?Math.round((p.now-p.startW)*10)/10:null,ds=d==null||!p.hasW?'':(d>0?'+':d<0?'−':'±')+fmt(Math.abs(d))+' kg';
-    const nm=r.user_id===me?'Du':(r.username||'Neues Mitglied');
+    const nm=r.user_id===me?'Du':(r.username||'Neues Mitglied');const pc=r.user_id===me?S.cfg:TPLAN[r.user_id];let tn='';if(pc!==undefined){const ts=planFrom(pc).find(x=>x.id===schedFrom(pc)[wdOf(today())]);tn=ts?shortN(ts.n):'Ruhetag'}
     const poke=r.user_id!==me&&!td?`<button type="button" class="tpoke" data-pk="${esc(r.user_id)}" aria-label="${esc(nm)} anstupsen"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.5-5.5-3.5L4 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg></button>`:'';
-    return `<div class="tmrow"><button type="button" class="trm" data-user="${esc(r.user_id===me?uname:r.username)}"><span class="tav2${td?' on':''}">${esc((r.username||'?').slice(0,1).toUpperCase())}</span><span class="trt"><b>${esc(nm)}</b><small>${!r.data?'noch nicht gestartet':td?'Heute durchgezogen':'Noch offen'}${kc}</small></span><span class="trk">${ds}</span></button>${poke}</div>
+    return `<div class="tmrow"><button type="button" class="trm" data-user="${esc(r.user_id===me?uname:r.username)}"><span class="tav2${td?' on':''}">${esc((r.username||'?').slice(0,1).toUpperCase())}</span><span class="trt"><b>${esc(nm)}</b><small>${!r.data?'noch nicht gestartet':tn&&tn!=='Ruhetag'?(td?tn+' erledigt':'Heute '+tn):tn==='Ruhetag'?(td?'Ruhetag · trotzdem aktiv':'Ruhetag'):td?'Heute durchgezogen':'Noch offen'}${kc}</small></span><span class="trk">${ds}</span></button>${poke}</div>
       ${poke?`<div class="poke" data-to="${esc(r.user_id)}" hidden>${POKES.map(m=>`<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}</div>`:''}`}).join('');
   $('teamList').innerHTML=`<div class="tcard2">
     <div class="tflame2"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5-2 5-2 8a3 3 0 0 0 6 0c0-1.5-.6-2.6-1.3-3.6C17.5 9 19 11.5 19 14a7 7 0 1 1-14 0c0-4.5 4-6.5 7-11z"/></svg><span>${f?f.n:0} ${f&&f.n===1?'Tag':'Tage'} Flamme</span><span class="tfr">${done} von ${t.m.length} heute</span></div>
@@ -2357,6 +2365,29 @@ async function trainingHtml(p){
   return `<div class="card tcardp"><div class="chead"><h3>Training</h3><span class="note">${wk}× diese Woche</span></div><div class="tcal">${cal}</div><p class="note" style="margin:4px 0 8px;font-size:12px">Letzte 4 Wochen</p>${rows||'<p class="note">Noch keine Trainings.</p>'}</div>`;
 }
 function lockHtml(p){return `<div class="empty"><svg class="i" style="width:34px;height:34px;stroke:var(--hot)" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Privates Profil</b><p class="note" style="margin:0">${p.requested?'Anfrage gesendet. Sobald @'+esc(p.username)+' annimmt, siehst du Posts, Training und Fortschritt.':'Folge @'+esc(p.username)+', um Posts, Training und Fortschritt zu sehen.'}</p></div>`}
+function planFrom(c){return c&&Array.isArray(c.split)&&c.split.length?c.split:SPLIT}
+function schedFrom(c){c=c||{};const p=planFrom(c);if(Array.isArray(c.sched)&&c.sched.length===7)return c.sched.map(id=>p.some(s=>s.id===id)?id:'');
+  const d=Array.isArray(c.days)&&c.days.length?c.days:(p.length<=2?[0,3]:p.length===3?[0,2,4]:p.length===4?[0,1,3,4]:[0,1,2,3,4,5].slice(0,p.length));
+  const out=Array(7).fill('');d.forEach((wd,i)=>{out[wd]=p[i%p.length].id});return out}
+const shortN=n=>String(n||'').replace(/\s*\(.*\)\s*$/,'').trim();
+const PLANS={};
+async function planHtml(p){if(!p.visible)return '';let c=null;
+  if(p.is_me)c=S.cfg;else{const {data}=await sb.rpc('plan_of',{p_user:p.user_id});c=data;if(!c)return ''}
+  const pl=planFrom(c),sc=schedFrom(c),n=sc.filter(Boolean).length,wt=wdOf(today());PLANS[p.user_id]={split:pl,sched:sc};
+  const cells=sc.map((id,i)=>{const s=pl.find(x=>x.id===id);return `<div class="pwd${i===wt?' now':''}${s?' on':''}"><small>${WD[i]}</small><span>${s?esc(shortN(s.n)):'–'}</span></div>`}).join('');
+  const used=pl.filter(s=>sc.includes(s.id));
+  const list=used.map(s=>`<div class="pex"><b>${esc(s.n)}</b><small>${s.ex.map(e=>esc(Array.isArray(e)?e[0]:e)).join(' · ')}</small></div>`).join('');
+  const todayS=pl.find(x=>x.id===sc[wt]);
+  return `<div class="card pplan"><div class="chead"><h3>Trainingsplan</h3><span class="note">${n}× pro Woche</span></div>
+    <p class="pnow">${todayS?'Heute: <b>'+esc(shortN(todayS.n))+'</b>':'Heute Ruhetag'}</p>
+    <div class="pweek">${cells}</div>
+    <details class="pdet"><summary>Übungen ansehen</summary>${list}</details>
+    ${p.is_me?'':`<button type="button" class="btn ghost pcopy" data-pcopy="${esc(p.user_id)}">Plan übernehmen</button>`}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pcopy]');if(!b)return;const P=PLANS[b.dataset.pcopy];if(!P)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Nochmal tippen: ersetzt deinen Plan';return}
+  b.disabled=true;const split=JSON.parse(JSON.stringify(P.split)),sc=P.sched.slice();
+  await put('config','main',{...S.cfg,split,sched:sc,days:sc.map((x,i)=>x?i:-1).filter(i=>i>=0)});woPick=null;try{renderTraining();renderHero()}catch(_){}
+  b.textContent='Übernommen';toast('Plan übernommen. Dein Verlauf bleibt.')});
 async function openUser(name){
   name=String(name||'').toLowerCase();if(!name)return;if(name===uname){setView('profil');return}
   if(view!=='user')uPrev=view;curUser=name;setView('user');$('uHead').innerHTML='<p class="note">Lädt …</p>';$('uPosts').innerHTML='';
@@ -2364,16 +2395,16 @@ async function openUser(name){
   if(!p){$('uHead').innerHTML='<p class="note">Profil nicht gefunden.</p>';return}
   $('uHead').innerHTML=await profileHtml(p);hydrate($('uHead'));
   if(!p.visible){$('uPosts').innerHTML=lockHtml(p);uPosts=[];return}
-  const [f,tr,fo]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:name,p_before:null}),trainingHtml(p),foodHtml(p).catch(()=>'')]);uPosts=f.data||[];
-  $('uPosts').innerHTML=fo+tr+'<h3 class="h3s" style="margin-top:18px">Posts</h3>'+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts.</p>');hydrate($('uPosts'));
+  const [f,tr,fo,pp]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:name,p_before:null}),trainingHtml(p),foodHtml(p).catch(()=>''),planHtml(p).catch(()=>'')]);uPosts=f.data||[];
+  $('uPosts').innerHTML=pp+fo+tr+'<h3 class="h3s" style="margin-top:18px">Posts</h3>'+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts.</p>');hydrate($('uPosts'));
 }
 async function openMine(){
   const {data}=await sb.rpc('profile_view',{p_username:uname});const p=data&&data[0];if(!p)return;MYP=p;
   $('myHead').innerHTML=await profileHtml(p);hydrate($('myHead'));
-  const [f,tr,rq,fo]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:uname,p_before:null}),trainingHtml(p),sb.rpc('my_follow_requests'),foodHtml(p).catch(()=>'')]);uPosts=f.data||[];
+  const [f,tr,rq,fo,pp]=await Promise.all([sb.rpc('feed',{p_mode:'all',p_user:uname,p_before:null}),trainingHtml(p),sb.rpc('my_follow_requests'),foodHtml(p).catch(()=>''),planHtml(p).catch(()=>'')]);uPosts=f.data||[];
   const reqs2=rq.data||[];setProfBadge(reqs2.length);
   const rqH=reqs2.length?`<div class="card"><div class="chead"><h3>Follower-Anfragen</h3><span class="note">${reqs2.length}</span></div>${reqs2.map(r=>`<div class="urow">${avHtml(r.username,r.avatar_path)}<span class="who" data-user="${esc(r.username)}"><b>${esc(r.display_name||r.username)}</b><small>${esc(r.username)}</small></span><button class="btn hot" data-fa="1" data-uid="${esc(r.user_id)}">Annehmen</button><button class="btn ghost" data-fa="0" data-uid="${esc(r.user_id)}" aria-label="Ablehnen"><svg class="i" viewBox="0 0 24 24" style="margin:0"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>`:'';
-  $('myPosts').innerHTML=rqH+fo+tr+`<h3 class="h3s" style="margin-top:18px">Deine Posts</h3>`+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts. Poste unter Social → Feed.</p>');hydrate($('myPosts'));
+  $('myPosts').innerHTML=rqH+pp+fo+tr+`<h3 class="h3s" style="margin-top:18px">Deine Posts</h3>`+(uPosts.length?uPosts.map(postHtml).join(''):'<p class="note">Noch keine Posts. Poste unter Social → Feed.</p>');hydrate($('myPosts'));
 }
 $('uBack').onclick=()=>setView(uPrev||'team');
 let eShow='progress',eAvatar=null,eTrain='days';
@@ -2755,8 +2786,8 @@ $('meals').addEventListener('click',e=>{const f=e.target.closest('[data-fedit]')
 
 /* ===== team food sharing ===== */
 function foodSummary(){const it=foodOf(today());return {d:today(),k:it.reduce((a,x)=>a+(+x.k||0),0),p:Math.round(it.reduce((a,x)=>a+(+x.p||0),0)),items:it.slice(-25).map(x=>({t:String(x.t||'Essen').slice(0,40),k:+x.k||0,m:mealOf(x)}))}}
-let TFOOD={};
-async function loadTeamFood(){try{const {data}=await sb.rpc('team_food');const m={};(data||[]).forEach(x=>{m[x.user_id]=x.food});TFOOD=m;if(teams.length)renderTeams()}catch(e){}}
+let TFOOD={},TPLAN={};
+async function loadTeamFood(){try{const [r1,r2]=await Promise.all([sb.rpc('team_food'),sb.rpc('team_plans')]);const data=r1.data;const m={};(data||[]).forEach(x=>{m[x.user_id]=x.food});TFOOD=m;const q={};(r2.data||[]).forEach(x=>{q[x.user_id]=x.plan});TPLAN=q;if(teams.length)renderTeams()}catch(e){}}
 function mateFood(r,p){const f=TFOOD[r.user_id]!==undefined?TFOOD[r.user_id]:(p&&p.food);
   if(r.user_id===me&&S.cfg&&S.cfg.shareFood===false)return `<div class="mfood off"><span>Dein Essen ist ausgeblendet</span><button type="button" class="lnk" data-sharefood>Einblenden</button></div>`;
   if(!f)return '';if(f.d!==today()||!(f.items||[]).length)return `<div class="mfood off"><span>Heute noch nichts eingetragen</span></div>`;
