@@ -728,7 +728,11 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .dot.t{outline:2px solid var(--ink);outline-offset:1px}
 @media(max-width:480px){.checks{grid-template-columns:minmax(0,1fr)}}
 .ovl{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
-#ppSheet{z-index:27}
+#ppSheet{z-index:27;background:var(--bg)}
+#ppSheet .sheet{max-width:none!important;max-height:none!important;height:100dvh;border-radius:0!important;border:0!important;background:var(--bg)!important;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column}
+#ppSheet .sheet>.ppbtn{margin-top:auto;background:linear-gradient(transparent,var(--bg) 35%)}
+#ppSheet .wgrid button,#ppSheet .plist2 button,#ppSheet .dgrid button:not([aria-pressed=true]),#ppSheet .fgrid button{background:var(--card)}
+#ppSheet .pq{font-size:clamp(28px,7.5vw,38px);margin:14px 0 14px}
 .ovl[hidden]{display:none}
 textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
 .composer{display:grid;gap:8px}
