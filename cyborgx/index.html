@@ -522,7 +522,7 @@
 .sheet .dgrid button{background:var(--bg)}
 .dgrid b{font-size:15px}.dgrid small{font-size:10px;font-weight:600}
 .dgrid button[aria-pressed=true]{background:var(--hot);color:#fff;border-color:var(--hot)}
-.dcount{margin:12px 0 0;font-weight:700;color:var(--mut)}.dcount.ok{color:var(--good,#3ecf8e)}
+.dcount{margin:12px 0 0;font-weight:700;color:var(--mut)}.dcount.bad{color:#ffb84d}.dcount.ok{color:var(--good,#3ecf8e)}
 .dwarn{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,170,0,.12);color:#ffb84d;font-size:14px}
 .dsug{display:block;margin-top:10px;background:none;color:var(--hot);font-weight:700;font-size:14px;padding:0;min-height:auto}
 .dprev{margin-top:14px}
@@ -1726,12 +1726,12 @@ function restWarn(days,planId){const d=days.slice().sort((a,b)=>a-b);let run=1,m
 function renderDaysPick(el,st,onCh){if(!Array.isArray(st.days)||!st.days.length)st.days=(DPAT[st.n]||[0,2,4]).slice();
   const c=st.days.length,need=st.n,bp=buildPlan(st.plan,st.n,st.days.length===need?st.days:null),w=c===need?restWarn(st.days,st.plan):'';
   el.innerHTML=`<div class="dgrid">${WD.map((n,i)=>`<button type="button" data-dd="${i}" aria-pressed="${st.days.includes(i)}"><b>${n}</b><small>${st.days.includes(i)?'Training':'Ruhe'}</small></button>`).join('')}</div>
-    <p class="dcount${c===need?' ok':''}">${c===need?`${need} Tage gewählt`:c<need?`Noch ${need-c} ${need-c===1?'Tag':'Tage'} wählen`:`${c-need} ${c-need===1?'Tag':'Tage'} zu viel`}</p>
+    <p class="dcount${c===need?' ok':''}">${c===need?`${need} von ${need} Tagen gewählt`:c<need?`Noch ${need-c} ${need-c===1?'Tag':'Tage'} wählen`:`${c-need} ${c-need===1?'Tag':'Tage'} zu viel`}</p>
     ${w?`<div class="dwarn">${esc(w)}</div>`:''}
     <button type="button" class="lnk dsug" data-dsug>Vorschlag nehmen: ${DPAT[need].map(i=>WD[i]).join(', ')}</button>
     ${bp&&c===need?`<ul class="wlist2 dprev">${WD.map((n,i)=>{const t=bp.split.find(x=>x.id===bp.sched[i]);return `<li class="${t?'':'rest'}"><span class="wln">${n}</span><span class="wlt">${t?esc(t.n):'Ruhetag'}</span><span class="wls"></span></li>`}).join('')}</ul>`:''}`;
   el.onclick=e=>{const s=e.target.closest('[data-dsug]');if(s){st.days=DPAT[need].slice();renderDaysPick(el,st,onCh);onCh&&onCh();return}
-    const b=e.target.closest('[data-dd]');if(!b)return;const i=+b.dataset.dd;st.days=st.days.includes(i)?st.days.filter(x=>x!==i):[...st.days,i].sort((a,b)=>a-b);renderDaysPick(el,st,onCh);onCh&&onCh()}}
+    const b=e.target.closest('[data-dd]');if(!b)return;const i=+b.dataset.dd;if(!st.days.includes(i)&&st.days.length>=need){const m=el.querySelector('.dcount');m.textContent=`Maximal ${need} Tage. Tippe erst einen Tag an, um ihn abzuwählen.`;m.className='dcount bad';return}st.days=st.days.includes(i)?st.days.filter(x=>x!==i):[...st.days,i].sort((a,b)=>a-b);renderDaysPick(el,st,onCh);onCh&&onCh()}}
 function recPlan(goal,where,n){const pref=(PL_REC[goal]||PL_REC.lose)[where],P=PLANLIB.find(x=>x.id===pref);
   if(P&&(!n||P.d.length===n))return pref;const ex=PLANLIB.filter(x=>x.w===where&&x.d.length===n);return ex.length?ex[0].id:pref}
 function renderPlanPick(wEl,fEl,pEl,st,onCh){
@@ -2747,7 +2747,7 @@ function renderMeals(){if(!$('meals')||!S.cfg)return;const it=foodOf(today()),y=
   $('meals').innerHTML=MEALS.map(([k,n])=>{const xs=it.map((x,i)=>({...x,i})).filter(x=>mealOf(x)===k),sum=xs.reduce((a,x)=>a+(+x.k||0),0),ys=y.filter(x=>mealOf(x)===k);
     return `<div class="meal"><div class="mh"><b>${n}</b><span>${sum?sum.toLocaleString('de-AT')+' kcal':''}</span><button type="button" class="madd" data-meal="${k}" aria-label="${n} hinzufügen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     ${xs.length?`<ul class="mlist">${xs.map(x=>`<li class="sw"><button type="button" class="swdel" data-fdel="${x.i}">Löschen</button><div class="swfront" data-fedit="${x.i}"><span class="mi"><b>${esc(x.t||'Essen')}</b><small>${x.g?esc(x.g)+' g':'Portion'}${x.p||x.c||x.f?` · E ${fmt(Math.round(+x.p||0))} · KH ${fmt(Math.round(+x.c||0))} · F ${fmt(Math.round(+x.f||0))}`:''}</small></span><span class="mk">${esc(x.k)}<small>kcal</small></span></div></li>`).join('')}</ul>`:''}
-    <div class="mfoot">${!xs.length&&ys.length?`<button type="button" class="kd" data-yday="${k}">Wie gestern · ${ys.reduce((a,x)=>a+(+x.k||0),0).toLocaleString('de-AT')} kcal</button>`:''}${xs.length>1?`<button type="button" class="kd ghostk" data-msave="${k}">Als Mahlzeit speichern</button>`:''}</div></div>`}).join('');
+    <div class="mfoot">${xs.length>1?`<button type="button" class="kd ghostk" data-msave="${k}">Als Mahlzeit speichern</button>`:''}</div></div>`}).join('');
   const my=(S.cfg.meals||[]);
   $('myMeals').innerHTML=my.length?`<h3 class="h3s">Meine Mahlzeiten</h3><div class="mymeals">${my.map((m,i)=>`<div class="mym"><button type="button" data-myadd="${i}"><b>${esc(m.n)}</b><small>${m.items.reduce((a,x)=>a+(+x.k||0),0).toLocaleString('de-AT')} kcal · ${m.items.length} Teile</small></button><button type="button" class="x" data-mydel="${i}" aria-label="Mahlzeit löschen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>`:''}
 $('meals').addEventListener('click',e=>{
