@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ff4a1c">
+<meta name="theme-color" content="#0b0b0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cyborg X">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -909,11 +909,13 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
       <button class="ic" data-go="chat" aria-label="Chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i id="chatDot"></i></button>
     </div>
     <div class="sum">
-      <h1 id="hello">Hey</h1>
+      <div class="shead"><h1 id="hello">Hey</h1><p id="status"></p></div>
       <div class="prog">
         <div class="ring" id="pRing"></div>
-        <div><span class="big" id="lost">0 kg</span><p id="lostPct" class="lpct"></p><p id="lostOf"></p><p id="status"></p></div>
+        <div><span class="big" id="lost">0 kg</span><p id="lostPct" class="lpct"></p></div>
       </div>
+      <p id="lostOf"></p>
+      <div class="hspark" id="hSpark" data-jump2="gewicht"></div>
       <div class="tiles">
         <button data-jump2="gewicht"><b id="nowW">–</b><small>Aktuell</small></button>
         <button data-jump2="gewicht"><b id="weekD">–</b><small>7 Tage</small></button>
@@ -1581,8 +1583,8 @@ const HLIB=[
 const DEF_HABITS=[{k:'kcal',streak:true},{k:'prot',streak:true},{k:'no20',streak:true},{k:'gym',streak:false}];
 const habits=()=>(S.cfg&&S.cfg.habits||DEF_HABITS).map(x=>{const l=HLIB.find(l=>l.k===x.k)||{};return {k:x.k,t:x.t||l.t||'Gewohnheit',s:x.s||l.s||'',streak:!!x.streak}});
 const core=()=>habits().filter(x=>x.streak).map(x=>x.k);
-const ACCENTS=['#ff4a1c','#e11d48','#7c3aed','#1f5cff','#0891b2','#12a150','#111111'];
-function applyAccent(c){if(!c)return;document.documentElement.style.setProperty('--hot',c);document.querySelector('meta[name=theme-color]').setAttribute('content',c);try{localStorage.setItem('cx_accent',c)}catch(e){}}
+const ACCENTS=['#C6FF3D','#4F5BFF','#FF7A1A','#2FD9A3','#F2F2F2'];const OLD_ACC=['#ff4a1c','#e11d48','#7c3aed','#1f5cff','#0891b2','#12a150','#111111'];
+function applyAccent(c){if(!c||OLD_ACC.includes(c))c='#C6FF3D';const rgb=c.match(/\w\w/g).map(x=>parseInt(x,16)),lum=(.299*rgb[0]+.587*rgb[1]+.114*rgb[2]);document.documentElement.style.setProperty('--hot',c);document.documentElement.style.setProperty('--hotink',lum>150?'#0b0b0d':'#ffffff');document.querySelector('meta[name=theme-color]').setAttribute('content','#0b0b0d');try{localStorage.setItem('cx_accent',c)}catch(e){}}
 try{applyAccent(localStorage.getItem('cx_accent'))}catch(e){}
 const SPLIT=[
  {id:'brust',n:'Brust + Trizeps',ex:[['Bankdrücken','Brust'],['Schrägbankdrücken (KH)','obere Brust'],['Trizepsdrücken am Kabel','Trizeps'],['Überkopf-Trizepsdrücken','Trizeps (langer Kopf)']]},
@@ -1857,24 +1859,31 @@ function ring(pct,fg,bg,label,sub,lc){
   const r=42,L=2*Math.PI*r,p=Math.min(Math.max(pct,0),1);
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${bg}" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${fg}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="${sub?50:57}" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="900" font-size="22" fill="${lc||fg}">${label}</text>${sub?`<text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="${lc||fg}" opacity=".8">${sub}</text>`:''}</svg>`;
 }
+function renderSpark(){const el=$('hSpark');if(!el||!S.cfg)return;const c=S.cfg,from=addDays(today(),-60),ks=Object.keys(S.weights).sort().filter(k=>k>=from);
+  if(ks.length<2){el.innerHTML=`<div class="spk-e"><span>Gewichtsverlauf</span><small>Ab dem zweiten Wiegen siehst du hier deine Kurve</small></div>`;return}
+  const v=ks.map(k=>+S.weights[k].kg),g=+c.goalW,lo=Math.min(...v,c.goal==='keep'?Infinity:g)-0.5,hi=Math.max(...v)+0.5,W=300,H=60,t0=parse(ks[0]).getTime(),t1=Math.max(parse(ks[ks.length-1]).getTime(),t0+864e5);
+  const X=k=>((parse(k).getTime()-t0)/(t1-t0))*W,Y=x=>H-4-((x-lo)/(hi-lo))*(H-8);
+  const pts=ks.map((k,i)=>`${X(k).toFixed(1)},${Y(v[i]).toFixed(1)}`).join(' '),last=ks[ks.length-1];
+  el.innerHTML=`<div class="spk-h"><span>Gewichtsverlauf · ${Math.round((parse(last)-parse(ks[0]))/864e5)+1} Tage</span></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Gewichtsverlauf">${c.goal!=='keep'?`<line x1="0" x2="${W}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" class="spk-g"/>`:''}<polyline points="${pts}" class="spk-l"/><circle cx="${X(last).toFixed(1)}" cy="${Y(v[v.length-1]).toFixed(1)}" r="3.5" class="spk-d"/></svg><div class="spk-f"><span>${fmt(v[0])} kg</span>${c.goal!=='keep'?`<span class="spk-gl">Ziel ${fmt(g)}</span>`:''}<span>${fmt(v[v.length-1])} kg</span></div>`}
 function renderHero(){try{renderTrainCard();renderHeroW();renderNavState();renderWStats()}catch(e){}
 
   const c=S.cfg,G=c.goal||'lose',n=Math.max(diff(today(),c.goalDate),0),L=latestW(),now=L?L.kg:c.startW;
   $('hello').textContent='Hey '+uname;
   if(G==='keep'){
     const wi=weekInfo(),dv=now-c.startW;
-    $('pRing').innerHTML=ring(wi.n/7,'#ffffff','rgba(0,0,0,.2)',wi.n+'/7','diese Woche','#ffffff');
-    $('lost').textContent='Form halten';$('lostOf').textContent=`${fmt(now)} kg · ${dv>=0?'+':'−'}${fmt(Math.abs(dv))} kg seit Start`;
+    $('pRing').innerHTML=ring(wi.n/7,accent(),'#2a2a30',wi.n+'/7','Woche','#f2f2f2');
+    $('lost').textContent='FORM HALTEN';$('lostPct').textContent=`${fmt(now)} kg · Start ${fmt(c.startW)} kg`;$('lostOf').innerHTML=`<span class="hchip">seit Start <b>${dv>=0?'+':'−'}${fmt(Math.abs(dv))} kg</b></span>`;
     $('status').textContent=Math.abs(dv)<=1.5?'Im Bereich':'Außerhalb ±1,5 kg · Kalorien prüfen';
     $('daysLeft').textContent=totalDone();$('dlLbl').textContent='Tage gesamt';
   }else{
     const total=Math.max(Math.abs(c.goalW-c.startW),0.1),prog=G==='gain'?now-c.startW:c.startW-now,pct=Math.min(Math.max(prog,0)/total,1),bad=prog<-0.05;
     const bodyPct=(now-c.startW)/c.startW*100,sgn=v=>(v>0?'+':v<0?'−':'±')+fmt(Math.abs(Math.round(v*10)/10));
-    $('pRing').innerHTML=ring(pct,'#ffffff','rgba(0,0,0,.2)',Math.round(pct*100)+'%','zum Ziel','#ffffff');
-    $('lost').textContent=sgn(now-c.startW)+' kg';
-    $('lostPct').textContent=`seit Start · ${sgn(bodyPct)} %`;$('lostPct').classList.remove('bad');
-    const reached=G==='gain'?now>=c.goalW:now<=c.goalW;
-    $('lostOf').innerHTML=reached?`<span class="hchip">Ziel ${esc(fmt(c.goalW))} kg erreicht</span>`:`<span class="hchip">Ziel ${esc(fmt(c.goalW))} kg</span><span class="hchip">noch ${esc(fmt(Math.abs(c.goalW-now)))} kg</span><span class="hchip">noch ${n} ${n===1?'Tag':'Tage'} · bis ${esc(parse(c.goalDate).toLocaleDateString('de-AT',{day:'numeric',month:'short'}))}</span>`;
+    $('pRing').innerHTML=ring(pct,accent(),'#2a2a30',Math.round(pct*100)+'%','','#f2f2f2');
+    const reached=G==='gain'?now>=c.goalW:now<=c.goalW,dd=parse(c.goalDate).toLocaleDateString('de-AT',{day:'numeric',month:'short'});
+    $('lost').innerHTML=reached?'ZIEL ERREICHT':`${esc(fmt(Math.round(Math.abs(c.goalW-now)*10)/10))} KG`;
+    $('lostPct').textContent=reached?`Ziel ${fmt(c.goalW)} kg`:`bis Ziel ${fmt(c.goalW)} kg · ${dd}`;$('lostPct').classList.remove('bad');
+    const ds=now-c.startW,dsGood=G==='gain'?ds>=0:ds<=0;
+    $('lostOf').innerHTML=`<span class="hchip">${reached?'Geschafft':`noch ${n} ${n===1?'Tag':'Tage'}`}</span><span class="hchip">seit Start <b class="${Math.abs(ds)<0.05?'':dsGood?'good':'bad'}">${sgn(ds)} kg · ${sgn(bodyPct)} %</b></span>`;
     let st='';if(!reached){if(bad)st='Dranbleiben';else{const p=planAt(L?L.d:today()),d=G==='gain'?p-now:now-p;st=d<=0.3?'Im Plan':'Knapp hinter Plan'}}
     $('status').textContent=st;$('status').hidden=!st;$('status').classList.remove('bad');$('daysLeft').textContent=n;$('dlLbl').textContent='Tage bis Ziel';
   }
@@ -1883,7 +1892,7 @@ function renderHero(){try{renderTrainCard();renderHeroW();renderNavState();rende
       if(base!==last){const d=Math.round((S.weights[last].kg-S.weights[base].kg)*10)/10;wd=(d>0?'+':d<0?'−':'±')+fmt(Math.abs(d))+' kg';
         const good=G==='gain'?d>=0:G==='keep'?Math.abs(d)<=1:d<=0;$('weekD').dataset.good=good?'1':'0'}}
     $('weekD').innerHTML=wd==='–'?wd:esc(wd.replace(' kg',''))+'<small class="u">kg</small>'}
-  $('streak').textContent=streak();
+  $('streak').textContent=streak();renderSpark();
   let fl=null;teams.forEach(t=>{const f=teamFlame(t);if(f&&(fl==null||f.n>fl))fl=f.n});$('tflame').textContent=fl==null?'–':fl;
 }
 const minNeed=()=>{const n=habits().length,def=n>=4?n-1:n,m=S.cfg&&S.cfg.minChecks;return Math.max(1,Math.min(n,m||def))};
@@ -3245,7 +3254,7 @@ $('hMin').addEventListener('change',()=>{put('config','main',{...S.cfg,minChecks
 $('hList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const l=habits();l.splice(+b.dataset.rm,1);saveHabits(l)});
 $('hSug').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const l=habits();l.push({k:b.dataset.add,streak:false});saveHabits(l)});
 $('hAdd').addEventListener('submit',e=>{e.preventDefault();const t=$('hText').value.trim();if(!t)return;const l=habits();if(l.length>=12){return}l.push({k:'c'+Date.now().toString(36),t,s:'',streak:false});$('hText').value='';saveHabits(l)});
-function renderColors(){const cur=S.cfg.accent||'#ff4a1c';$('colors').innerHTML=ACCENTS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}" aria-pressed="${c===cur}"></button>`).join('')}
+function renderColors(){const cur=OLD_ACC.includes(S.cfg.accent)||!S.cfg.accent?'#C6FF3D':S.cfg.accent;$('colors').innerHTML=ACCENTS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}" aria-pressed="${c===cur}"></button>`).join('')}
 $('colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;applyAccent(b.dataset.c);put('config','main',{...S.cfg,accent:b.dataset.c});renderColors();renderCyborg()});
 
 /* training plan editor */
@@ -3306,5 +3315,71 @@ function enterApp(){
 }
 }
 </script>
+<style id="v3">
+:root,:root[data-theme=light],:root[data-theme=dark]{--hot:#C6FF3D;--hotink:#0b0b0d;--bg:#0b0b0d;--card:#17171a;--card2:#222227;--line:#26262b;--mut:#9a9aa0;--ink:#f2f2f2;--grad:var(--hot);--bad:#ff6b6f;--ok:#3ddc84;--r:8px;--r2:6px}
+body{background:var(--bg)}
+.logo{background:none!important;-webkit-text-fill-color:var(--ink);color:var(--ink)!important;font-size:20px!important;letter-spacing:.03em}
+#login h1{background:none!important;-webkit-text-fill-color:var(--hot);color:var(--hot)!important}
+.card,.sum,.meal,.tcard2,.exov,.kcal-cal,.cpill,.quick button,.pcardS,.post,.disc .srch,.srch,.mym button{border-radius:var(--r)!important}
+.btn{border-radius:var(--r2)!important}
+.btn.hot{background:var(--hot)!important;color:var(--hotink)!important;box-shadow:none!important;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.btn.hot svg{stroke:var(--hotink)}
+.hchip,.chips button,.kd{border-radius:4px!important}
+.sheet{border-radius:14px 14px 0 0!important}
+.thd h2,.sh,.h3s,.chead h3,#onboard h1,.pq,.uname{text-transform:uppercase;letter-spacing:.01em}
+.sum{background:var(--card)!important;color:var(--ink)!important;box-shadow:none!important;border:1px solid var(--line);padding:16px!important}
+.sum::after{display:none!important}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.sum h1{font-size:12px!important;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);opacity:1!important;font-weight:600!important;margin:0!important}
+#status{margin:0!important;font-size:11px!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.06em;color:var(--hotink);background:var(--hot);padding:3px 8px;border-radius:4px}
+#status:empty,#status[hidden]{display:none}
+.prog{grid-template-columns:84px minmax(0,1fr)!important}.ring svg{width:84px!important;height:84px!important}
+.prog .big{font-size:clamp(30px,9vw,40px)!important;letter-spacing:-.01em}
+.prog p,.lpct{color:var(--mut)!important;font-size:14px!important;font-weight:500!important}
+#lostOf{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.sum .hchip{background:var(--card2)!important;color:var(--ink)!important;font-size:12px;font-weight:600;padding:5px 9px;margin:0!important}
+.hchip b.good{color:var(--ok)}.hchip b.bad{color:var(--bad)}.hchip b{font-weight:800}
+.hspark{margin-top:12px;background:var(--card2);border-radius:6px;padding:10px 10px 8px;cursor:pointer}
+.spk-h,.spk-f{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:600}.spk-h span:last-child{color:var(--hot)}
+.hspark svg{display:block;width:100%;height:60px;margin:6px 0 4px;overflow:visible}
+.spk-l{fill:none;stroke:var(--hot);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.spk-g{stroke:var(--mut);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke;opacity:.6}
+.spk-d{fill:var(--hot)}.spk-gl{color:var(--mut)}
+.spk-e{display:grid;gap:2px}.spk-e span{font-size:12px;font-weight:700}.spk-e small{font-size:12px;color:var(--mut)}
+.tiles button{background:var(--card2)!important;color:var(--ink)!important;border-radius:4px!important}
+.tiles small{color:var(--mut)!important;opacity:1!important}
+#weekD[data-good="0"]{color:var(--bad)}#weekD[data-good="1"]{color:var(--ok)}
+.hwrow,.hwrow *{color:var(--ink)}
+#trainCard.trk,#todayTr.trk{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important}
+.trk small,.trk .note{color:var(--mut)!important}
+.trk .tk-lbl{color:var(--hot);opacity:1!important}
+.trk .tk-day{text-transform:uppercase}
+.trk .tk-ex{color:var(--mut);opacity:1!important}
+.trk .tk-go{background:var(--hot)!important;color:var(--hotink)!important;border-radius:var(--r2)!important;text-transform:uppercase;letter-spacing:.04em;font-size:15px!important}
+.trk .tk-alt{background:var(--card2)!important;color:var(--ink)!important;border-radius:var(--r2)!important;border:0!important}
+.trk .tk-link{color:var(--mut)!important}
+.trk .tk-days button{background:var(--card2)!important;color:var(--ink)!important}.trk .tk-days button[aria-pressed=true]{background:var(--hot)!important;color:var(--hotink)!important}
+#nav .navc-b{background:var(--hot)!important;box-shadow:0 0 0 4px var(--bg)!important}
+#nav .navc-b svg{stroke:var(--hotink)!important}
+#nav button[aria-current=page]{color:var(--ink)!important}#nav button[aria-current=page] svg{stroke:var(--hot)!important}
+#nav .navc.done .navc-b{background:var(--ok)!important}
+.ic i,.nDot,#nav button[data-badge]:not([data-badge=""])::after{background:var(--hot)!important;color:var(--hotink)!important}
+.fscanbig,.cpill .cam,.fabgrid span,.wc-ic,.tav,.madd,.fqa{background:var(--hot)!important;color:var(--hotink)!important}
+.fscanbig svg,.cpill .cam svg,.fabgrid span svg,.wc-ic svg,.madd svg,.fqa svg{stroke:var(--hotink)!important}
+.fscanbig *{color:var(--hotink)!important}
+.flame,.result{background:var(--hot)!important;color:var(--hotink)!important}
+.result *{color:var(--hotink)}
+.tday.on{background:var(--hot)!important}
+.dgrid button[aria-pressed=true]{background:var(--hot)!important;color:var(--hotink)!important;border-color:var(--hot)!important}
+.seg button[aria-pressed=true]{background:var(--hot)!important;color:var(--hotink)!important}
+.st.on .ring{background:var(--hot)!important}
+.tav2.on{border-color:var(--hot)!important;color:var(--hot)!important}
+.pav,.av{color:var(--hotink)!important}
+#nav .navc .navc-b svg,#nav .navc[aria-current=page] .navc-b svg{stroke:var(--hotink)!important}
+.trk .tk-two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}
+.trk .tk-two .btn{font-size:14px!important;padding:0 8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk .tk-link{white-space:normal;text-align:left}
+#fClose,.fhead .btn,.hot-ink{color:var(--hotink)!important}
+</style>
 </body>
 </html>
