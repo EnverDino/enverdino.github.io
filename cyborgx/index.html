@@ -514,6 +514,8 @@
 .wgrid button b{font-size:15px}.wgrid button small{color:var(--mut);font-size:12px;font-weight:400}
 .wgrid button[aria-pressed=true]{border-color:var(--hot)}
 .plist2 button{position:relative}.plist2 .pt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pst{display:none}.pst.on{display:block;animation:ostIn .2s ease}.pq{font-size:22px;font-weight:900;margin:6px 0 12px}
+.ppnav{position:static;background:none;padding:0 0 4px}.ppbtn{position:sticky;bottom:0;padding-top:14px;background:linear-gradient(transparent,var(--card) 35%)}
 .plh{margin:12px 0 2px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:700}.plh:first-child{margin-top:4px}
 .pdays{font-style:normal;font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
 .prec{display:inline-block;margin-top:6px;font-style:normal;font-size:11px;font-weight:700;color:var(--hot);text-transform:uppercase;letter-spacing:.05em}
@@ -606,7 +608,23 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 <!-- ONBOARDING -->
 <style>
 #onboard{padding:28px 0 40px}
-#onboard h1{font-size:clamp(34px,9vw,48px);font-weight:900}
+#onboard h1{font-size:clamp(30px,8vw,40px);font-weight:900;margin:18px 0 6px}
+.owiz{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:96px}
+.ohead{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);padding:6px 0 10px;z-index:2}
+.obk{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;padding:0;flex:none}
+.obk svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.obk[disabled]{opacity:0;pointer-events:none}
+.oprog{flex:1;height:6px;background:var(--card);border-radius:9px;overflow:hidden}.oprog i{display:block;height:100%;background:var(--hot);border-radius:9px;transition:width .25s}
+.ohead .lnk{background:none;color:var(--mut);font-weight:600;font-size:14px;min-height:auto;padding:0}
+.ost{display:none}.ost.on{display:block;animation:ostIn .22s ease}
+@keyframes ostIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.ost .sub{margin:0 0 16px}.ost .opts button{padding:14px 16px}
+.fgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fgrid button{background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:16px;min-height:72px;font-family:Archivo,sans-serif;font-size:22px;font-weight:900;padding:0}
+.fgrid button[aria-pressed=true]{border-color:var(--hot);color:var(--hot)}
+.onav{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:3}
+.onav .btn{max-width:560px;display:block;margin:0 auto}
+#oPlanSum h3{font-size:17px;margin:0 0 2px}#oPlanSum small{color:var(--mut)}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
 .form .full{grid-column:1/-1}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
@@ -624,40 +642,36 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .result p{margin:12px 0 0;font-weight:500}
 </style>
 <main id="onboard" hidden>
-  <div class="wrap">
-    <h1>Dein Start</h1>
-    <p class="sub">Ziel, Training, Körperdaten. Daraus bauen wir deinen Trainingsplan und deine Kalorien. Alles später änderbar.</p>
-    <div class="form">
-      <div class="full"><label>Was ist dein Ziel?</label><div class="opts" id="oGoalT"></div></div>
-      <div class="full"><label>Wo trainierst du?</label><div class="wgrid" id="oWhere"></div></div>
-      <div class="full"><label>Wie oft pro Woche?</label><div class="seg" id="oFreq"></div></div>
-      <div class="full"><label>Was willst du trainieren?</label><div class="opts plist2" id="oPlan"></div></div>
+  <div class="wrap owiz">
+    <div class="ohead"><button type="button" class="obk" id="oBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="oprog"><i id="oBar"></i></div><button type="button" class="lnk" id="oCancel" hidden>Abbrechen</button></div>
+    <section class="ost" data-s="goal"><h1>Was ist dein Ziel?</h1><p class="sub">Daraus bauen wir Plan und Kalorien. Alles später änderbar.</p><div class="opts" id="oGoalT"></div></section>
+    <section class="ost" data-s="where"><h1>Wo trainierst du?</h1><div class="wgrid" id="oWhere"></div></section>
+    <section class="ost" data-s="freq"><h1>Wie oft pro Woche?</h1><p class="sub">Lieber realistisch. Dranbleiben schlägt viel.</p><div class="fgrid" id="oFreq"></div></section>
+    <section class="ost" data-s="plan"><h1>Was willst du trainieren?</h1><div class="opts plist2" id="oPlan"></div></section>
+    <section class="ost" data-s="body"><h1>Über dich</h1><div class="form">
       <div class="full"><label>Geschlecht</label><div class="seg" id="oSex"><button type="button" data-v="m">Männlich</button><button type="button" data-v="f">Weiblich</button></div></div>
       <label>Alter<input id="oAge" type="number" inputmode="numeric" min="14" max="90" placeholder="19"></label>
-      <label>Größe (cm)<input id="oHeight" type="number" inputmode="numeric" min="130" max="230" placeholder="168"></label>
-      <label>Gewicht jetzt (kg)<input id="oWeight" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="80"></label>
-      <label id="oGoalL">Zielgewicht (kg)<input id="oGoal" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="z. B. 75"></label>
+      <label>Größe (cm)<input id="oHeight" type="number" inputmode="numeric" min="130" max="230" placeholder="175"></label>
+      <label class="full">Gewicht jetzt (kg)<input id="oWeight" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="80"></label></div></section>
+    <section class="ost" data-s="target"><h1 id="oTgtH">Dein Zielgewicht</h1><div class="form">
+      <label id="oGoalL" class="full">Zielgewicht (kg)<input id="oGoal" type="number" inputmode="decimal" step="0.1" min="35" max="300" placeholder="z. B. 75"></label>
       <div class="full chips" id="oSug"></div>
-      <label>Region<select id="oRegion"></select></label>
-      <label>Stadt (optional)<input id="oCity" maxlength="40" placeholder="z. B. Dornbirn"></label>
-      <p class="note full" style="margin:-4px 0 0">Damit findest du Teams in deiner Nähe. Andere sehen nur Benutzername, Stadt und Region.</p>
-      <div class="full"><label>Wie aktiv bist du insgesamt?</label><div class="opts" id="oAct"></div></div>
-      <div class="full" id="oPaceW"><label id="oPaceL">Wie schnell willst du abnehmen?</label><div class="opts" id="oPace"></div></div>
-    </div>
-    <div class="result" id="oRes" hidden>
-      <div class="big"><span id="rKcal">–</span> kcal</div>
-      <div>pro Tag</div>
-      <div class="macros">
-        <div><b id="rP">–</b>Protein</div>
-        <div><b id="rC">–</b>Kohlenhydrate</div>
-        <div><b id="rF">–</b>Fett</div>
+      <div class="full" id="oPaceW"><label id="oPaceL">Wie schnell willst du abnehmen?</label><div class="opts" id="oPace"></div></div></div></section>
+    <section class="ost" data-s="act"><h1>Wie aktiv bist du?</h1><p class="sub">Alltag und Sport zusammen.</p><div class="opts" id="oAct"></div></section>
+    <section class="ost" data-s="place"><h1>Wo wohnst du?</h1><p class="sub">Damit findest du Leute und Teams in deiner Nähe. Andere sehen nur Benutzername, Stadt und Region.</p><div class="form">
+      <label class="full">Region<select id="oRegion"></select></label>
+      <label class="full">Stadt (optional)<input id="oCity" maxlength="40" placeholder="z. B. Dornbirn"></label></div></section>
+    <section class="ost" data-s="done"><h1>Dein Plan steht</h1>
+      <div class="result" id="oRes" hidden>
+        <div class="big"><span id="rKcal">–</span> kcal</div>
+        <div>pro Tag</div>
+        <div class="macros"><div><b id="rP">–</b>Protein</div><div><b id="rC">–</b>Kohlenhydrate</div><div><b id="rF">–</b>Fett</div></div>
+        <p id="rInfo"></p>
       </div>
-      <p id="rInfo"></p>
-    </div>
-    <p class="note">Schätzung nach der Mifflin-St-Jeor-Formel. Kein Ersatz für ärztlichen Rat. <span id="oNote"></span></p>
+      <div class="card" id="oPlanSum"></div>
+      <p class="note">Schätzung nach der Mifflin-St-Jeor-Formel. Kein Ersatz für ärztlichen Rat. <span id="oNote"></span></p></section>
     <p class="err" id="oErr"></p>
-    <button class="btn hot" id="oSave" style="width:100%" disabled>Los geht's</button>
-    <button class="btn ghost" id="oCancel" style="width:100%;margin-top:8px" hidden>Abbrechen</button>
+    <div class="onav"><button class="btn hot" id="oNext" style="width:100%">Weiter</button><button class="btn hot" id="oSave" style="width:100%" hidden>Los geht's</button></div>
   </div>
 </main>
 
@@ -973,11 +987,12 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
 </div>
 <div id="ppSheet" class="ovl" hidden>
   <div class="sheet"><div class="chead"><h3>Trainingsplan</h3><button type="button" class="lnk" data-close>Schließen</button></div>
-    <p class="note" style="margin:0 0 12px">Dein Verlauf bleibt, nur der Wochenplan wird ersetzt.</p>
-    <h3 class="h3s">Wo trainierst du?</h3><div class="wgrid" id="cWhere"></div>
-    <h3 class="h3s" style="margin-top:16px">Wie oft pro Woche?</h3><div class="seg" id="cFreq2"></div>
-    <h3 class="h3s" style="margin-top:16px">Was willst du trainieren?</h3><div class="opts plist2" id="cPlan"></div>
-    <button type="button" class="btn hot" id="cApply" style="width:100%;margin-top:14px;position:sticky;bottom:0">Diesen Plan nehmen</button>
+    <div class="ohead ppnav"><button type="button" class="obk" id="ppBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="oprog"><i id="ppBar"></i></div></div>
+    <section class="pst" data-s="where"><h3 class="pq">Wo trainierst du?</h3><div class="wgrid" id="cWhere"></div></section>
+    <section class="pst" data-s="freq"><h3 class="pq">Wie oft pro Woche?</h3><div class="fgrid" id="cFreq2"></div></section>
+    <section class="pst" data-s="plan"><h3 class="pq">Was willst du trainieren?</h3><div class="opts plist2" id="cPlan"></div></section>
+    <section class="pst" data-s="prev"><h3 class="pq" id="ppT">Deine neue Woche</h3><p class="note" style="margin:0 0 10px">Dein Verlauf bleibt, nur der Wochenplan wird ersetzt.</p><ul class="wlist2" id="ppWeek"></ul></section>
+    <div class="ppbtn"><button type="button" class="btn hot" id="ppNext" style="width:100%">Weiter</button><button type="button" class="btn hot" id="cApply" style="width:100%" hidden>Diesen Plan nehmen</button></div>
   </div>
 </div>
 <div id="coachSheet" class="ovl" hidden>
@@ -1703,7 +1718,7 @@ const PACE_GAIN=[{v:0.25,t:'Lean Bulk',s:'+0,25 kg pro Woche · wenig Fett · em
 function seg(el,key,list){
   if(list)el.innerHTML=list.map(o=>`<button type="button" data-v="${o.v}"><span>${o.t}</span><small>${o.s}</small></button>`).join('');
   const mark=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(O[key])));
-  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list&&key!=='goal'?Number(b.dataset.v):b.dataset.v;mark();if(key==='goal'&&!O.planTouched){O.plan=recPlan(O.goal,O.where,O.n);renderPlanPick($('oWhere'),$('oFreq'),$('oPlan'),O,()=>{O.planTouched=1})}calc()};mark();
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list&&key!=='goal'?Number(b.dataset.v):b.dataset.v;mark();if(key==='goal'&&!O.planTouched){O.plan=recPlan(O.goal,O.where,O.n);renderPlanPick($('oWhere'),$('oFreq'),$('oPlan'),O,()=>{O.planTouched=1})}calc();if(typeof oValid==='function'&&$('onboard')&&!$('onboard').hidden)oValid()};mark();
 }
 function compute(){
   const G=O.goal,a=num($('oAge').value),h=num($('oHeight').value),w=num($('oWeight').value);let g=G==='keep'?w:num($('oGoal').value);
@@ -1749,9 +1764,26 @@ function openOnboard(cancel){
   $('oRegion').innerHTML=regionOpts(PROF.region);$('oCity').value=PROF.city||'';
   const op=c&&c.planId&&PLANLIB.find(x=>x.id===c.planId);O.where=op?op.w:'gym';O.n=c&&Array.isArray(c.days)&&c.days.length>=2&&c.days.length<=6?c.days.length:3;O.plan=op?op.id:recPlan(O.goal,O.where,O.n);O.planTouched=op?1:0;
   $('oPace').dataset.g='';seg($('oGoalT'),'goal',OGOALS);renderPlanPick($('oWhere'),$('oFreq'),$('oPlan'),O,()=>{O.planTouched=1});seg($('oSex'),'sex');seg($('oAct'),'act',ACT);
-  $('oCancel').hidden=!cancel;calc();show('onboard');scrollTo(0,0);
+  $('oCancel').hidden=!cancel;calc();show('onboard');oStep=0;oShow();
 }
-['oAge','oHeight','oWeight','oGoal'].forEach(i=>$(i).addEventListener('input',calc));
+['oAge','oHeight','oWeight','oGoal'].forEach(i=>$(i).addEventListener('input',()=>{calc();oValid()}));
+let oStep=0;
+function oSteps(){return ['goal','where','freq','plan','body',...(O.goal==='keep'?[]:['target']),'act','place','done']}
+function oOk(s){const a=num($('oAge').value),hh=num($('oHeight').value),w=num($('oWeight').value);
+  if(s==='body')return a>=14&&a<=90&&hh>=130&&hh<=230&&w>=35&&w<=300;
+  if(s==='target'){const r=compute();return !!(r&&!r.bad)}
+  if(s==='plan')return !!O.plan;return true}
+function oValid(){const L=oSteps(),s=L[oStep];$('oNext').disabled=!oOk(s);if(s==='target'){const r=compute();$('oErr').textContent=r&&r.bad?r.bad:''}else $('oErr').textContent=''}
+function oShow(){const L=oSteps();oStep=Math.min(oStep,L.length-1);const s=L[oStep];
+  document.querySelectorAll('#onboard .ost').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  $('oBar').style.width=Math.round((oStep+1)/L.length*100)+'%';$('oBack').disabled=oStep===0;
+  const last=s==='done';$('oNext').hidden=last;$('oSave').hidden=!last;
+  if(s==='target')$('oTgtH').textContent=O.goal==='gain'?'Wohin willst du?':'Dein Zielgewicht';
+  if(last){calc();const P=PLANLIB.find(x=>x.id===O.plan),bp=buildPlan(O.plan,O.n);
+    $('oPlanSum').innerHTML=P&&bp?`<h3>${esc(P.n)}</h3><small>${O.n}× pro Woche · ${bp.sched.map((id,i)=>id?WD[i]:'').filter(Boolean).join(', ')}</small>`:''}
+  oValid();scrollTo(0,0)}
+$('oNext').onclick=()=>{const L=oSteps();if(!oOk(L[oStep]))return;oStep++;oShow()};
+$('oBack').onclick=()=>{if(oStep>0){oStep--;oShow()}};
 $('oCancel').onclick=()=>{show('app')};
 $('oSave').onclick=async()=>{
   const r=compute();if(!r)return;$('oSave').disabled=true;
@@ -2968,7 +3000,14 @@ function renderCoach(){const el=$('coachCard');if(!el||!S.cfg)return;const f=coa
 document.addEventListener('click',e=>{if(e.target.closest('[data-coach]')){$('cFreq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cf===coachFreq()));$('cGenMsg').textContent='';$('coachSheet').hidden=false}});
 const CP={};
 function openPP(){const c0=S.cfg||{},o0=c0.planId&&PLANLIB.find(x=>x.id===c0.planId);CP.goal=c0.goal||'lose';CP.where=o0?o0.w:'gym';CP.n=trainDays().length>=2&&trainDays().length<=6?trainDays().length:3;CP.plan=o0?o0.id:recPlan(CP.goal,CP.where,CP.n);
-  renderPlanPick($('cWhere'),$('cFreq2'),$('cPlan'),CP);$('coachSheet').hidden=true;$('ppSheet').hidden=false;$('ppSheet').querySelector('.sheet').scrollTop=0}
+  renderPlanPick($('cWhere'),$('cFreq2'),$('cPlan'),CP);ppStep=0;ppShow();$('coachSheet').hidden=true;$('ppSheet').hidden=false}
+let ppStep=0;const PPS=['where','freq','plan','prev'];
+function ppShow(){const s=PPS[ppStep];document.querySelectorAll('#ppSheet .pst').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  $('ppBar').style.width=(ppStep+1)*25+'%';$('ppBack').disabled=ppStep===0;$('ppNext').hidden=s==='prev';$('cApply').hidden=s!=='prev';
+  if(s==='prev'){const P=PLANLIB.find(x=>x.id===CP.plan),bp=buildPlan(CP.plan,CP.n);$('ppT').textContent=P.n+' · '+CP.n+'×';
+    $('ppWeek').innerHTML=WD.map((n,i)=>{const t=bp.split.find(x=>x.id===bp.sched[i]);return `<li class="${t?'':'rest'}"><span class="wln">${n}</span><span class="wlt">${t?esc(t.n):'Ruhetag'}</span><span class="wls"></span></li>`}).join('')}
+  $('ppSheet').querySelector('.sheet').scrollTop=0}
+$('ppNext').onclick=()=>{if(ppStep<3){ppStep++;ppShow()}};$('ppBack').onclick=()=>{if(ppStep>0){ppStep--;ppShow()}};
 document.addEventListener('click',e=>{if(e.target.closest('[data-pp]'))openPP()});
 $('cFreq').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;put('config','main',{...S.cfg,coach:b.dataset.cf});$('cFreq').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCoach()});
 const GEN={
