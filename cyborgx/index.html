@@ -508,6 +508,15 @@
 .pdet{margin-top:12px}.pdet summary{cursor:pointer;color:var(--hot);font-weight:700;font-size:14px;list-style:none}.pdet summary::-webkit-details-marker{display:none}
 .pex{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:2px}.pex:first-of-type{margin-top:8px}.pex b{font-size:14px}.pex small{color:var(--mut);font-size:13px}
 .pcopy{width:100%;margin-top:12px;background:var(--bg)}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet .wgrid button,.sheet .plist2 button{background:var(--bg)}
+.wgrid button{background:var(--card);color:var(--ink);text-align:left;padding:12px 14px;border:2px solid transparent;border-radius:14px;display:grid;gap:2px;min-height:64px}
+.wgrid button b{font-size:15px}.wgrid button small{color:var(--mut);font-size:12px;font-weight:400}
+.wgrid button[aria-pressed=true]{border-color:var(--hot)}
+.plist2 button{position:relative}.plist2 .pt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pdays{font-style:normal;font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+.prec{display:inline-block;margin-top:6px;font-style:normal;font-size:11px;font-weight:700;color:var(--hot);text-transform:uppercase;letter-spacing:.05em}
+.pplan .pname{margin:-6px 0 6px;font-weight:700}
 .disc{margin:0 0 24px}
 .dsrch{display:flex;align-items:center;gap:10px}.dsrch input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px;padding:0;min-width:0}.dsrch input::-webkit-search-cancel-button{display:none}.dsrch .dx{background:none;border:0;color:var(--mut);font-size:14px;padding:4px 2px}
 #discRes{padding-top:10px}#discRes .dlab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}#discRes .urow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}#discRes .urow .who{flex:1;display:grid;min-width:0}#discRes .urow small{color:var(--mut)}
@@ -619,7 +628,8 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
     <p class="sub">Ziel, Training, Körperdaten. Daraus bauen wir deinen Trainingsplan und deine Kalorien. Alles später änderbar.</p>
     <div class="form">
       <div class="full"><label>Was ist dein Ziel?</label><div class="opts" id="oGoalT"></div></div>
-      <div class="full"><label>Wie oft willst du trainieren?</label><div class="seg" id="oTd"><button type="button" data-v="2">2×</button><button type="button" data-v="3">3×</button><button type="button" data-v="4">4×</button><button type="button" data-v="5">5×</button></div><p class="note" id="oTdInfo" style="margin:6px 0 0"></p></div>
+      <div class="full"><label>Wo trainierst du?</label><div class="wgrid" id="oWhere"></div></div>
+      <div class="full"><label>Was willst du trainieren?</label><div class="opts plist2" id="oPlan"></div></div>
       <div class="full"><label>Geschlecht</label><div class="seg" id="oSex"><button type="button" data-v="m">Männlich</button><button type="button" data-v="f">Weiblich</button></div></div>
       <label>Alter<input id="oAge" type="number" inputmode="numeric" min="14" max="90" placeholder="19"></label>
       <label>Größe (cm)<input id="oHeight" type="number" inputmode="numeric" min="130" max="230" placeholder="168"></label>
@@ -962,8 +972,9 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
   <div class="sheet"><div class="chead"><h3>Dein Coach</h3><button type="button" class="lnk" data-close>Schließen</button></div>
     <p class="note" style="margin:0 0 12px">Der Coach schaut auf deine letzten Trainings und dein Ziel und schlägt Gewicht und Wiederholungen vor.</p>
     <h3 class="h3s">Wie oft Tipps?</h3><div class="seg" id="cFreq"><button type="button" data-cf="every">Jedes Training</button><button type="button" data-cf="week">1× pro Woche</button><button type="button" data-cf="off">Aus</button></div>
-    <h3 class="h3s" style="margin-top:18px">Neuen Plan erstellen lassen</h3><p class="note" style="margin:0 0 8px">Ersetzt deinen aktuellen Plan. Dein Verlauf bleibt.</p>
-    <div class="seg" id="cGen"><button type="button" data-gd="2">2 Tage</button><button type="button" data-gd="3">3 Tage</button><button type="button" data-gd="4">4 Tage</button><button type="button" data-gd="5">5 Tage</button></div>
+    <h3 class="h3s" style="margin-top:18px">Anderen Plan wählen</h3><p class="note" style="margin:0 0 8px">Ersetzt deinen aktuellen Plan. Dein Verlauf bleibt.</p>
+    <div class="wgrid" id="cWhere"></div><div class="opts plist2" id="cPlan" style="margin-top:10px"></div>
+    <button type="button" class="btn hot" id="cApply" style="width:100%;margin-top:12px">Diesen Plan nehmen</button>
     <p class="err" id="cGenMsg"></p></div>
 </div>
 <div id="planSheet" class="ovl" hidden>
@@ -1516,6 +1527,62 @@ const SPLIT=[
  {id:'ruecken',n:'Rücken + Bizeps',ex:[['Latzug / Klimmzüge','Rücken (breit)'],['Rudern','Rücken (Mitte)'],['Bizeps-Curls (KH)','Bizeps'],['Hammer Curls','Bizeps + Unterarme']]},
  {id:'beine',n:'Beine',ex:[['Kniebeugen / Beinpresse','Oberschenkel vorne'],['Rumänisches Kreuzheben','Oberschenkel hinten + Po'],['Beinbeuger','Oberschenkel hinten'],['Wadenheben','Waden']]},
  {id:'schultern',n:'Schultern + Arme',ex:[['Schulterdrücken','Schultern vorne'],['Seitheben','Schultern seitlich'],['Bizeps nach Wahl','Bizeps'],['Trizeps nach Wahl','Trizeps']]}];
+const PL_WHERE=[{v:'gym',t:'Gym',s:'Geräte, Hanteln, Kabelzug'},{v:'home',t:'Zuhause',s:'Körpergewicht oder Kurzhanteln'},{v:'cardio',t:'Laufen & Cardio',s:'Draußen, Laufband, Rad'},{v:'mix',t:'Mix',s:'Kraft und Ausdauer kombiniert'}];
+const PT=(id,n,ex)=>({id,n,ex});
+const PX={
+ gA:PT('ganz-a','Ganzkörper A',[['Kniebeugen / Beinpresse','Beine'],['Bankdrücken','Brust'],['Rudern','Rücken'],['Schulterdrücken','Schultern'],['Bizeps-Curls (KH)','Bizeps']]),
+ gB:PT('ganz-b','Ganzkörper B',[['Rumänisches Kreuzheben','Beinrückseite + Po'],['Latzug / Klimmzüge','Rücken'],['Schrägbankdrücken (KH)','obere Brust'],['Seitheben','Schultern'],['Trizepsdrücken am Kabel','Trizeps']]),
+ gC:PT('ganz-c','Ganzkörper C',[['Ausfallschritte','Beine + Po'],['Dips','Brust + Trizeps'],['Kabelrudern','Rücken Mitte'],['Face Pulls','hintere Schulter'],['Hammer Curls','Bizeps']]),
+ push:PT('push','Push (Brust, Schultern, Trizeps)',[['Bankdrücken','Brust'],['Schulterdrücken','Schultern'],['Schrägbankdrücken (KH)','obere Brust'],['Seitheben','Schultern seitlich'],['Trizepsdrücken am Kabel','Trizeps']]),
+ pull:PT('pull','Pull (Rücken, Bizeps)',[['Latzug / Klimmzüge','Rücken'],['Rudern','Rücken Mitte'],['Face Pulls','hintere Schulter'],['Bizeps-Curls (KH)','Bizeps'],['Hammer Curls','Bizeps + Unterarme']]),
+ legs:PT('beine','Beine',[['Kniebeugen / Beinpresse','Oberschenkel vorne'],['Rumänisches Kreuzheben','Beinrückseite + Po'],['Beinbeuger','Oberschenkel hinten'],['Beinstrecker','Oberschenkel vorne'],['Wadenheben','Waden']]),
+ up:PT('oben','Oberkörper',[['Bankdrücken','Brust'],['Rudern','Rücken'],['Schulterdrücken','Schultern'],['Latzug / Klimmzüge','Rücken breit'],['Bizeps-Curls (KH)','Bizeps'],['Trizepsdrücken am Kabel','Trizeps']]),
+ lo:PT('unten','Unterkörper',[['Kniebeugen / Beinpresse','Oberschenkel vorne'],['Rumänisches Kreuzheben','Beinrückseite + Po'],['Ausfallschritte','Beine + Po'],['Beinbeuger','Oberschenkel hinten'],['Wadenheben','Waden']]),
+ brust:PT('brust','Brust',[['Bankdrücken','Brust'],['Schrägbankdrücken (KH)','obere Brust'],['Butterfly','Brust'],['Dips','untere Brust + Trizeps']]),
+ ruecken:PT('ruecken','Rücken',[['Latzug / Klimmzüge','Rücken breit'],['Rudern','Rücken Mitte'],['Rumänisches Kreuzheben','unterer Rücken'],['Face Pulls','hintere Schulter']]),
+ schultern:PT('schultern','Schultern',[['Schulterdrücken','Schultern vorne'],['Seitheben','Schultern seitlich'],['Reverse Flys','hintere Schulter'],['Shrugs','Nacken']]),
+ arme:PT('arme','Arme',[['Bizeps-Curls (KH)','Bizeps'],['Hammer Curls','Bizeps + Unterarme'],['Trizepsdrücken am Kabel','Trizeps'],['Überkopf-Trizepsdrücken','Trizeps']]),
+ cb:PT('brust-ruecken','Brust + Rücken',[['Bankdrücken','Brust'],['Latzug / Klimmzüge','Rücken breit'],['Schrägbankdrücken (KH)','obere Brust'],['Rudern','Rücken Mitte'],['Butterfly','Brust']]),
+ sa:PT('schulter-arme','Schultern + Arme',[['Schulterdrücken','Schultern'],['Seitheben','Schultern seitlich'],['Bizeps-Curls (KH)','Bizeps'],['Trizepsdrücken am Kabel','Trizeps'],['Hammer Curls','Bizeps + Unterarme']]),
+ s5a:PT('kraft-a','Kraft A (5×5)',[['Kniebeugen','5 × 5 schwer'],['Bankdrücken','5 × 5 schwer'],['Langhantelrudern','5 × 5 schwer']]),
+ s5b:PT('kraft-b','Kraft B (5×5)',[['Kniebeugen','5 × 5 schwer'],['Schulterdrücken stehend','5 × 5 schwer'],['Kreuzheben','1 × 5 schwer']]),
+ hBody:PT('home-ganz','Ganzkörper Zuhause',[['Kniebeugen','Beine'],['Liegestütz','Brust + Trizeps'],['Ausfallschritte','Beine + Po'],['Tisch-Rudern / Türrahmen-Rudern','Rücken'],['Plank','Rumpf'],['Glute Bridge','Po']]),
+ hPush:PT('home-push','Push Zuhause',[['Liegestütz','Brust'],['Pike Push-ups','Schultern'],['Dips am Stuhl','Trizeps'],['Enge Liegestütz','Trizeps']]),
+ hPull:PT('home-pull','Pull Zuhause',[['Klimmzüge / negative Klimmzüge','Rücken'],['Tisch-Rudern','Rücken Mitte'],['Superman','unterer Rücken'],['Hanging Knee Raises','Bauch']]),
+ hLegs:PT('home-beine','Beine Zuhause',[['Bulgarian Split Squats','Beine + Po'],['Kniebeugen mit Pause','Oberschenkel'],['Glute Bridge einbeinig','Po'],['Wadenheben einbeinig','Waden'],['Wall Sit','Oberschenkel']]),
+ kUp:PT('kh-oben','Oberkörper (Kurzhanteln)',[['KH-Bankdrücken (Boden)','Brust'],['KH-Rudern einarmig','Rücken'],['KH-Schulterdrücken','Schultern'],['Bizeps-Curls (KH)','Bizeps'],['KH-Trizeps über Kopf','Trizeps']]),
+ kLo:PT('kh-unten','Unterkörper (Kurzhanteln)',[['Goblet Squats','Beine'],['KH-Rumänisches Kreuzheben','Beinrückseite'],['KH-Ausfallschritte','Beine + Po'],['Wadenheben mit KH','Waden']]),
+ runE:PT('lauf-locker','Lockerer Lauf',[['Laufen locker','25–40 min, du kannst dabei reden']]),
+ runI:PT('lauf-intervall','Intervalle',[['Einlaufen','10 min'],['Intervalle','6 × 1 min schnell, 2 min locker'],['Auslaufen','5 min']]),
+ runL:PT('lauf-lang','Langer Lauf',[['Laufen ruhig','45–70 min']]),
+ hiit:PT('hiit','HIIT',[['Burpees','40 s an, 20 s Pause'],['Mountain Climbers','40 s / 20 s'],['Jump Squats','40 s / 20 s'],['High Knees','40 s / 20 s'],['4 Runden','ca. 20 min']]),
+ walk:PT('gehen','Gehen',[['Zügig gehen','45–60 min oder 10.000 Schritte']]),
+ bike:PT('rad','Rad / Crosstrainer',[['Rad oder Crosstrainer','30–45 min ruhig']]),
+ hyS:PT('hyrox-stationen','Hyrox-Stationen',[['SkiErg','1000 m'],['Schlitten schieben','4 × 25 m'],['Burpee Broad Jumps','40 m'],['Rudern','1000 m'],['Farmer Carry','4 × 50 m'],['Wall Balls','50 Wdh.']]),
+ hyR:PT('hyrox-lauf','Lauf + Stationen',[['Laufen','4 × 1 km'],['Nach jedem km','20 Wall Balls oder 15 Burpees']])};
+const PLANLIB=[
+ {id:'gk2',w:'gym',n:'Ganzkörper',s:'Jedes Mal alles. Ideal zum Starten.',d:[0,3],t:[PX.gA,PX.gB]},
+ {id:'gk3',w:'gym',n:'Ganzkörper',s:'Drei verschiedene Ganzkörper-Tage.',d:[0,2,4],t:[PX.gA,PX.gB,PX.gC]},
+ {id:'ppl3',w:'gym',n:'Push / Pull / Beine',s:'Klassiker. Drücken, Ziehen, Beine.',d:[0,2,4],t:[PX.push,PX.pull,PX.legs]},
+ {id:'s55',w:'gym',n:'Kraft 5×5',s:'Wenige schwere Grundübungen. Stärker werden.',d:[0,2,4],t:[PX.s5a,PX.s5b]},
+ {id:'arn3',w:'gym',n:'Arnold-Split',s:'Brust+Rücken, Schultern+Arme, Beine.',d:[0,2,4],t:[PX.cb,PX.sa,PX.legs]},
+ {id:'ul4',w:'gym',n:'Oberkörper / Unterkörper',s:'Jeder Muskel 2× pro Woche.',d:[0,1,3,4],t:[PX.up,PX.lo]},
+ {id:'cl4',w:'gym',n:'4er-Split',s:'Brust+Trizeps, Rücken+Bizeps, Beine, Schultern+Arme.',d:[0,1,3,4],t:SPLIT},
+ {id:'ppul5',w:'gym',n:'PPL + Ober/Unter',s:'Viel Volumen, gut für Muskelaufbau.',d:[0,1,2,4,5],t:[PX.push,PX.pull,PX.legs,PX.up,PX.lo]},
+ {id:'bro5',w:'gym',n:'Bro-Split',s:'Ein Muskel pro Tag, volle Power.',d:[0,1,2,3,4],t:[PX.brust,PX.ruecken,PX.legs,PX.schultern,PX.arme]},
+ {id:'ppl6',w:'gym',n:'Push / Pull / Beine 2×',s:'Für Fortgeschrittene, 6 Tage.',d:[0,1,2,3,4,5],t:[PX.push,PX.pull,PX.legs]},
+ {id:'hb3',w:'home',n:'Körpergewicht Ganzkörper',s:'Ohne Geräte, überall machbar.',d:[0,2,4],t:[PX.hBody]},
+ {id:'cal3',w:'home',n:'Calisthenics PPL',s:'Liegestütz, Klimmzüge, Beine. Stange hilft.',d:[0,2,4],t:[PX.hPush,PX.hPull,PX.hLegs]},
+ {id:'kh4',w:'home',n:'Kurzhantel Ober/Unter',s:'Mit ein paar Kurzhanteln daheim.',d:[0,1,3,4],t:[PX.kUp,PX.kLo]},
+ {id:'run3',w:'cardio',n:'Laufen',s:'Locker, Intervalle, lang. Ausdauer aufbauen.',d:[0,2,5],t:[PX.runE,PX.runI,PX.runL]},
+ {id:'rh4',w:'cardio',n:'Laufen + HIIT',s:'Fettverbrennung mit kurzen harten Einheiten.',d:[0,1,3,5],t:[PX.runE,PX.hiit,PX.runI,PX.runL]},
+ {id:'liss5',w:'cardio',n:'Gehen & Rad',s:'Ruhig, schont die Gelenke, gut zum Abnehmen.',d:[0,1,2,3,4],t:[PX.walk,PX.bike]},
+ {id:'mx4',w:'mix',n:'Kraft 2× + Cardio 2×',s:'Ganzkörper im Gym, dazwischen laufen.',d:[0,1,3,4],t:[PX.gA,PX.runE,PX.gB,PX.hiit]},
+ {id:'mx5',w:'mix',n:'PPL + 2× Laufen',s:'Muskeln aufbauen und fit bleiben.',d:[0,1,2,3,5],t:[PX.push,PX.runE,PX.pull,PX.legs,PX.runI]},
+ {id:'hyx4',w:'mix',n:'Hyrox-Vorbereitung',s:'Kraft, Laufen und Stationen.',d:[0,1,3,5],t:[PX.up,PX.hyR,PX.lo,PX.hyS]}];
+function buildPlan(id){const P=PLANLIB.find(x=>x.id===id);if(!P)return null;const split=[];P.t.forEach(s=>{if(!split.some(x=>x.id===s.id))split.push({id:s.id,n:s.n,ex:s.ex.map(e=>[e[0],e[1]])})});
+  const sc=Array(7).fill('');P.d.forEach((d,i)=>{sc[d]=P.t[i%P.t.length].id});return {split,sched:sc,days:P.d.slice(),planId:id}}
+const planCardHtml=P=>`<button type="button" data-v="${P.id}"><span>${esc(P.n)} <em class="pdays">${P.d.length}×</em></span><small>${esc(P.s)}</small></button>`;
 const ACT=[
  {v:1.2,t:'Kaum Bewegung',s:'Sitzen, kein Sport'},
  {v:1.375,t:'Leicht aktiv',s:'1–3× Sport pro Woche'},
@@ -1600,14 +1667,21 @@ function pushSummary(){
 }
 
 /* ---------- onboarding / calculator ---------- */
-const O={sex:'m',act:1.375,pace:0.75,goal:'lose',td:3};
+const O={sex:'m',act:1.375,pace:0.75,goal:'lose',where:'gym',plan:'ppl3'};
 const OGOALS=[{v:'lose',t:'Abnehmen',s:'Fett verlieren, Muskeln behalten'},{v:'gain',t:'Zunehmen',s:'Muskeln aufbauen mit leichtem Überschuss'},{v:'keep',t:'Gewicht halten',s:'Fit bleiben und stärker werden'}];
-const TD_INFO={2:'Ganzkörper A und B',3:'Push, Pull, Beine',4:'Oberkörper und Unterkörper im Wechsel',5:'Brust, Rücken, Beine, Schultern, Arme'};
+const PL_DEF={gym:'ppl3',home:'hb3',cardio:'run3',mix:'mx4'},PL_REC={lose:{gym:'gk3',home:'hb3',cardio:'rh4',mix:'mx4'},gain:{gym:'ppl3',home:'cal3',cardio:'run3',mix:'mx5'},keep:{gym:'ul4',home:'kh4',cardio:'run3',mix:'mx4'}};
+function renderPlanPick(wEl,pEl,st,onCh){
+  wEl.innerHTML=PL_WHERE.map(o=>`<button type="button" data-w="${o.v}" aria-pressed="${o.v===st.where}"><b>${esc(o.t)}</b><small>${esc(o.s)}</small></button>`).join('');
+  const rec=(PL_REC[st.goal]||{})[st.where];
+  pEl.innerHTML=PLANLIB.filter(P=>P.w===st.where).sort((a,b)=>a.d.length-b.d.length).map(P=>`<button type="button" data-v="${P.id}" aria-pressed="${P.id===st.plan}"><span class="pt"><span>${esc(P.n)}</span><em class="pdays">${P.d.length}× pro Woche</em></span><small>${esc(P.s)}</small>${P.id===rec?'<i class="prec">Passt zu deinem Ziel</i>':''}</button>`).join('');
+  wEl.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;st.where=b.dataset.w;st.plan=(PL_REC[st.goal]||{})[st.where]||PL_DEF[st.where];renderPlanPick(wEl,pEl,st,onCh);onCh&&onCh()};
+  pEl.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.plan=b.dataset.v;pEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));onCh&&onCh()};
+}
 const PACE_GAIN=[{v:0.25,t:'Lean Bulk',s:'+0,25 kg pro Woche · wenig Fett · empfohlen'},{v:0.5,t:'Schneller',s:'+0,5 kg pro Woche · mehr Fett dabei'}];
 function seg(el,key,list){
   if(list)el.innerHTML=list.map(o=>`<button type="button" data-v="${o.v}"><span>${o.t}</span><small>${o.s}</small></button>`).join('');
   const mark=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(O[key])));
-  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list&&key!=='goal'?Number(b.dataset.v):b.dataset.v;mark();calc()};mark();
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list&&key!=='goal'?Number(b.dataset.v):b.dataset.v;mark();if(key==='goal'&&!O.planTouched){O.plan=(PL_REC[O.goal]||{})[O.where]||O.plan;renderPlanPick($('oWhere'),$('oPlan'),O,()=>{O.planTouched=1})}calc()};mark();
 }
 function compute(){
   const G=O.goal,a=num($('oAge').value),h=num($('oHeight').value),w=num($('oWeight').value);let g=G==='keep'?w:num($('oGoal').value);
@@ -1637,7 +1711,7 @@ function calc(){
   if(!pl.some(x=>x.v===O.pace))O.pace=O.goal==='gain'?0.25:0.75;
   if($('oPace').dataset.g!==O.goal){$('oPace').dataset.g=O.goal;seg($('oPace'),'pace',pl)}
   $('oPaceW').hidden=O.goal==='keep';$('oGoalL').hidden=O.goal==='keep';$('oSug').hidden=O.goal==='keep';
-  $('oTdInfo').textContent=TD_INFO[O.td]||'';$('oNote').textContent=O.goal==='lose'?'Wenn das Gewicht 3 Wochen nicht sinkt, passen wir an.':O.goal==='gain'?'Wenn das Gewicht 3 Wochen nicht steigt, legen wir etwas drauf.':'Bleibt das Gewicht nicht im Bereich, passen wir an.';
+$('oNote').textContent=O.goal==='lose'?'Wenn das Gewicht 3 Wochen nicht sinkt, passen wir an.':O.goal==='gain'?'Wenn das Gewicht 3 Wochen nicht steigt, legen wir etwas drauf.':'Bleibt das Gewicht nicht im Bereich, passen wir an.';
   $('oPaceL').textContent=O.goal==='gain'?'Wie schnell willst du zunehmen?':'Wie schnell willst du abnehmen?';
   chips($('oSug'),sugg(num($('oWeight').value),num($('oHeight').value),O.goal),v=>{$('oGoal').value=v;calc()});
   const r=compute();$('oErr').textContent=r&&r.bad?r.bad:'';const ok=r&&!r.bad;$('oRes').hidden=!ok;$('oSave').disabled=!ok;if(!ok)return;
@@ -1651,8 +1725,8 @@ function openOnboard(cancel){
   const c=S.cfg;
   if(c){O.sex=c.sex||'m';O.act=c.act||1.375;O.goal=c.goal||'lose';O.pace=c.pace||(O.goal==='gain'?0.25:0.75);$('oAge').value=c.age||'';$('oHeight').value=c.height||'';const L=latestW();$('oWeight').value=L?L.kg:c.startW;$('oGoal').value=c.goalW}
   $('oRegion').innerHTML=regionOpts(PROF.region);$('oCity').value=PROF.city||'';
-  O.td=(c&&Array.isArray(c.days)&&c.days.length>=2&&c.days.length<=5)?c.days.length:3;
-  $('oPace').dataset.g='';seg($('oGoalT'),'goal',OGOALS);seg($('oTd'),'td');seg($('oSex'),'sex');seg($('oAct'),'act',ACT);
+  const op=c&&c.planId&&PLANLIB.find(x=>x.id===c.planId);O.plan=op?op.id:(PL_REC[O.goal]||PL_REC.lose).gym;O.where=op?op.w:'gym';O.planTouched=op?1:0;
+  $('oPace').dataset.g='';seg($('oGoalT'),'goal',OGOALS);renderPlanPick($('oWhere'),$('oPlan'),O,()=>{O.planTouched=1});seg($('oSex'),'sex');seg($('oAct'),'act',ACT);
   $('oCancel').hidden=!cancel;calc();show('onboard');scrollTo(0,0);
 }
 ['oAge','oHeight','oWeight','oGoal'].forEach(i=>$(i).addEventListener('input',calc));
@@ -1661,8 +1735,7 @@ $('oSave').onclick=async()=>{
   const r=compute();if(!r)return;$('oSave').disabled=true;
   const {clamped,lose,perWeek,...cfg}=r;
   const old=S.cfg||{};for(const k of ['habits','split','sched','days','accent','coach','favs','meals','shareFood'])if(old[k]!==undefined)cfg[k]=old[k];
-  const td=+O.td;if(!Array.isArray(old.sched)||!Array.isArray(old.days)||old.days.length!==td){const split=GEN[td].map(([id,nm,ex])=>({id,n:nm,ex:ex.map(x=>[x[0],x[1]])})),days=td===2?[0,3]:td===3?[0,2,4]:td===4?[0,1,3,4]:[0,1,2,3,4];
-    const sc=Array(7).fill('');days.forEach((d,i)=>{sc[d]=split[i%split.length].id});Object.assign(cfg,{split,days,sched:sc})}
+  if(old.planId)cfg.planId=old.planId;if(!Array.isArray(old.sched)||old.planId!==O.plan){const bp=buildPlan(O.plan);if(bp)Object.assign(cfg,bp)}
   await put('config','main',cfg);
   await saveProfile($('oRegion').value,$('oCity').value);
   if(!S.weights[today()])await put('weights',today(),{kg:r.startW});
@@ -2378,7 +2451,7 @@ async function planHtml(p){if(!p.visible)return '';let c=null;
   const used=pl.filter(s=>sc.includes(s.id));
   const list=used.map(s=>`<div class="pex"><b>${esc(s.n)}</b><small>${s.ex.map(e=>esc(Array.isArray(e)?e[0]:e)).join(' · ')}</small></div>`).join('');
   const todayS=pl.find(x=>x.id===sc[wt]);
-  return `<div class="card pplan"><div class="chead"><h3>Trainingsplan</h3><span class="note">${n}× pro Woche</span></div>
+  return `<div class="card pplan"><div class="chead"><h3>Trainingsplan</h3><span class="note">${n}× pro Woche</span></div>${(PLANLIB.find(x=>x.id===(c&&c.planId))||{}).n?`<p class="pname">${esc(PLANLIB.find(x=>x.id===c.planId).n)}</p>`:''}
     <p class="pnow">${todayS?'Heute: <b>'+esc(shortN(todayS.n))+'</b>':'Heute Ruhetag'}</p>
     <div class="pweek">${cells}</div>
     <details class="pdet"><summary>Übungen ansehen</summary>${list}</details>
@@ -2870,17 +2943,16 @@ function renderCoach(){const el=$('coachCard');if(!el||!S.cfg)return;const f=coa
   const [lo,hi]=repRange(),goal={lose:'Abnehmen',gain:'Muskelaufbau',keep:'Form halten'}[S.cfg.goal||'lose'];
   el.innerHTML=`<div class="wkh"><div><b>Coach · ${esc(s.n)}</b><small>Ziel ${goal}: ${lo}–${hi} Wiederholungen, ${f==='week'?'Tipps 1× pro Woche':'Tipps jedes Training'}</small></div><button type="button" class="lnk" data-coach>Einstellen</button></div>
    <ul class="clist">${tips.map(t=>`<li><b>${esc(t.n)}</b><span>${t.c.kg?esc(fmt(t.c.kg))+' kg × '+esc(t.c.r):esc(lo+'–'+hi)+' Wdh.'}</span></li>`).join('')}</ul>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-coach]')){$('cFreq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cf===coachFreq()));$('cGenMsg').textContent='';$('coachSheet').hidden=false}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-coach]')){$('cFreq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cf===coachFreq()));$('cGenMsg').textContent='';const c0=S.cfg||{},o0=c0.planId&&PLANLIB.find(x=>x.id===c0.planId);CP.goal=c0.goal||'lose';CP.where=o0?o0.w:'gym';CP.plan=o0?o0.id:(PL_REC[CP.goal]||PL_REC.lose).gym;renderPlanPick($('cWhere'),$('cPlan'),CP);$('coachSheet').hidden=false}});
+const CP={};
 $('cFreq').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;put('config','main',{...S.cfg,coach:b.dataset.cf});$('cFreq').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCoach()});
 const GEN={
  2:[['ganz-a','Ganzkörper A',[['Kniebeugen / Beinpresse','Beine'],['Bankdrücken','Brust'],['Rudern','Rücken'],['Schulterdrücken','Schultern'],['Bizeps-Curls (KH)','Bizeps']]],['ganz-b','Ganzkörper B',[['Rumänisches Kreuzheben','Beinrückseite + Po'],['Latzug / Klimmzüge','Rücken'],['Schrägbankdrücken (KH)','obere Brust'],['Seitheben','Schultern'],['Trizepsdrücken am Kabel','Trizeps']]]],
  3:[['push','Push (Brust, Schultern, Trizeps)',[['Bankdrücken','Brust'],['Schulterdrücken','Schultern'],['Schrägbankdrücken (KH)','obere Brust'],['Trizepsdrücken am Kabel','Trizeps']]],['pull','Pull (Rücken, Bizeps)',[['Latzug / Klimmzüge','Rücken'],['Rudern','Rücken Mitte'],['Face Pulls','hintere Schulter'],['Bizeps-Curls (KH)','Bizeps']]],['beine','Beine',[['Kniebeugen / Beinpresse','Oberschenkel vorne'],['Rumänisches Kreuzheben','Beinrückseite + Po'],['Beinbeuger','Oberschenkel hinten'],['Wadenheben','Waden']]]],
  4:SPLIT.map(s=>[s.id,s.n,s.ex]),
  5:[['brust','Brust',[['Bankdrücken','Brust'],['Schrägbankdrücken (KH)','obere Brust'],['Butterfly','Brust'],['Dips','untere Brust + Trizeps']]],['ruecken','Rücken',[['Latzug / Klimmzüge','Rücken breit'],['Rudern','Rücken Mitte'],['Rumänisches Kreuzheben','unterer Rücken'],['Face Pulls','hintere Schulter']]],['beine','Beine',[['Kniebeugen / Beinpresse','Oberschenkel vorne'],['Ausfallschritte','Beine + Po'],['Beinbeuger','Oberschenkel hinten'],['Wadenheben','Waden']]],['schultern','Schultern',[['Schulterdrücken','Schultern vorne'],['Seitheben','Schultern seitlich'],['Reverse Flys','hintere Schulter'],['Shrugs','Nacken']]],['arme','Arme',[['Bizeps-Curls (KH)','Bizeps'],['Hammer Curls','Bizeps + Unterarme'],['Trizepsdrücken am Kabel','Trizeps'],['Überkopf-Trizepsdrücken','Trizeps']]]]};
-$('cGen').addEventListener('click',async e=>{const b=e.target.closest('[data-gd]');if(!b)return;const n=+b.dataset.gd;
-  if(b.dataset.sure!=='1'){$('cGen').querySelectorAll('button').forEach(x=>{x.dataset.sure='';x.removeAttribute('aria-pressed')});b.dataset.sure='1';b.setAttribute('aria-pressed','true');$('cGenMsg').textContent=`Nochmal auf „${n} Tage“ tippen, dann wird dein Plan ersetzt.`;return}
-  const split=GEN[n].map(([id,nm,ex])=>({id,n:nm,ex:ex.map(x=>[x[0],x[1]])})),days=n===2?[0,3]:n===3?[0,2,4]:n===4?[0,1,3,4]:[0,1,2,3,4];
-  const sc=Array(7).fill('');days.forEach((d,i)=>{sc[d]=split[i%split.length].id});await put('config','main',{...S.cfg,split,days,sched:sc});if(!$('peSheet').hidden){peDraft=JSON.parse(JSON.stringify(split));peSched=sc.slice();renderPE()}$('coachSheet').hidden=true;woPick=null;renderTraining();renderTrainCard();toast(`Neuer ${n}-Tage-Plan erstellt`)});
+$('cApply').onclick=async()=>{const bp=buildPlan(CP.plan);if(!bp)return;const P=PLANLIB.find(x=>x.id===CP.plan);
+  await put('config','main',{...S.cfg,...bp});if(!$('peSheet').hidden){peDraft=JSON.parse(JSON.stringify(bp.split));peSched=bp.sched.slice();renderPE()}$('coachSheet').hidden=true;woPick=null;renderTraining();renderTrainCard();toast(`Neuer Plan: ${P.n}`)};
 /* ===== home tracker + guided workout ===== */
 let woPick=null;
 function todayPlan(){return plan().find(s=>s.id===sched()[wdOf(today())])||null}
