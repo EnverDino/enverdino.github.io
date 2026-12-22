@@ -514,6 +514,7 @@
 .wgrid button b{font-size:15px}.wgrid button small{color:var(--mut);font-size:12px;font-weight:400}
 .wgrid button[aria-pressed=true]{border-color:var(--hot)}
 .plist2 button{position:relative}.plist2 .pt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.plh{margin:12px 0 2px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:700}.plh:first-child{margin-top:4px}
 .pdays{font-style:normal;font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
 .prec{display:inline-block;margin-top:6px;font-style:normal;font-size:11px;font-weight:700;color:var(--hot);text-transform:uppercase;letter-spacing:.05em}
 .pplan .pname{margin:-6px 0 6px;font-weight:700}
@@ -629,6 +630,7 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
     <div class="form">
       <div class="full"><label>Was ist dein Ziel?</label><div class="opts" id="oGoalT"></div></div>
       <div class="full"><label>Wo trainierst du?</label><div class="wgrid" id="oWhere"></div></div>
+      <div class="full"><label>Wie oft pro Woche?</label><div class="seg" id="oFreq"></div></div>
       <div class="full"><label>Was willst du trainieren?</label><div class="opts plist2" id="oPlan"></div></div>
       <div class="full"><label>Geschlecht</label><div class="seg" id="oSex"><button type="button" data-v="m">Männlich</button><button type="button" data-v="f">Weiblich</button></div></div>
       <label>Alter<input id="oAge" type="number" inputmode="numeric" min="14" max="90" placeholder="19"></label>
@@ -701,6 +703,7 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .dot.t{outline:2px solid var(--ink);outline-offset:1px}
 @media(max-width:480px){.checks{grid-template-columns:minmax(0,1fr)}}
 .ovl{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#ppSheet{z-index:27}
 .ovl[hidden]{display:none}
 textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
 .composer{display:grid;gap:8px}
@@ -955,7 +958,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <h3 class="h3s" style="margin-top:20px">Deine Trainings</h3>
     <div id="peList"></div>
     <button type="button" class="btn ghost" id="peAddT" style="width:100%;min-height:46px">+ Neues Training</button>
-    <div class="pe-more"><button type="button" class="lnk" data-coach>Coach & fertige Pläne</button></div>
+    <div class="pe-more"><button type="button" class="lnk" data-pp>Fertigen Plan wählen</button></div>
     <div class="pe-save"><button type="button" class="btn hot" id="peSave2">Speichern</button></div>
   </div>
 </div>
@@ -968,13 +971,20 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
   <div class="sheet"><div class="chead"><h3>Trainingstage</h3><button type="button" class="lnk" data-close>Fertig</button></div>
     <p class="note" style="margin:0 0 10px">An welchen Tagen willst du normalerweise trainieren?</p><div class="dpick" id="dPick"></div></div>
 </div>
+<div id="ppSheet" class="ovl" hidden>
+  <div class="sheet"><div class="chead"><h3>Trainingsplan</h3><button type="button" class="lnk" data-close>Schließen</button></div>
+    <p class="note" style="margin:0 0 12px">Dein Verlauf bleibt, nur der Wochenplan wird ersetzt.</p>
+    <h3 class="h3s">Wo trainierst du?</h3><div class="wgrid" id="cWhere"></div>
+    <h3 class="h3s" style="margin-top:16px">Wie oft pro Woche?</h3><div class="seg" id="cFreq2"></div>
+    <h3 class="h3s" style="margin-top:16px">Was willst du trainieren?</h3><div class="opts plist2" id="cPlan"></div>
+    <button type="button" class="btn hot" id="cApply" style="width:100%;margin-top:14px;position:sticky;bottom:0">Diesen Plan nehmen</button>
+  </div>
+</div>
 <div id="coachSheet" class="ovl" hidden>
   <div class="sheet"><div class="chead"><h3>Dein Coach</h3><button type="button" class="lnk" data-close>Schließen</button></div>
     <p class="note" style="margin:0 0 12px">Der Coach schaut auf deine letzten Trainings und dein Ziel und schlägt Gewicht und Wiederholungen vor.</p>
     <h3 class="h3s">Wie oft Tipps?</h3><div class="seg" id="cFreq"><button type="button" data-cf="every">Jedes Training</button><button type="button" data-cf="week">1× pro Woche</button><button type="button" data-cf="off">Aus</button></div>
-    <h3 class="h3s" style="margin-top:18px">Anderen Plan wählen</h3><p class="note" style="margin:0 0 8px">Ersetzt deinen aktuellen Plan. Dein Verlauf bleibt.</p>
-    <div class="wgrid" id="cWhere"></div><div class="opts plist2" id="cPlan" style="margin-top:10px"></div>
-    <button type="button" class="btn hot" id="cApply" style="width:100%;margin-top:12px">Diesen Plan nehmen</button>
+    <button type="button" class="btn ghost" data-pp style="width:100%;margin-top:18px">Anderen Trainingsplan wählen</button>
     <p class="err" id="cGenMsg"></p></div>
 </div>
 <div id="planSheet" class="ovl" hidden>
@@ -1580,7 +1590,9 @@ const PLANLIB=[
  {id:'mx4',w:'mix',n:'Kraft 2× + Cardio 2×',s:'Ganzkörper im Gym, dazwischen laufen.',d:[0,1,3,4],t:[PX.gA,PX.runE,PX.gB,PX.hiit]},
  {id:'mx5',w:'mix',n:'PPL + 2× Laufen',s:'Muskeln aufbauen und fit bleiben.',d:[0,1,2,3,5],t:[PX.push,PX.runE,PX.pull,PX.legs,PX.runI]},
  {id:'hyx4',w:'mix',n:'Hyrox-Vorbereitung',s:'Kraft, Laufen und Stationen.',d:[0,1,3,5],t:[PX.up,PX.hyR,PX.lo,PX.hyS]}];
-function buildPlan(id){const P=PLANLIB.find(x=>x.id===id);if(!P)return null;const split=[];P.t.forEach(s=>{if(!split.some(x=>x.id===s.id))split.push({id:s.id,n:s.n,ex:s.ex.map(e=>[e[0],e[1]])})});
+const DPAT={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]};
+const uniqT=P=>[...new Set(P.t.map(s=>s.id))].length;
+function buildPlan(id,n){const P0=PLANLIB.find(x=>x.id===id);if(!P0)return null;const P=Object.assign({},P0,{d:n&&DPAT[n]&&n!==P0.d.length?DPAT[n]:P0.d});const split=[];P.t.forEach(s=>{if(!split.some(x=>x.id===s.id))split.push({id:s.id,n:s.n,ex:s.ex.map(e=>[e[0],e[1]])})});
   const sc=Array(7).fill('');P.d.forEach((d,i)=>{sc[d]=P.t[i%P.t.length].id});return {split,sched:sc,days:P.d.slice(),planId:id}}
 const planCardHtml=P=>`<button type="button" data-v="${P.id}"><span>${esc(P.n)} <em class="pdays">${P.d.length}×</em></span><small>${esc(P.s)}</small></button>`;
 const ACT=[
@@ -1670,18 +1682,28 @@ function pushSummary(){
 const O={sex:'m',act:1.375,pace:0.75,goal:'lose',where:'gym',plan:'ppl3'};
 const OGOALS=[{v:'lose',t:'Abnehmen',s:'Fett verlieren, Muskeln behalten'},{v:'gain',t:'Zunehmen',s:'Muskeln aufbauen mit leichtem Überschuss'},{v:'keep',t:'Gewicht halten',s:'Fit bleiben und stärker werden'}];
 const PL_DEF={gym:'ppl3',home:'hb3',cardio:'run3',mix:'mx4'},PL_REC={lose:{gym:'gk3',home:'hb3',cardio:'rh4',mix:'mx4'},gain:{gym:'ppl3',home:'cal3',cardio:'run3',mix:'mx5'},keep:{gym:'ul4',home:'kh4',cardio:'run3',mix:'mx4'}};
-function renderPlanPick(wEl,pEl,st,onCh){
+function recPlan(goal,where,n){const pref=(PL_REC[goal]||PL_REC.lose)[where],P=PLANLIB.find(x=>x.id===pref);
+  if(P&&(!n||P.d.length===n))return pref;const ex=PLANLIB.filter(x=>x.w===where&&x.d.length===n);return ex.length?ex[0].id:pref}
+function renderPlanPick(wEl,fEl,pEl,st,onCh){
+  if(!st.n)st.n=(PLANLIB.find(x=>x.id===st.plan)||{d:[0,2,4]}).d.length;
   wEl.innerHTML=PL_WHERE.map(o=>`<button type="button" data-w="${o.v}" aria-pressed="${o.v===st.where}"><b>${esc(o.t)}</b><small>${esc(o.s)}</small></button>`).join('');
-  const rec=(PL_REC[st.goal]||{})[st.where];
-  pEl.innerHTML=PLANLIB.filter(P=>P.w===st.where).sort((a,b)=>a.d.length-b.d.length).map(P=>`<button type="button" data-v="${P.id}" aria-pressed="${P.id===st.plan}"><span class="pt"><span>${esc(P.n)}</span><em class="pdays">${P.d.length}× pro Woche</em></span><small>${esc(P.s)}</small>${P.id===rec?'<i class="prec">Passt zu deinem Ziel</i>':''}</button>`).join('');
-  wEl.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;st.where=b.dataset.w;st.plan=(PL_REC[st.goal]||{})[st.where]||PL_DEF[st.where];renderPlanPick(wEl,pEl,st,onCh);onCh&&onCh()};
+  fEl.innerHTML=[2,3,4,5,6].map(k=>`<button type="button" data-f="${k}" aria-pressed="${k===st.n}">${k}×</button>`).join('');
+  const rec=recPlan(st.goal,st.where,st.n),L=PLANLIB.filter(P=>P.w===st.where);
+  const exact=L.filter(P=>P.d.length===st.n),also=L.filter(P=>P.d.length!==st.n&&uniqT(P)<=st.n).sort((a,b)=>Math.abs(a.d.length-st.n)-Math.abs(b.d.length-st.n));
+  if(!exact.concat(also).some(P=>P.id===st.plan))st.plan=exact.length?(exact.find(P=>P.id===rec)||exact[0]).id:(also[0]||L[0]).id;
+  const card=(P,adapt)=>`<button type="button" data-v="${P.id}" aria-pressed="${P.id===st.plan}"><span class="pt"><span>${esc(P.n)}</span><em class="pdays">${adapt?'angepasst auf '+st.n+'×':st.n+'× pro Woche'}</em></span><small>${esc(P.s)}</small>${P.id===rec?'<i class="prec">Vorschlag für dich</i>':''}</button>`;
+  pEl.innerHTML=(exact.length?`<p class="plh">Passt genau</p>`+exact.sort((a,b)=>(b.id===rec)-(a.id===rec)).map(P=>card(P,false)).join(''):'')+(also.length?`<p class="plh">Geht auch</p>`+also.map(P=>card(P,true)).join(''):'')||'<p class="note">Für diese Anzahl gibt es hier keinen Plan.</p>';
+  const re=()=>{renderPlanPick(wEl,fEl,pEl,st,onCh);onCh&&onCh()};
+  wEl.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;st.where=b.dataset.w;st.plan=recPlan(st.goal,st.where,st.n);re()};
+  fEl.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;st.n=+b.dataset.f;st.plan=recPlan(st.goal,st.where,st.n);re()};
   pEl.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.plan=b.dataset.v;pEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));onCh&&onCh()};
 }
+
 const PACE_GAIN=[{v:0.25,t:'Lean Bulk',s:'+0,25 kg pro Woche · wenig Fett · empfohlen'},{v:0.5,t:'Schneller',s:'+0,5 kg pro Woche · mehr Fett dabei'}];
 function seg(el,key,list){
   if(list)el.innerHTML=list.map(o=>`<button type="button" data-v="${o.v}"><span>${o.t}</span><small>${o.s}</small></button>`).join('');
   const mark=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(O[key])));
-  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list&&key!=='goal'?Number(b.dataset.v):b.dataset.v;mark();if(key==='goal'&&!O.planTouched){O.plan=(PL_REC[O.goal]||{})[O.where]||O.plan;renderPlanPick($('oWhere'),$('oPlan'),O,()=>{O.planTouched=1})}calc()};mark();
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[key]=list&&key!=='goal'?Number(b.dataset.v):b.dataset.v;mark();if(key==='goal'&&!O.planTouched){O.plan=recPlan(O.goal,O.where,O.n);renderPlanPick($('oWhere'),$('oFreq'),$('oPlan'),O,()=>{O.planTouched=1})}calc()};mark();
 }
 function compute(){
   const G=O.goal,a=num($('oAge').value),h=num($('oHeight').value),w=num($('oWeight').value);let g=G==='keep'?w:num($('oGoal').value);
@@ -1725,8 +1747,8 @@ function openOnboard(cancel){
   const c=S.cfg;
   if(c){O.sex=c.sex||'m';O.act=c.act||1.375;O.goal=c.goal||'lose';O.pace=c.pace||(O.goal==='gain'?0.25:0.75);$('oAge').value=c.age||'';$('oHeight').value=c.height||'';const L=latestW();$('oWeight').value=L?L.kg:c.startW;$('oGoal').value=c.goalW}
   $('oRegion').innerHTML=regionOpts(PROF.region);$('oCity').value=PROF.city||'';
-  const op=c&&c.planId&&PLANLIB.find(x=>x.id===c.planId);O.plan=op?op.id:(PL_REC[O.goal]||PL_REC.lose).gym;O.where=op?op.w:'gym';O.planTouched=op?1:0;
-  $('oPace').dataset.g='';seg($('oGoalT'),'goal',OGOALS);renderPlanPick($('oWhere'),$('oPlan'),O,()=>{O.planTouched=1});seg($('oSex'),'sex');seg($('oAct'),'act',ACT);
+  const op=c&&c.planId&&PLANLIB.find(x=>x.id===c.planId);O.where=op?op.w:'gym';O.n=c&&Array.isArray(c.days)&&c.days.length>=2&&c.days.length<=6?c.days.length:3;O.plan=op?op.id:recPlan(O.goal,O.where,O.n);O.planTouched=op?1:0;
+  $('oPace').dataset.g='';seg($('oGoalT'),'goal',OGOALS);renderPlanPick($('oWhere'),$('oFreq'),$('oPlan'),O,()=>{O.planTouched=1});seg($('oSex'),'sex');seg($('oAct'),'act',ACT);
   $('oCancel').hidden=!cancel;calc();show('onboard');scrollTo(0,0);
 }
 ['oAge','oHeight','oWeight','oGoal'].forEach(i=>$(i).addEventListener('input',calc));
@@ -1735,7 +1757,7 @@ $('oSave').onclick=async()=>{
   const r=compute();if(!r)return;$('oSave').disabled=true;
   const {clamped,lose,perWeek,...cfg}=r;
   const old=S.cfg||{};for(const k of ['habits','split','sched','days','accent','coach','favs','meals','shareFood'])if(old[k]!==undefined)cfg[k]=old[k];
-  if(old.planId)cfg.planId=old.planId;if(!Array.isArray(old.sched)||old.planId!==O.plan){const bp=buildPlan(O.plan);if(bp)Object.assign(cfg,bp)}
+  if(old.planId)cfg.planId=old.planId;if(!Array.isArray(old.sched)||old.planId!==O.plan||(old.days||[]).length!==O.n){const bp=buildPlan(O.plan,O.n);if(bp)Object.assign(cfg,bp)}
   await put('config','main',cfg);
   await saveProfile($('oRegion').value,$('oCity').value);
   if(!S.weights[today()])await put('weights',today(),{kg:r.startW});
@@ -2920,7 +2942,7 @@ function weekStatus(){const ws=weekStart(),done=Object.values(S.workouts||{}).fi
     next:(()=>{for(let k=1;k<=7;k++){const i=(wdT+k)%7;if(td.includes(i))return WD[i]}return null})()}}
 function renderWeek(){const el=$('weekCard');if(!el||!S.cfg)return;const sc=sched(),ws=weekStart(),wdT=wdOf(today());
   const doneBy={};Object.values(S.workouts||{}).forEach(w=>{if(w.date>=ws&&w.date<=addDays(ws,6))doneBy[wdOf(w.date)]=w});
-  el.innerHTML=`<div class="wkh"><div><b>Deine Woche</b></div></div><ul class="wlist2">${WD.map((n,i)=>{const s=plan().find(x=>x.id===sc[i]),d=doneBy[i],past=i<wdT;
+  const cp=PLANLIB.find(x=>x.id===S.cfg.planId);el.innerHTML=`<div class="wkh"><div><b>Deine Woche</b><small>${cp?esc(cp.n)+' · ':''}${sc.filter(Boolean).length}× pro Woche</small></div><button type="button" class="lnk" data-pp>Plan ändern</button></div><ul class="wlist2">${WD.map((n,i)=>{const s=plan().find(x=>x.id===sc[i]),d=doneBy[i],past=i<wdT;
     return `<li class="${i===wdT?'td ':''}${d?'dn ':''}${!s&&!d?'rest ':''}${s&&past&&!d?'miss':''}"><span class="wln">${n}</span><span class="wlt">${d?esc(d.n||'Training'):s?esc(s.n):'Ruhetag'}</span><span class="wls">${d?'<svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg>':i===wdT?'heute':s&&past?'verpasst':''}</span></li>`}).join('')}</ul>`}
 function renderDPick(){const td=trainDays();$('dPick').innerHTML=WD.map((n,i)=>`<button type="button" data-wd="${i}" aria-pressed="${td.includes(i)}">${n}</button>`).join('')}
 $('dPick').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;const i=+b.dataset.wd;let d=trainDays().slice();d=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();if(!d.length)return;
@@ -2943,16 +2965,19 @@ function renderCoach(){const el=$('coachCard');if(!el||!S.cfg)return;const f=coa
   const [lo,hi]=repRange(),goal={lose:'Abnehmen',gain:'Muskelaufbau',keep:'Form halten'}[S.cfg.goal||'lose'];
   el.innerHTML=`<div class="wkh"><div><b>Coach · ${esc(s.n)}</b><small>Ziel ${goal}: ${lo}–${hi} Wiederholungen, ${f==='week'?'Tipps 1× pro Woche':'Tipps jedes Training'}</small></div><button type="button" class="lnk" data-coach>Einstellen</button></div>
    <ul class="clist">${tips.map(t=>`<li><b>${esc(t.n)}</b><span>${t.c.kg?esc(fmt(t.c.kg))+' kg × '+esc(t.c.r):esc(lo+'–'+hi)+' Wdh.'}</span></li>`).join('')}</ul>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-coach]')){$('cFreq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cf===coachFreq()));$('cGenMsg').textContent='';const c0=S.cfg||{},o0=c0.planId&&PLANLIB.find(x=>x.id===c0.planId);CP.goal=c0.goal||'lose';CP.where=o0?o0.w:'gym';CP.plan=o0?o0.id:(PL_REC[CP.goal]||PL_REC.lose).gym;renderPlanPick($('cWhere'),$('cPlan'),CP);$('coachSheet').hidden=false}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-coach]')){$('cFreq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cf===coachFreq()));$('cGenMsg').textContent='';$('coachSheet').hidden=false}});
 const CP={};
+function openPP(){const c0=S.cfg||{},o0=c0.planId&&PLANLIB.find(x=>x.id===c0.planId);CP.goal=c0.goal||'lose';CP.where=o0?o0.w:'gym';CP.n=trainDays().length>=2&&trainDays().length<=6?trainDays().length:3;CP.plan=o0?o0.id:recPlan(CP.goal,CP.where,CP.n);
+  renderPlanPick($('cWhere'),$('cFreq2'),$('cPlan'),CP);$('coachSheet').hidden=true;$('ppSheet').hidden=false;$('ppSheet').querySelector('.sheet').scrollTop=0}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pp]'))openPP()});
 $('cFreq').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;put('config','main',{...S.cfg,coach:b.dataset.cf});$('cFreq').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCoach()});
 const GEN={
  2:[['ganz-a','Ganzkörper A',[['Kniebeugen / Beinpresse','Beine'],['Bankdrücken','Brust'],['Rudern','Rücken'],['Schulterdrücken','Schultern'],['Bizeps-Curls (KH)','Bizeps']]],['ganz-b','Ganzkörper B',[['Rumänisches Kreuzheben','Beinrückseite + Po'],['Latzug / Klimmzüge','Rücken'],['Schrägbankdrücken (KH)','obere Brust'],['Seitheben','Schultern'],['Trizepsdrücken am Kabel','Trizeps']]]],
  3:[['push','Push (Brust, Schultern, Trizeps)',[['Bankdrücken','Brust'],['Schulterdrücken','Schultern'],['Schrägbankdrücken (KH)','obere Brust'],['Trizepsdrücken am Kabel','Trizeps']]],['pull','Pull (Rücken, Bizeps)',[['Latzug / Klimmzüge','Rücken'],['Rudern','Rücken Mitte'],['Face Pulls','hintere Schulter'],['Bizeps-Curls (KH)','Bizeps']]],['beine','Beine',[['Kniebeugen / Beinpresse','Oberschenkel vorne'],['Rumänisches Kreuzheben','Beinrückseite + Po'],['Beinbeuger','Oberschenkel hinten'],['Wadenheben','Waden']]]],
  4:SPLIT.map(s=>[s.id,s.n,s.ex]),
  5:[['brust','Brust',[['Bankdrücken','Brust'],['Schrägbankdrücken (KH)','obere Brust'],['Butterfly','Brust'],['Dips','untere Brust + Trizeps']]],['ruecken','Rücken',[['Latzug / Klimmzüge','Rücken breit'],['Rudern','Rücken Mitte'],['Rumänisches Kreuzheben','unterer Rücken'],['Face Pulls','hintere Schulter']]],['beine','Beine',[['Kniebeugen / Beinpresse','Oberschenkel vorne'],['Ausfallschritte','Beine + Po'],['Beinbeuger','Oberschenkel hinten'],['Wadenheben','Waden']]],['schultern','Schultern',[['Schulterdrücken','Schultern vorne'],['Seitheben','Schultern seitlich'],['Reverse Flys','hintere Schulter'],['Shrugs','Nacken']]],['arme','Arme',[['Bizeps-Curls (KH)','Bizeps'],['Hammer Curls','Bizeps + Unterarme'],['Trizepsdrücken am Kabel','Trizeps'],['Überkopf-Trizepsdrücken','Trizeps']]]]};
-$('cApply').onclick=async()=>{const bp=buildPlan(CP.plan);if(!bp)return;const P=PLANLIB.find(x=>x.id===CP.plan);
-  await put('config','main',{...S.cfg,...bp});if(!$('peSheet').hidden){peDraft=JSON.parse(JSON.stringify(bp.split));peSched=bp.sched.slice();renderPE()}$('coachSheet').hidden=true;woPick=null;renderTraining();renderTrainCard();toast(`Neuer Plan: ${P.n}`)};
+$('cApply').onclick=async()=>{const bp=buildPlan(CP.plan,CP.n);if(!bp)return;const P=PLANLIB.find(x=>x.id===CP.plan);
+  await put('config','main',{...S.cfg,...bp});if(!$('peSheet').hidden){peDraft=JSON.parse(JSON.stringify(bp.split));peSched=bp.sched.slice();renderPE()}$('ppSheet').hidden=true;woPick=null;renderTraining();renderTrainCard();try{renderHero()}catch(_){}toast(`Neuer Plan: ${P.n} · ${CP.n}× pro Woche`)};
 /* ===== home tracker + guided workout ===== */
 let woPick=null;
 function todayPlan(){return plan().find(s=>s.id===sched()[wdOf(today())])||null}
