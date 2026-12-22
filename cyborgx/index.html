@@ -1001,6 +1001,12 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <button type="button" class="btn hot" id="whSave" style="width:100%;min-height:50px;margin-top:12px">Speichern</button>
     <button type="button" class="btn ghost" id="whDel" style="width:100%;min-height:46px;margin-top:8px;color:var(--bad)">Training löschen</button></div>
 </div>
+<div id="flSheet" class="ovl" hidden><div class="sheet">
+  <div class="flh"><button type="button" class="obk" data-close aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="flUser"></b><span></span></div>
+  <div class="fltabs"><button type="button" data-flt="followers">Follower</button><button type="button" data-flt="following">Folgt</button></div>
+  <label class="srch flq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="flQ" type="search" placeholder="Suchen" autocomplete="off"></label>
+  <div id="flList"></div>
+</div></div>
 <div id="actSheet" class="ovl" hidden><div class="sheet tall"><div class="chead"><h3>Benachrichtigungen</h3><button type="button" class="lnk" data-close>Schließen</button></div><div id="actList"></div></div></div>
 <div id="chSheet" class="ovl" hidden><div class="sheet"><div class="chead"><h3>Welches Training?</h3><button type="button" class="lnk" data-close>Abbrechen</button></div><div class="plist" id="chList"></div></div></div>
 <div id="peSheet" class="ovl" hidden>
@@ -2533,7 +2539,7 @@ async function profileHtml(p){
     if(g&&g.delta!=null&&p.goal!=='keep'&&Math.abs(Number(g.delta))>=0.1){const up=Number(g.delta)>0;fit+=`<span>${up?'<svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>'}<b>${up?'+':'−'}${esc(fmt(Math.abs(g.delta)))} kg</b> · ${Math.round((g.pct||0)*100)} % zum Ziel</span>`}}
   const btns=p.is_me?`<button class="btn ghost" id="editMe" style="background:var(--card)">Profil bearbeiten</button><button class="btn ghost" data-goto="settings" style="flex:0;min-width:56px" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div><div class="ubtns" style="margin-top:-8px"><button class="btn ghost" data-goto="gewicht"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gewicht</button><button class="btn ghost" data-goto="training"><svg class="i" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>`:
     `<button class="btn ${p.i_follow||p.requested?'ghost':'hot'}" data-follow="${esc(p.username)}">${p.i_follow?'Entfolgen':p.requested?'Angefragt':(p.is_private?'Anfrage senden':(p.follows_me?'Zurückfolgen':'Folgen'))}</button><button class="btn ghost" style="background:var(--card)" data-dm="${esc(p.username)}">Nachricht</button><button class="btn ghost" style="background:var(--card);flex:0;min-width:56px" data-umore="${esc(p.user_id)}" aria-label="Mehr">⋯</button>`;
-  return `<div class="uhead">${avHtml(p.username,p.avatar_path,'big')}<div class="ustats"><div><b>${esc(p.posts)}</b><small>Posts</small></div><div><b>${esc(p.followers)}</b><small>Follower</small></div><div><b>${esc(p.following)}</b><small>Folgt</small></div></div></div>
+  return `<div class="uhead">${avHtml(p.username,p.avatar_path,'big')}<div class="ustats"><div><b>${esc(p.posts)}</b><small>Posts</small></div><button type="button" class="ustb" ${p.is_me||p.visible?`data-fl="followers" data-fu="${esc(p.username)}"`:'disabled'}><b>${esc(p.followers)}</b><small>Follower</small></button><button type="button" class="ustb" ${p.is_me||p.visible?`data-fl="following" data-fu="${esc(p.username)}"`:'disabled'}><b>${esc(p.following)}</b><small>Folgt</small></button></div></div>
   <p class="uname">${esc(p.display_name||p.username)}${p.is_private?' '+`<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`:''}<small>${esc(p.username)}${p.city?' · '+esc(p.city):''}${p.teammate&&!p.is_me?' · in deinem Team':''}</small></p>${p.bio?`<p class="ubio">${linkify(p.bio)}</p>`:''}
   ${p.visible?`<div class="ufit">${fit}</div>`:''}<div class="ubtns">${btns}</div><div class="pmenu" id="umenu" hidden></div>`;
 }
@@ -3040,6 +3046,27 @@ async function runDisc(){const q=$('discQ').value.trim();$('discX').hidden=!q;
   if(U.length)html+='<div class="dlab">Leute</div>'+U.map(x=>`<div class="urow">${avHtml(x.username,x.avatar_path)}<span class="who" data-user="${esc(x.username)}"><b>${esc(x.display_name||x.username)}</b><small>${esc(x.username)}${x.city?' · '+esc(x.city):''}</small></span>${x.is_me?'':`<button class="btn sm ${x.i_follow||x.requested?'ghost':'hot'}" data-follow="${esc(x.username)}">${x.i_follow?'Folgst du':x.requested?'Angefragt':(x.is_private?'Anfragen':'Folgen')}</button>`}</div>`).join('');
   if(T.length)html+='<div class="dlab">Teams</div>'+T.map(teamCardHtml).join('');
   $('discRes').innerHTML=html||'<p class="note">Niemanden gefunden.</p>';hydrate($('discRes'));}
+
+let FL={u:'',k:'followers',n:0,t:null,cnt:{}};
+async function loadFL(){const n=++FL.n;$('flList').innerHTML='<p class="note" style="padding:16px 0">Lädt …</p>';
+  const {data,error}=await sb.rpc('follow_list',{p_username:FL.u,p_kind:FL.k,p_q:$('flQ').value.trim()});if(n!==FL.n)return;
+  const L=data||[],mine=FL.u===uname;
+  document.querySelectorAll('[data-flt]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.flt===FL.k);b.textContent=(FL.cnt[b.dataset.flt]!=null?FL.cnt[b.dataset.flt]+' ':'')+(b.dataset.flt==='followers'?'Follower':'Folgt')});
+  if(error||!L.length){$('flList').innerHTML=`<p class="note" style="padding:24px 0;text-align:center">${$('flQ').value.trim()?'Niemand gefunden.':FL.k==='followers'?'Noch keine Follower.':'Folgt noch niemandem.'}</p>`;return}
+  $('flList').innerHTML=L.map(x=>{let btn='';
+    if(!x.is_me){if(mine&&FL.k==='followers')btn=`${!x.i_follow&&!x.requested?`<button type="button" class="lnk flfb" data-flf="${esc(x.username)}">Folgen</button>`:''}<button type="button" class="btn sm ghost" data-flrm="${esc(x.username)}">Entfernen</button>`;
+      else btn=`<button type="button" class="btn sm ${x.i_follow||x.requested?'ghost':'hot'}" data-flf="${esc(x.username)}">${x.i_follow?'Gefolgt':x.requested?'Angefragt':(x.follows_me?'Zurückfolgen':x.is_private?'Anfragen':'Folgen')}</button>`}
+    return `<div class="flrow">${avHtml(x.username,x.avatar_path)}<span class="who" data-user="${esc(x.username)}"><b>${esc(x.username)}</b><small>${esc(x.display_name||'')}${x.display_name&&x.city?' · ':''}${esc(x.city||'')}</small></span>${btn}</div>`}).join('');hydrate($('flList'))}
+function openFL(u,k){const st=document.querySelector(`[data-fl="followers"][data-fu="${CSS.escape(u)}"]`),sf=document.querySelector(`[data-fl="following"][data-fu="${CSS.escape(u)}"]`);
+  FL.cnt={followers:st?st.querySelector('b').textContent:null,following:sf?sf.querySelector('b').textContent:null};
+  FL.u=u;FL.k=k;$('flUser').textContent=u;$('flQ').value='';$('flSheet').hidden=false;loadFL()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(b&&!b.disabled)openFL(b.dataset.fu,b.dataset.fl)});
+$('flSheet').addEventListener('click',async e=>{const t=e.target.closest('[data-flt]');if(t){FL.k=t.dataset.flt;loadFL();return}
+  const f=e.target.closest('[data-flf]');if(f){e.stopPropagation();f.disabled=true;await sb.rpc('follow_action',{p_username:f.dataset.flf});loadFL();return}
+  const r=e.target.closest('[data-flrm]');if(r){e.stopPropagation();if(r.dataset.sure!=='1'){r.dataset.sure='1';r.textContent='Sicher?';return}r.disabled=true;await sb.rpc('remove_follower',{p_username:r.dataset.flrm});
+    if(FL.cnt.followers!=null)FL.cnt.followers=Math.max(0,+FL.cnt.followers-1);loadFL();return}
+  if(e.target.closest('[data-user]'))$('flSheet').hidden=true});
+$('flQ').addEventListener('input',()=>{clearTimeout(FL.t);FL.t=setTimeout(loadFL,220)});
 $('discQ').addEventListener('input',()=>{clearTimeout(discT);discT=setTimeout(runDisc,250)});
 $('discX').onclick=()=>{$('discQ').value='';runDisc();$('discQ').focus()};
 $('discRes').addEventListener('click',async e=>{const f=e.target.closest('[data-follow]');if(f){e.stopPropagation();f.disabled=true;await sb.rpc('follow_action',{p_username:f.dataset.follow});runDisc();return}
@@ -3389,6 +3416,19 @@ body{background:var(--bg)}
 #actSheet .sheet{max-width:none!important;max-height:none!important;height:100dvh;border-radius:0!important;border:0!important;background:var(--bg)!important;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))!important;overflow-y:auto}
 #actSheet .chead{position:sticky;top:-12px;background:var(--bg);padding:8px 0 10px;z-index:2;margin-bottom:4px}
 #actSheet .chead h3{font-size:clamp(24px,7vw,32px)}
+#flSheet{z-index:28;background:var(--bg)}
+#flSheet .sheet{max-width:none!important;max-height:none!important;height:100dvh;border-radius:0!important;border:0!important;background:var(--bg)!important;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))!important;overflow-y:auto}
+.flh{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;text-align:center}.flh b{font-size:17px;font-weight:800}
+.fltabs{display:grid;grid-template-columns:1fr 1fr;margin:10px -16px 12px;border-bottom:1px solid var(--line)}
+.fltabs button{background:none;color:var(--mut);font-weight:700;font-size:15px;padding:12px 0;border-radius:0;border-bottom:2px solid transparent;min-height:0}
+.fltabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--hot)}
+.flq{margin-bottom:6px}.flq input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px;min-width:0}
+.flrow{display:flex;align-items:center;gap:12px;padding:10px 0}
+.flrow .who{flex:1;min-width:0;display:grid;cursor:pointer}.flrow .who b{font-size:15px;overflow:hidden;text-overflow:ellipsis}.flrow .who small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flrow .btn{min-height:34px;padding:0 14px;font-size:13px;text-transform:none!important;letter-spacing:0!important}
+.flfb{background:none;color:var(--hot);font-weight:700;font-size:13px;padding:0 4px;min-height:0}
+.ustb{background:none;color:var(--ink);padding:0;min-height:0;display:block;cursor:pointer}.ustb:disabled{cursor:default;opacity:1}
+.ustb b{display:block;font-family:Archivo,sans-serif;font-size:22px;font-weight:900}.ustb small{color:var(--mut);font-size:13px}
 </style>
 </body>
 </html>
