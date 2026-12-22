@@ -526,6 +526,11 @@
 .dwarn{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,170,0,.12);color:#ffb84d;font-size:14px}
 .dsug{display:block;margin-top:10px;background:none;color:var(--hot);font-weight:700;font-size:14px;padding:0;min-height:auto}
 .dprev{margin-top:14px}
+.exov{background:var(--card);border-radius:18px;padding:14px 14px 6px;margin-bottom:10px}
+.exh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.exh b{font-size:17px}.exh span{color:var(--hot);font-size:13px;font-weight:700;white-space:nowrap}
+.exr{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.exr i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut);flex:none}
+.exr span{display:grid}.exr b{font-size:15px;font-weight:600}.exr small{color:var(--mut);font-size:12px}
 .plh{margin:12px 0 2px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:700}.plh:first-child{margin-top:4px}
 .pdays{font-style:normal;font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
 .prec{display:inline-block;margin-top:6px;font-style:normal;font-size:11px;font-weight:700;color:var(--hot);text-transform:uppercase;letter-spacing:.05em}
@@ -732,7 +737,7 @@ body{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 #ppSheet .sheet{max-width:none!important;max-height:none!important;height:100dvh;border-radius:0!important;border:0!important;background:var(--bg)!important;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column}
 #ppSheet .sheet>.ppbtn{margin-top:auto;background:linear-gradient(transparent,var(--bg) 35%)}
 #ppSheet .wgrid button,#ppSheet .plist2 button,#ppSheet .dgrid button:not([aria-pressed=true]),#ppSheet .fgrid button{background:var(--card)}
-#ppSheet .pq{font-size:clamp(28px,7.5vw,38px);margin:14px 0 14px}
+#ppSheet .pq{font-size:clamp(26px,7vw,36px);margin:14px 0 14px;hyphens:none;-webkit-hyphens:none}
 .ovl[hidden]{display:none}
 textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
 .composer{display:grid;gap:8px}
@@ -1006,7 +1011,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);bor
     <section class="pst" data-s="freq"><h3 class="pq">Wie oft pro Woche?</h3><div class="fgrid" id="cFreq2"></div></section>
     <section class="pst" data-s="plan"><h3 class="pq">Was willst du trainieren?</h3><div class="opts plist2" id="cPlan"></div></section>
     <section class="pst" data-s="days"><h3 class="pq">An welchen Tagen?</h3><p class="note" style="margin:-4px 0 12px">Die anderen Tage sind Ruhetage.</p><div id="ppDays"></div></section>
-    <section class="pst" data-s="prev"><h3 class="pq" id="ppT">Deine neue Woche</h3><p class="note" style="margin:0 0 10px">Dein Verlauf bleibt, nur der Wochenplan wird ersetzt.</p><ul class="wlist2" id="ppWeek"></ul></section>
+    <section class="pst" data-s="prev"><h3 class="pq" id="ppT">Deine neue Woche</h3><p class="note" id="ppDaysT" style="margin:-6px 0 14px"></p><div id="ppWeek"></div></section>
     <div class="ppbtn"><button type="button" class="btn hot" id="ppNext" style="width:100%">Weiter</button><button type="button" class="btn hot" id="cApply" style="width:100%" hidden>Diesen Plan nehmen</button></div>
   </div>
 </div>
@@ -3036,7 +3041,8 @@ let ppStep=0;const PPS=['where','freq','plan','days','prev'];
 function ppShow(){const s=PPS[ppStep];document.querySelectorAll('#ppSheet .pst').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
   $('ppBar').style.width=(ppStep+1)*20+'%';if(s==='days')renderDaysPick($('ppDays'),CP,ppVal);ppVal();$('ppBack').disabled=ppStep===0;$('ppNext').hidden=s==='prev';$('cApply').hidden=s!=='prev';
   if(s==='prev'){const P=PLANLIB.find(x=>x.id===CP.plan),bp=buildPlan(CP.plan,CP.n,CP.days);$('ppT').textContent=P.n+' · '+CP.n+'×';
-    $('ppWeek').innerHTML=WD.map((n,i)=>{const t=bp.split.find(x=>x.id===bp.sched[i]);return `<li class="${t?'':'rest'}"><span class="wln">${n}</span><span class="wlt">${t?esc(t.n):'Ruhetag'}</span><span class="wls"></span></li>`}).join('')}
+    $('ppDaysT').textContent='Deine Übungen · Verlauf bleibt erhalten';
+    $('ppWeek').innerHTML=bp.split.map(t=>{const ds=bp.sched.map((id,i)=>id===t.id?WD[i]:'').filter(Boolean);return `<div class="exov"><div class="exh"><b>${esc(t.n)}</b><span>${ds.join(' · ')}</span></div>${t.ex.map((e,k)=>`<div class="exr"><i>${k+1}</i><span><b>${esc(e[0])}</b><small>${esc(e[1]||'')}</small></span></div>`).join('')}</div>`}).join('')}
   $('ppSheet').querySelector('.sheet').scrollTop=0}
 function ppVal(){$('ppNext').disabled=PPS[ppStep]==='days'&&(CP.days||[]).length!==CP.n}
 $('ppNext').onclick=()=>{if(PPS[ppStep]==='days'&&(CP.days||[]).length!==CP.n)return;if(ppStep<PPS.length-1){ppStep++;ppShow()}};$('ppBack').onclick=()=>{if(ppStep>0){ppStep--;ppShow()}};
